@@ -86,3 +86,7 @@ Jangan membuat, menginstal pustaka, atau menambahkan kode untuk fitur berikut pa
 - Scan struk (OCR) atau integrasi kamera.
 - Notifikasi pengingat (push notification / cron email pengingat).
 - Berbagi akun atau dompet bersama antar pengguna.
+
+## Aturan Skill Global
+- Terapkan skill `ponytail` (mode `full`) setiap kali menulis atau mengubah kode agar perubahan tetap minimal dan terfokus.
+- Terapkan skill `unslop` setiap kali membangun komponen UI atau menulis teks antarmuka agar tidak generik.
