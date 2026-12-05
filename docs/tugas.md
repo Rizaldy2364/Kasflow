@@ -26,8 +26,8 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 ## Fase 2 – Database
  
-- [ ] **T2.1** Sambungkan Drizzle ke Neon. Selesai jika: satu query uji berhasil dari server.
-- [ ] **T2.2** Buat skema tabel `categories`, `expenses`, `incomes`, `balance_adjustments`, `settings` (bagian 4 `arsitektur.md`) beserta indeks, lalu jalankan migrasi. Selesai jika: tabel ada di Neon.
+- [x] **T2.1** Sambungkan Drizzle ke Neon. Selesai jika: satu query uji berhasil dari server.
+- [x] **T2.2** Buat skema tabel `categories`, `expenses`, `incomes`, `balance_adjustments`, `settings` (bagian 4 `arsitektur.md`) beserta indeks, lalu jalankan migrasi. Selesai jika: tabel ada di Neon.
 - [ ] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
  
 ## Fase 3 – Rumus Perhitungan
@@ -36,7 +36,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 ## Fase 4 – Akun dan Login
  
-- [ ] **T4.1** Pasang Better Auth dengan adaptor Drizzle dan Neon; baca dokumentasi terbarunya. Selesai jika: tabel akun terbentuk.
+- [x] **T4.1** Pasang Better Auth dengan adaptor Drizzle dan Neon; baca dokumentasi terbarunya. Selesai jika: tabel akun terbentuk.
 - [ ] **T4.2** Registrasi email dan kata sandi: simpan zona waktu perangkat, buat data awal (T2.3), kirim OTP 6 digit lewat Resend. Selesai jika: email OTP masuk.
 - [ ] **T4.3** Halaman verifikasi OTP: aturan di `arsitektur.md` bagian 7 (berlaku 10 menit, maksimal 5 kali salah, kirim ulang setelah 60 detik). Selesai jika: kode benar membuka Beranda; kode salah, kedaluwarsa, dan terlalu sering salah ditolak dengan pesan jelas.
 - [ ] **T4.4** Login email dan kata sandi; akun belum terverifikasi diarahkan ke halaman OTP. Selesai jika: kedua kasus diuji.
