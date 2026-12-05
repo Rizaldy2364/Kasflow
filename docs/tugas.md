@@ -1,0 +1,102 @@
+# Tugas – Aplikasi Pencatat Pengeluaran Harian
+ 
+Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
+ 
+## Cara Memakai
+ 
+- Kerjakan **berurutan**, satu tugas per langkah. Setiap tugas berakhir dengan satu commit yang jelas.
+- Sebuah tugas selesai hanya jika syarat "Selesai jika" terpenuhi. Centang `[x]` setelah itu.
+- Tugas bertanda **[PENGGUNA]** harus dikerjakan manusia di situs layanan terkait; AI agent berhenti dan meminta nilainya.
+- Jika ada hal yang tidak jelas, rujuk dokumen di atas. Jangan mengarang fitur di luar PRD.
+ 
+## Fase 0 – Persiapan Akun [PENGGUNA]
+ 
+- [ ] **T0.1** Buat repositori GitHub kosong untuk proyek. Selesai jika: alamat repo tersedia.
+- [ ] **T0.2** Buat proyek di Neon. Selesai jika: `DATABASE_URL` (alamat koneksi) didapat.
+- [ ] **T0.3** Buat akun Resend dan kunci API. Selesai jika: `RESEND_API_KEY` didapat. Untuk mengirim ke email pengguna sungguhan, Resend meminta domain terverifikasi; saat pengembangan, email uji ke akun sendiri cukup.
+- [ ] **T0.4** Buat kredensial login Google di Google Cloud (OAuth client untuk aplikasi web). Selesai jika: `GOOGLE_CLIENT_ID` dan `GOOGLE_CLIENT_SECRET` didapat; alamat callback diisi setelah alamat aplikasi diketahui (lokal dan Vercel).
+- [ ] **T0.5** Hubungkan repo ke Vercel. Selesai jika: Vercel menampilkan proyek dan alamat aplikasi.
+ 
+## Fase 1 – Fondasi Proyek
+ 
+- [x] **T1.1** Buat proyek Next.js (TypeScript, App Router, Tailwind). Selesai jika: halaman awal berjalan di komputer lokal.
+- [ ] **T1.2** Susun struktur folder sesuai `arsitektur.md` bagian 9, tambahkan `.env.example`, pastikan `.env` ada di `.gitignore`. Selesai jika: tidak ada rahasia di repo.
+- [ ] **T1.3** Masukkan token warna, font (Inter dan Space Grotesk), dan mode gelap otomatis dari `desain.md`. Selesai jika: halaman uji menampilkan warna benar di mode terang dan gelap.
+- [ ] **T1.4** Tulis fungsi format rupiah dan tanggal Indonesia di `/lib`. Selesai jika: `Rp 1.050.000`, `−60.000`, `215rb` terbentuk benar dan punya uji.
+ 
+## Fase 2 – Database
+ 
+- [ ] **T2.1** Sambungkan Drizzle ke Neon. Selesai jika: satu query uji berhasil dari server.
+- [ ] **T2.2** Buat skema tabel `categories`, `expenses`, `incomes`, `balance_adjustments`, `settings` (bagian 4 `arsitektur.md`) beserta indeks, lalu jalankan migrasi. Selesai jika: tabel ada di Neon.
+- [ ] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
+ 
+## Fase 3 – Rumus Perhitungan
+ 
+- [ ] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
+ 
+## Fase 4 – Akun dan Login
+ 
+- [ ] **T4.1** Pasang Better Auth dengan adaptor Drizzle dan Neon; baca dokumentasi terbarunya. Selesai jika: tabel akun terbentuk.
+- [ ] **T4.2** Registrasi email dan kata sandi: simpan zona waktu perangkat, buat data awal (T2.3), kirim OTP 6 digit lewat Resend. Selesai jika: email OTP masuk.
+- [ ] **T4.3** Halaman verifikasi OTP: aturan di `arsitektur.md` bagian 7 (berlaku 10 menit, maksimal 5 kali salah, kirim ulang setelah 60 detik). Selesai jika: kode benar membuka Beranda; kode salah, kedaluwarsa, dan terlalu sering salah ditolak dengan pesan jelas.
+- [ ] **T4.4** Login email dan kata sandi; akun belum terverifikasi diarahkan ke halaman OTP. Selesai jika: kedua kasus diuji.
+- [ ] **T4.5** Login Google (tanpa OTP; tautkan ke akun email sama hanya jika email Google terverifikasi). Selesai jika: pengguna baru dan pengguna lama sama-sama berhasil masuk.
+- [ ] **T4.6** Lupa kata sandi: kirim link reset berlaku 1 jam dan sekali pakai; pesan di layar sama untuk email terdaftar maupun tidak. Selesai jika: kata sandi baru bisa dipakai dan link tidak bisa dipakai dua kali.
+- [ ] **T4.7** Batasi percobaan (login, OTP, lupa kata sandi) dan lindungi semua halaman aplikasi dan rute API dengan sesi. Selesai jika: akses tanpa login ditolak.
+- [ ] **T4.8** Layar Login, Daftar, Verifikasi OTP, dan Lupa kata sandi sesuai `desain.md`. Selesai jika: semua alur T4.2–T4.6 bisa dijalankan dari tampilan.
+ 
+## Fase 5 – API Data
+ 
+- [ ] **T5.1** API pengeluaran (daftar, tambah, ubah, hapus) dengan validasi Zod dan `user_id` dari sesi. Selesai jika: ada uji bahwa pengguna A tidak bisa membaca atau mengubah data pengguna B.
+- [ ] **T5.2** API pemasukan, dengan aturan yang sama. Selesai jika: lulus uji yang sama.
+- [ ] **T5.3** API kategori (daftar, tambah, ubah, arsipkan). Selesai jika: kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan.
+- [ ] **T5.4** API Sesuaikan saldo. Selesai jika: setelah penyesuaian, total uang sama dengan jumlah yang diketik.
+- [ ] **T5.5** API ringkasan bulan dan tahun. Selesai jika: hasilnya cocok dengan fungsi di Fase 3 untuk data uji.
+- [ ] **T5.6** API pengaturan (baca dan simpan, termasuk validasi persentase berjumlah 100 dan zona waktu valid). Selesai jika: input tidak valid ditolak.
+ 
+## Fase 6 – Layar Utama
+ 
+Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, buat mockup dulu (lihat `desain.md` bagian 9).
+ 
+- [ ] **T6.1** Kerangka aplikasi: navigasi bawah (Beranda, Riwayat, Laporan, Pengaturan) dan tombol Catat. Selesai jika: perpindahan halaman berjalan.
+- [ ] **T6.2** Layar Beranda sesuai mockup, memakai API ringkasan. Selesai jika: data nyata tampil, termasuk kondisi kosong untuk pengguna baru.
+- [ ] **T6.3** Layar Catat pengeluaran: tipe terisi otomatis dari kategori dan bisa diubah, tanggal default hari ini menurut zona waktu pengguna. Selesai jika: entri tersimpan dan Beranda ikut berubah.
+- [ ] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
+- [ ] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
+- [ ] **T6.6** Layar Riwayat: daftar transaksi, filter bulan, ubah dan hapus dengan konfirmasi. Selesai jika: perubahan langsung tercermin di ringkasan.
+ 
+## Fase 7 – Laporan
+ 
+- [ ] **T7.1** Laporan bulanan: total akhir bulan, per kategori, per hari, hiburan vs kepentingan, hari paling boros. Selesai jika: angka cocok dengan Riwayat.
+- [ ] **T7.2** Laporan tahunan: total setahun, grafik per bulan, bulan paling hemat dan paling boros, kategori terbesar. Selesai jika: jumlah 12 bulan sama dengan total setahun.
+ 
+## Fase 8 – Pengaturan dan Tips
+ 
+- [ ] **T8.1** Layar Pengaturan: saldo awal, bawa sisa saldo (ya/tidak), target persentase, zona waktu. Selesai jika: perubahan tersimpan dan memengaruhi hitungan.
+- [ ] **T8.2** Tips anggaran otomatis (target vs realisasi) di Beranda atau Laporan. Selesai jika: tips berubah sesuai data uji yang melewati dan tidak melewati target.
+ 
+## Fase 9 – Cadangan Data
+ 
+- [ ] **T9.1** Unduh cadangan (file JSON seluruh data akun). Selesai jika: file berisi semua tabel data milik pengguna saja.
+- [ ] **T9.2** Pulihkan dari file: validasi skema, batasi ukuran, tampilkan konfirmasi bahwa data akun akan **ditimpa**. Selesai jika: unduh lalu pulihkan menghasilkan data yang sama persis, dan file rusak ditolak tanpa mengubah data.
+ 
+## Fase 10 – PWA dan Tampilan Akhir
+ 
+- [ ] **T10.1** Manifest, ikon, dan service worker kecil (hanya cache tampilan; pencatatan tetap wajib online). Selesai jika: Lighthouse atau pemeriksaan PWA di Chrome menyatakan bisa dipasang.
+- [ ] **T10.2** Tombol Pasang Aplikasi di Chrome Android dan petunjuk Tambah ke Layar Utama di iPhone. Selesai jika: keduanya diuji di perangkat atau emulator.
+- [ ] **T10.3** Periksa mode gelap dan terang di semua layar, jarak, kontras, dan area ketuk minimal 44 px. Selesai jika: tidak ada teks yang sulit dibaca.
+ 
+## Fase 11 – Rilis
+ 
+- [ ] **T11.1** Isi variabel lingkungan di Vercel (`arsitektur.md` bagian 10) dan perbarui alamat callback Google. Selesai jika: aplikasi di Vercel bisa login Google dan menerima email OTP.
+- [ ] **T11.2** Jalankan migrasi ke database produksi. Selesai jika: tabel ada di Neon produksi.
+- [ ] **T11.3** Uji alur lengkap di HP sungguhan: daftar → OTP → catat pemasukan dan pengeluaran → laporan → cadangan → pasang aplikasi. Selesai jika: semua berjalan tanpa galat.
+- [ ] **T11.4** Tinjau keamanan menurut `arsitektur.md` bagian 8: tidak ada rahasia di kode, kata sandi di-hash, cookie aman, isolasi data antar pengguna. Selesai jika: setiap poin dicentang dengan bukti.
+ 
+## MVP Dianggap Selesai Jika
+ 
+- Semua tugas di atas tercentang.
+- Pengguna bisa mencatat pengeluaran dalam waktu singkat (target PRD: kurang dari 10 detik per entri).
+- Total bulanan, total tahunan, hari paling boros, dan perbandingan hiburan vs kepentingan tampil benar.
+- Login email dengan OTP, login Google, lupa kata sandi, dan cadangan data berfungsi.
+ 
