@@ -32,7 +32,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 ## Fase 3 – Rumus Perhitungan
  
-- [ ] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
+- [x] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
  
 ## Fase 4 – Akun dan Login
  
