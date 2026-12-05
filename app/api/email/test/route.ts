@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { sendEmail } from "@/lib/email";
+import { requireApiSession } from "@/lib/session";
 
 const sendTestEmailSchema = z.object({
   to: z.email(),
@@ -9,6 +10,9 @@ const sendTestEmailSchema = z.object({
 });
 
 export async function POST(request: Request) {
+  const { unauthorizedResponse } = await requireApiSession();
+  if (unauthorizedResponse) return unauthorizedResponse;
+
   let body: unknown;
   try {
     body = await request.json();
