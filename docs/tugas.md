@@ -28,7 +28,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 - [x] **T2.1** Sambungkan Drizzle ke Neon. Selesai jika: satu query uji berhasil dari server.
 - [x] **T2.2** Buat skema tabel `categories`, `expenses`, `incomes`, `balance_adjustments`, `settings` (bagian 4 `arsitektur.md`) beserta indeks, lalu jalankan migrasi. Selesai jika: tabel ada di Neon.
-- [ ] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
+- [x] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
  
 ## Fase 3 – Rumus Perhitungan
  
