@@ -23,28 +23,31 @@ export default function DaftarPage() {
     const timezone =
       Intl.DateTimeFormat().resolvedOptions().timeZone || "Asia/Jakarta";
 
-    const res = await authClient.signUp.email(
-      {
-        name: name.trim(),
-        email: email.trim(),
-        password,
-      },
-      {
-        headers: {
-          "x-timezone": timezone,
+    try {
+      const res = await authClient.signUp.email(
+        {
+          name: name.trim(),
+          email: email.trim(),
+          password,
         },
-      },
-    );
-
-    if (res.error) {
-      setError(
-        res.error.message || "Gagal mendaftar. Periksa kembali data Anda.",
+        {
+          headers: {
+            "x-timezone": timezone,
+          },
+        },
       );
-      setLoading(false);
-      return;
-    }
 
-    router.push(`/verifikasi-otp?email=${encodeURIComponent(email.trim())}`);
+      if (res.error) {
+        setError("Pendaftaran gagal. Periksa koneksi atau pengiriman email.");
+        return;
+      }
+
+      router.push(`/verifikasi-otp?email=${encodeURIComponent(email.trim())}`);
+    } catch {
+      setError("Pendaftaran gagal. Periksa koneksi atau pengiriman email.");
+    } finally {
+      setLoading(false);
+    }
   }
 
   return (

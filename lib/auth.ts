@@ -20,11 +20,12 @@ export const auth = betterAuth({
     requireEmailVerification: true,
     resetPasswordTokenExpiresIn: 3600,
     async sendResetPassword({ user, url }) {
-      await sendEmail({
+      const { error } = await sendEmail({
         to: user.email,
         subject: "Reset Kata Sandi CatatUang",
         html: `<p>Klik tautan berikut untuk membuat kata sandi baru (berlaku 1 jam dan sekali pakai):</p><p><a href="${url}">${url}</a></p>`,
       });
+      if (error) throw new Error("Email provider rejected reset message");
     },
   },
   socialProviders:
@@ -78,11 +79,12 @@ export const auth = betterAuth({
           "change-email": "Kode Ubah Email CatatUang",
         } as const;
 
-        await sendEmail({
+        const { error } = await sendEmail({
           to: email,
           subject: subjectMap[type],
           html: `<p>Kode OTP Anda adalah <strong>${otp}</strong>. Berlaku selama 10 menit dan jangan bagikan ke siapa pun.</p>`,
         });
+        if (error) throw new Error("Email provider rejected verification message");
       },
     }),
     nextCookies(),
