@@ -21,29 +21,29 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 - [x] **T1.1** Buat proyek Next.js (TypeScript, App Router, Tailwind). Selesai jika: halaman awal berjalan di komputer lokal.
 - [x] **T1.2** Susun struktur folder sesuai `arsitektur.md` bagian 9, tambahkan `.env.example`, pastikan `.env` ada di `.gitignore`. Selesai jika: tidak ada rahasia di repo.
-- [ ] **T1.3** Masukkan token warna, font (Inter dan Space Grotesk), dan mode gelap otomatis dari `desain.md`. Selesai jika: halaman uji menampilkan warna benar di mode terang dan gelap.
-- [ ] **T1.4** Tulis fungsi format rupiah dan tanggal Indonesia di `/lib`. Selesai jika: `Rp 1.050.000`, `−60.000`, `215rb` terbentuk benar dan punya uji.
+- [x] **T1.3** Masukkan token warna, font (Inter dan Space Grotesk), dan mode gelap otomatis dari `desain.md`. Selesai jika: halaman uji menampilkan warna benar di mode terang dan gelap.
+- [x] **T1.4** Tulis fungsi format rupiah dan tanggal Indonesia di `/lib`. Selesai jika: `Rp 1.050.000`, `−60.000`, `215rb` terbentuk benar dan punya uji.
  
 ## Fase 2 – Database
  
 - [x] **T2.1** Sambungkan Drizzle ke Neon. Selesai jika: satu query uji berhasil dari server.
 - [x] **T2.2** Buat skema tabel `categories`, `expenses`, `incomes`, `balance_adjustments`, `settings` (bagian 4 `arsitektur.md`) beserta indeks, lalu jalankan migrasi. Selesai jika: tabel ada di Neon.
-- [ ] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
+- [x] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
  
 ## Fase 3 – Rumus Perhitungan
  
-- [ ] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
+- [x] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
  
 ## Fase 4 – Akun dan Login
  
 - [x] **T4.1** Pasang Better Auth dengan adaptor Drizzle dan Neon; baca dokumentasi terbarunya. Selesai jika: tabel akun terbentuk.
-- [ ] **T4.2** Registrasi email dan kata sandi: simpan zona waktu perangkat, buat data awal (T2.3), kirim OTP 6 digit lewat Resend. Selesai jika: email OTP masuk.
-- [ ] **T4.3** Halaman verifikasi OTP: aturan di `arsitektur.md` bagian 7 (berlaku 10 menit, maksimal 5 kali salah, kirim ulang setelah 60 detik). Selesai jika: kode benar membuka Beranda; kode salah, kedaluwarsa, dan terlalu sering salah ditolak dengan pesan jelas.
-- [ ] **T4.4** Login email dan kata sandi; akun belum terverifikasi diarahkan ke halaman OTP. Selesai jika: kedua kasus diuji.
-- [ ] **T4.5** Login Google (tanpa OTP; tautkan ke akun email sama hanya jika email Google terverifikasi). Selesai jika: pengguna baru dan pengguna lama sama-sama berhasil masuk.
-- [ ] **T4.6** Lupa kata sandi: kirim link reset berlaku 1 jam dan sekali pakai; pesan di layar sama untuk email terdaftar maupun tidak. Selesai jika: kata sandi baru bisa dipakai dan link tidak bisa dipakai dua kali.
-- [ ] **T4.7** Batasi percobaan (login, OTP, lupa kata sandi) dan lindungi semua halaman aplikasi dan rute API dengan sesi. Selesai jika: akses tanpa login ditolak.
-- [ ] **T4.8** Layar Login, Daftar, Verifikasi OTP, dan Lupa kata sandi sesuai `desain.md`. Selesai jika: semua alur T4.2–T4.6 bisa dijalankan dari tampilan.
+- [x] **T4.2** Registrasi email dan kata sandi: simpan zona waktu perangkat, buat data awal (T2.3), kirim OTP 6 digit lewat Resend. Selesai jika: email OTP masuk.
+- [x] **T4.3** Halaman verifikasi OTP: aturan di `arsitektur.md` bagian 7 (berlaku 10 menit, maksimal 5 kali salah, kirim ulang setelah 60 detik). Selesai jika: kode benar membuka Beranda; kode salah, kedaluwarsa, dan terlalu sering salah ditolak dengan pesan jelas.
+- [x] **T4.4** Login email dan kata sandi; akun belum terverifikasi diarahkan ke halaman OTP. Selesai jika: kedua kasus diuji.
+- [x] **T4.5** Login Google (tanpa OTP; tautkan ke akun email sama hanya jika email Google terverifikasi). Selesai jika: pengguna baru dan pengguna lama sama-sama berhasil masuk.
+- [x] **T4.6** Lupa kata sandi: kirim link reset berlaku 1 jam dan sekali pakai; pesan di layar sama untuk email terdaftar maupun tidak. Selesai jika: kata sandi baru bisa dipakai dan link tidak bisa dipakai dua kali.
+- [x] **T4.7** Batasi percobaan (login, OTP, lupa kata sandi) dan lindungi semua halaman aplikasi dan rute API dengan sesi. Selesai jika: akses tanpa login ditolak.
+- [x] **T4.8** Layar Login, Daftar, Verifikasi OTP, dan Lupa kata sandi sesuai `desain.md`. Selesai jika: semua alur T4.2–T4.6 bisa dijalankan dari tampilan.
  
 ## Fase 5 – API Data
  

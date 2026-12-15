@@ -1,26 +1,50 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --bg: #f5f5f7;
+  --surface: #ffffff;
+  --hero-bg: #111111;
+  --hero-border: #111111;
+  --text-primary: #111111;
+  --text-secondary: #6b6b70;
+  --border: #e4e4e8;
+  --accent: #f26b3a;
+  --income: #1b7f55;
+  --danger: #e5484d;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --bg: #0b0b0d;
+    --surface: #1a1a1d;
+    --hero-bg: #1a1a1d;
+    --hero-border: #2a2a2f;
+    --text-primary: #ffffff;
+    --text-secondary: #a8a8b0;
+    --border: #2a2a2f;
+    --accent: #f26b3a;
+    --income: #3ddc97;
+    --danger: #ff6b6b;
   }
 }
 
+@theme inline {
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-hero-bg: var(--hero-bg);
+  --color-hero-border: var(--hero-border);
+  --color-text-primary: var(--text-primary);
+  --color-text-secondary: var(--text-secondary);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-income: var(--income);
+  --color-danger: var(--danger);
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-space-grotesk), ui-sans-serif, system-ui, sans-serif;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background-color: var(--bg);
+  color: var(--text-primary);
+  font-family: var(--font-sans);
 }
