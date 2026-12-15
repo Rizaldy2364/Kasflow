@@ -47,7 +47,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 ## Fase 5 – API Data
  
-- [ ] **T5.1** API pengeluaran (daftar, tambah, ubah, hapus) dengan validasi Zod dan `user_id` dari sesi. Selesai jika: ada uji bahwa pengguna A tidak bisa membaca atau mengubah data pengguna B.
+- [x] **T5.1** API pengeluaran (daftar, tambah, ubah, hapus) dengan validasi Zod dan `user_id` dari sesi. Selesai jika: ada uji bahwa pengguna A tidak bisa membaca atau mengubah data pengguna B.
 - [ ] **T5.2** API pemasukan, dengan aturan yang sama. Selesai jika: lulus uji yang sama.
 - [ ] **T5.3** API kategori (daftar, tambah, ubah, arsipkan). Selesai jika: kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan.
 - [ ] **T5.4** API Sesuaikan saldo. Selesai jika: setelah penyesuaian, total uang sama dengan jumlah yang diketik.

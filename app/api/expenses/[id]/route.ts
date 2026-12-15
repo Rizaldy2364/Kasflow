@@ -1,0 +1,131 @@
+import { and, eq } from "drizzle-orm";
+import { NextResponse } from "next/server";
+import { categories, expenses } from "@/db/schema";
+import { db } from "@/lib/db";
+import {
+  expenseIdSchema,
+  updateExpenseSchema,
+} from "@/lib/expense-validation";
+import { requireApiSession } from "@/lib/session";
+
+type ExpenseContext = {
+  params: Promise<{ id: string }>;
+};
+
+export async function PATCH(request: Request, { params }: ExpenseContext) {
+  const { session, unauthorizedResponse } = await requireApiSession();
+  if (unauthorizedResponse) return unauthorizedResponse;
+
+  const parsedId = expenseIdSchema.safeParse((await params).id);
+  if (!parsedId.success) {
+    return NextResponse.json(
+      { ok: false, error: "ID pengeluaran tidak valid" },
+      { status: 400 },
+    );
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Format JSON tidak valid" },
+      { status: 400 },
+    );
+  }
+
+  const parsed = updateExpenseSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { ok: false, error: "Data pengeluaran tidak valid" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const values = { ...parsed.data };
+    if (parsed.data.categoryId !== undefined) {
+      const [category] = await db
+        .select({ defaultType: categories.defaultType })
+        .from(categories)
+        .where(
+          and(
+            eq(categories.id, parsed.data.categoryId),
+            eq(categories.userId, session.user.id),
+          ),
+        );
+
+      if (!category) {
+        return NextResponse.json(
+          { ok: false, error: "Kategori tidak valid" },
+          { status: 400 },
+        );
+      }
+      values.type = parsed.data.type ?? category.defaultType;
+    }
+
+    const [expense] = await db
+      .update(expenses)
+      .set(values)
+      .where(
+        and(
+          eq(expenses.id, parsedId.data),
+          eq(expenses.userId, session.user.id),
+        ),
+      )
+      .returning();
+
+    if (!expense) {
+      return NextResponse.json(
+        { ok: false, error: "Pengeluaran tidak ditemukan" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({ expense });
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Gagal mengubah pengeluaran" },
+      { status: 500 },
+    );
+  }
+}
+
+export async function DELETE(_request: Request, { params }: ExpenseContext) {
+  const { session, unauthorizedResponse } = await requireApiSession();
+  if (unauthorizedResponse) return unauthorizedResponse;
+
+  const parsedId = expenseIdSchema.safeParse((await params).id);
+  if (!parsedId.success) {
+    return NextResponse.json(
+      { ok: false, error: "ID pengeluaran tidak valid" },
+      { status: 400 },
+    );
+  }
+
+  try {
+    const [expense] = await db
+      .delete(expenses)
+      .where(
+        and(
+          eq(expenses.id, parsedId.data),
+          eq(expenses.userId, session.user.id),
+        ),
+      )
+      .returning({ id: expenses.id });
+
+    if (!expense) {
+      return NextResponse.json(
+        { ok: false, error: "Pengeluaran tidak ditemukan" },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json({ ok: true });
+  } catch {
+    return NextResponse.json(
+      { ok: false, error: "Gagal menghapus pengeluaran" },
+      { status: 500 },
+    );
+  }
+}
