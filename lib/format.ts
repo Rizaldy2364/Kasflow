@@ -25,19 +25,20 @@ const ID_MONTHS_SHORT = [
   "Des",
 ] as const;
 
-function formatDots(value: number): string {
-  return Math.round(Math.abs(value))
+function formatDots(value: number | bigint): string {
+  const abs = typeof value === "bigint" ? (value < 0 ? -value : value) : Math.round(Math.abs(value));
+  return abs
     .toString()
     .replace(/\B(?=(\d{3})+(?!\d))/g, ".");
 }
 
-export function formatRupiah(amount: number): string {
+export function formatRupiah(amount: number | bigint): string {
   const prefix = amount < 0 ? `${MINUS_SIGN}Rp ` : "Rp ";
   return `${prefix}${formatDots(amount)}`;
 }
 
 export function formatTransactionAmount(
-  amount: number,
+  amount: number | bigint,
   kind: "expense" | "income",
 ): string {
   const sign = kind === "expense" ? MINUS_SIGN : "+";

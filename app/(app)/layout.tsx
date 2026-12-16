@@ -16,7 +16,7 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="mx-auto w-full max-w-lg px-5 pt-8 pb-[calc(10rem+env(safe-area-inset-bottom))]">
+    <div className="relative mx-auto w-full max-w-lg px-5 pt-5 pb-[calc(11rem+env(safe-area-inset-bottom))]">
       <Wordmark />
       <main>{children}</main>
       <AppNavigation />

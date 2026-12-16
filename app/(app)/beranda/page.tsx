@@ -1,5 +1,12 @@
+import { HomeSummary } from "./home-summary";
+
 export const metadata = { title: "Beranda" };
 
 export default function BerandaPage() {
-  return <h1 className="text-3xl font-bold tracking-tight">Beranda</h1>;
+  return (
+    <>
+      <h1 className="sr-only">Beranda</h1>
+      <HomeSummary />
+    </>
+  );
 }

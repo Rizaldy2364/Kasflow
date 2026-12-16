@@ -15,6 +15,9 @@ export function AppNavigation() {
 
   return (
     <div className="fixed inset-x-0 bottom-0 mx-auto max-w-lg border-t border-border bg-surface pb-[env(safe-area-inset-bottom)]">
+      {pathname === "/beranda" && (
+        <div aria-hidden="true" className="absolute inset-x-0 bottom-full h-21 bg-bg" />
+      )}
       {pathname !== "/catat" && (
         <Link
           href="/catat"

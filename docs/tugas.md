@@ -63,7 +63,7 @@ Untuk menjalankan ulang, isi `DATABASE_URL_TEST` di `.env.local` dengan URL bran
 Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, buat mockup dulu (lihat `desain.md` bagian 9).
  
 - [x] **T6.1** Kerangka aplikasi: navigasi bawah (Beranda, Riwayat, Laporan, Pengaturan) dan tombol Catat. Selesai jika: perpindahan halaman berjalan.
-- [ ] **T6.2** Layar Beranda sesuai mockup, memakai API ringkasan. Selesai jika: data nyata tampil, termasuk kondisi kosong untuk pengguna baru.
+- [x] **T6.2** Layar Beranda sesuai mockup, memakai API ringkasan. Selesai jika: data nyata tampil, termasuk kondisi kosong untuk pengguna baru.
 - [ ] **T6.3** Layar Catat pengeluaran: tipe terisi otomatis dari kategori dan bisa diubah, tanggal default hari ini menurut zona waktu pengguna. Selesai jika: entri tersimpan dan Beranda ikut berubah.
 - [ ] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
 - [ ] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
