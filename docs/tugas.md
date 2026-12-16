@@ -44,6 +44,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
 - [ ] **T4.6** Lupa kata sandi: kirim link reset berlaku 1 jam dan sekali pakai; pesan di layar sama untuk email terdaftar maupun tidak. Selesai jika: kata sandi baru bisa dipakai dan link tidak bisa dipakai dua kali.
 - [ ] **T4.7** Batasi percobaan (login, OTP, lupa kata sandi) dan lindungi semua halaman aplikasi dan rute API dengan sesi. Selesai jika: akses tanpa login ditolak.
 - [ ] **T4.8** Layar Login, Daftar, Verifikasi OTP, dan Lupa kata sandi sesuai `desain.md`. Selesai jika: semua alur T4.2–T4.6 bisa dijalankan dari tampilan.
+  - Tombol mata Login, Daftar, dan Reset diuji di Chrome pada 360, 390, 768, 1024, 1440, dan 1920 px dalam kedua tema. Kata sandi awalnya tersembunyi. Klik dan keyboard mengubah tampilan serta label tanpa mengubah nilai atau mengirim formulir. Area ketuk minimal 44 × 44 px. Atribut autocomplete terjaga.
  
 ## Fase 5 – API Data
  
