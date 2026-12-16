@@ -51,7 +51,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
 - [x] **T5.2** API pemasukan, dengan aturan yang sama. Selesai jika: lulus uji yang sama.
 - [x] **T5.3** API kategori (daftar, tambah, ubah, arsipkan). Selesai jika: kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan.
 - [x] **T5.4** API Sesuaikan saldo. Selesai jika: setelah penyesuaian, total uang sama dengan jumlah yang diketik.
-- [ ] **T5.5** API ringkasan bulan dan tahun. Selesai jika: hasilnya cocok dengan fungsi di Fase 3 untuk data uji.
+- [x] **T5.5** API ringkasan bulan dan tahun. Selesai jika: hasilnya cocok dengan fungsi di Fase 3 untuk data uji.
 - [ ] **T5.6** API pengaturan (baca dan simpan, termasuk validasi persentase berjumlah 100 dan zona waktu valid). Selesai jika: input tidak valid ditolak.
  
 ## Fase 6 – Layar Utama

@@ -14,18 +14,23 @@ export interface BudgetTargets {
   saving: number;
 }
 
-export function calcTotalMoney(input: {
-  openingBalance: number;
-  totalIncomes: number;
-  totalExpenses: number;
-  totalAdjustments: number;
-}): number {
-  return (
-    input.openingBalance +
-    input.totalIncomes -
-    input.totalExpenses +
-    input.totalAdjustments
-  );
+type Money = number | bigint;
+
+// Preserve the number API for existing callers and exact bigint totals for reports.
+function moneyLike<T extends Money>(sample: T, value: bigint): T extends bigint ? bigint : number;
+function moneyLike(sample: Money, value: bigint) {
+  return typeof sample === "bigint" ? value : Number(value);
+}
+
+export function calcTotalMoney<T extends Money>(input: {
+  openingBalance: T;
+  totalIncomes: T;
+  totalExpenses: T;
+  totalAdjustments: T;
+}) {
+  return moneyLike(input.openingBalance,
+    BigInt(input.openingBalance) + BigInt(input.totalIncomes) -
+    BigInt(input.totalExpenses) + BigInt(input.totalAdjustments));
 }
 
 export function calcBalanceDelta(
@@ -35,69 +40,68 @@ export function calcBalanceDelta(
   return actualTotal - appTotal;
 }
 
-export function calcMonthOpeningBalance(input: {
+export function calcMonthOpeningBalance<T extends Money>(input: {
   carryOver: boolean;
-  previousEndTotal: number;
-}): number {
-  return input.carryOver ? input.previousEndTotal : 0;
+  previousEndTotal: T;
+}) {
+  return input.carryOver ? input.previousEndTotal : moneyLike(input.previousEndTotal, BigInt(0));
 }
 
-export function calcMonthBalance(input: {
-  openingBalance: number;
-  monthIncomes: number;
-  monthExpenses: number;
-  monthAdjustments: number;
-}): number {
-  return (
-    input.openingBalance +
-    input.monthIncomes -
-    input.monthExpenses +
-    input.monthAdjustments
-  );
+export function calcMonthBalance<T extends Money>(input: {
+  openingBalance: T;
+  monthIncomes: T;
+  monthExpenses: T;
+  monthAdjustments: T;
+}) {
+  return calcTotalMoney({
+    openingBalance: input.openingBalance,
+    totalIncomes: input.monthIncomes,
+    totalExpenses: input.monthExpenses,
+    totalAdjustments: input.monthAdjustments,
+  });
 }
 
-export function calcTypeRatio(expenses: ReadonlyArray<Pick<ExpenseEntry, "amount" | "type">>) {
-  let needsTotal = 0;
-  let funTotal = 0;
+export function calcTypeRatio<T extends Money = number>(
+  expenses: ReadonlyArray<{ amount: T; type: ExpenseType }>,
+) {
+  let needs = BigInt(0);
+  let fun = BigInt(0);
 
   for (const item of expenses) {
-    if (item.type === "fun") funTotal += item.amount;
-    else needsTotal += item.amount;
+    if (item.type === "fun") fun += BigInt(item.amount);
+    else needs += BigInt(item.amount);
   }
 
-  const total = needsTotal + funTotal;
-  if (total === 0) {
-    return { needsTotal: 0, funTotal: 0, total: 0, needsPct: 0, funPct: 0 };
-  }
-
-  const needsPct = Math.round((needsTotal / total) * 100);
+  const total = needs + fun;
+  const sample = expenses[0]?.amount ?? 0;
+  const needsPct = total ? Math.round((Number(needs) / Number(total)) * 100) : 0;
   return {
-    needsTotal,
-    funTotal,
-    total,
+    needsTotal: moneyLike(sample, needs),
+    funTotal: moneyLike(sample, fun),
+    total: moneyLike(sample, total),
     needsPct,
-    funPct: 100 - needsPct,
+    funPct: total ? 100 - needsPct : 0,
   };
 }
 
-export function findMostExpensiveWeekday(
-  expenses: ReadonlyArray<Pick<ExpenseEntry, "amount" | "spentOn">>,
-): { day: string; amount: number } | null {
+export function findMostExpensiveWeekday<T extends Money = number>(
+  expenses: ReadonlyArray<{ amount: T; spentOn: string }>,
+) {
   if (expenses.length === 0) return null;
 
-  const totals = new Map<string, number>();
+  const totals = new Map<string, bigint>();
   for (const item of expenses) {
     const day = getDayNameIndo(item.spentOn);
-    totals.set(day, (totals.get(day) ?? 0) + item.amount);
+    totals.set(day, (totals.get(day) ?? BigInt(0)) + BigInt(item.amount));
   }
 
-  let best: { day: string; amount: number } | null = null;
+  let best: { day: string; amount: bigint } | null = null;
   for (const [day, amount] of totals) {
     if (amount > 0 && (!best || amount > best.amount)) {
       best = { day, amount };
     }
   }
-  return best;
+  return best && { day: best.day, amount: moneyLike(expenses[0].amount, best.amount) };
 }
 
 export function calcBudgetComparison(input: {
