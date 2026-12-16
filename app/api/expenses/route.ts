@@ -4,8 +4,8 @@ import { categories, expenses } from "@/db/schema";
 import { db } from "@/lib/db";
 import {
   createExpenseSchema,
-  expensesQuerySchema,
-} from "@/lib/expense-validation";
+  dateRangeQuerySchema,
+} from "@/lib/transaction-validation";
 import { requireApiSession } from "@/lib/session";
 
 export async function GET(request: Request) {
@@ -13,7 +13,7 @@ export async function GET(request: Request) {
   if (unauthorizedResponse) return unauthorizedResponse;
 
   const url = new URL(request.url);
-  const query = expensesQuerySchema.safeParse(
+  const query = dateRangeQuerySchema.safeParse(
     Object.fromEntries(url.searchParams),
   );
   if (!query.success) {

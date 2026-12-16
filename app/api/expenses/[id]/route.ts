@@ -3,9 +3,9 @@ import { NextResponse } from "next/server";
 import { categories, expenses } from "@/db/schema";
 import { db } from "@/lib/db";
 import {
-  expenseIdSchema,
+  entityIdSchema,
   updateExpenseSchema,
-} from "@/lib/expense-validation";
+} from "@/lib/transaction-validation";
 import { requireApiSession } from "@/lib/session";
 
 type ExpenseContext = {
@@ -16,7 +16,7 @@ export async function PATCH(request: Request, { params }: ExpenseContext) {
   const { session, unauthorizedResponse } = await requireApiSession();
   if (unauthorizedResponse) return unauthorizedResponse;
 
-  const parsedId = expenseIdSchema.safeParse((await params).id);
+  const parsedId = entityIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return NextResponse.json(
       { ok: false, error: "ID pengeluaran tidak valid" },
@@ -95,7 +95,7 @@ export async function DELETE(_request: Request, { params }: ExpenseContext) {
   const { session, unauthorizedResponse } = await requireApiSession();
   if (unauthorizedResponse) return unauthorizedResponse;
 
-  const parsedId = expenseIdSchema.safeParse((await params).id);
+  const parsedId = entityIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return NextResponse.json(
       { ok: false, error: "ID pengeluaran tidak valid" },
