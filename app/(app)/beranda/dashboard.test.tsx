@@ -45,12 +45,13 @@ it("menampilkan saldo, puncak harian dan lima transaksi dari ringkasan", () => {
   expect(html).toContain('role="img"');
 });
 
-it("menampilkan garis datar tanpa puncak dan ajakan pertama", () => {
+it("menampilkan kurva putus-putus tanpa puncak dan ajakan pertama", () => {
   const html = render(empty);
   expect(html.match(/Rp 0/g)).toHaveLength(4);
   expect(html).toContain("transaksi pertama");
   expect(html).not.toMatch(/Paling boros|NaN|Infinity|<li /);
-  expect(html).toContain("M0 144 C");
+  expect(html).toContain('stroke-dasharray="4 6"');
+  expect(html).toContain('href="/catat"');
 });
 
 it("mempertahankan rupiah yang melebihi batas angka aman JSON", () => {

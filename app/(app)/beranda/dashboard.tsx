@@ -97,14 +97,14 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
   const transactions = summary.recentTransactions;
   return (
     <>
-      <time dateTime={summary.ym} className="absolute top-6 right-5 text-[13px] text-text-secondary lg:top-12 lg:right-0 lg:text-sm">{month}</time>
-      <div className="-mt-3.5 lg:mt-0 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
-        <div>
+      <time dateTime={summary.ym} className="absolute top-6 right-5 text-[13px] text-text-secondary lg:top-12 lg:right-6 lg:text-sm xl:right-10">{month}</time>
+      <div className="-mt-3.5 lg:mt-0 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-8">
+        <div className="grid content-start gap-6 xl:gap-8">
           <Hero data={summary} />
           <SpendingChart summary={summary} today={today} />
         </div>
-        <section className="mt-3 lg:mt-0">
-          <div className="flex items-center justify-between">
+        <section className="flex flex-col rounded-[32px] bg-surface px-5 pt-4 pb-5 md:p-6 xl:p-8 dark:border dark:border-border">
+          <div className="flex flex-wrap items-center justify-between gap-x-2">
             <h2 className="text-[15px] font-semibold">Transaksi terakhir</h2>
             {transactions.length > 0 && (
               <Link className="grid min-h-11 place-items-center text-[13px] text-text-secondary hover:text-text-primary hover:underline" href="/riwayat">Lihat semua</Link>
@@ -115,9 +115,14 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
               {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} />)}
             </ul>
           ) : (
-            <p className="mt-3 text-sm text-text-secondary">
-              Belum ada transaksi bulan ini. Ketuk Catat untuk mencatat transaksi pertama.
-            </p>
+            <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
+              <svg aria-hidden="true" width="48" height="48" viewBox="0 0 48 48" fill="none" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" className="text-text-secondary">
+                <path d="M10 42V6l7 4 7-4 7 4 7-4v36l-7-4-7 4-7-4Z" />
+                <path d="M17 19h14m-14 8h8" strokeLinecap="round" />
+              </svg>
+              <p className="max-w-64 text-balance text-sm text-text-secondary">Catat transaksi pertama bulan ini.</p>
+              <Link href="/catat" className="grid min-h-11 place-items-center rounded-full bg-accent px-6 text-sm font-semibold text-black hover:brightness-110">Catat</Link>
+            </div>
           )}
         </section>
       </div>
