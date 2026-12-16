@@ -5,6 +5,7 @@ import { emailOTP } from "better-auth/plugins";
 import * as schema from "@/db/schema";
 import { db } from "@/lib/db";
 import { sendEmail } from "@/lib/email";
+import { seedInitialUserData } from "@/lib/seed-user";
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
@@ -17,6 +18,15 @@ export const auth = betterAuth({
   emailAndPassword: {
     enabled: true,
     requireEmailVerification: true,
+    resetPasswordTokenExpiresIn: 3600,
+    async sendResetPassword({ user, url }) {
+      const { error } = await sendEmail({
+        to: user.email,
+        subject: "Reset Kata Sandi CatatUang",
+        html: `<p>Klik tautan berikut untuk membuat kata sandi baru (berlaku 1 jam dan sekali pakai):</p><p><a href="${url}">${url}</a></p>`,
+      });
+      if (error) throw new Error("Email provider rejected reset message");
+    },
   },
   socialProviders:
     googleClientId && googleClientSecret
@@ -31,6 +41,26 @@ export const auth = betterAuth({
     accountLinking: {
       enabled: true,
       trustedProviders: ["google"],
+    },
+  },
+  rateLimit: {
+    enabled: true,
+    window: 60,
+    max: 10,
+    customRules: {
+      "/sign-in/email": { window: 60, max: 5 },
+      "/email-otp/*": { window: 60, max: 5 },
+      "/request-password-reset": { window: 60, max: 3 },
+    },
+  },
+  databaseHooks: {
+    user: {
+      create: {
+        after: async (user, ctx) => {
+          const timezone = ctx?.headers?.get("x-timezone");
+          await seedInitialUserData(user.id, timezone);
+        },
+      },
     },
   },
   plugins: [
@@ -49,11 +79,12 @@ export const auth = betterAuth({
           "change-email": "Kode Ubah Email CatatUang",
         } as const;
 
-        await sendEmail({
+        const { error } = await sendEmail({
           to: email,
           subject: subjectMap[type],
           html: `<p>Kode OTP Anda adalah <strong>${otp}</strong>. Berlaku selama 10 menit dan jangan bagikan ke siapa pun.</p>`,
         });
+        if (error) throw new Error("Email provider rejected verification message");
       },
     }),
     nextCookies(),

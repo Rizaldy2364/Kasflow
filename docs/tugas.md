@@ -22,22 +22,22 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
 - [x] **T1.1** Buat proyek Next.js (TypeScript, App Router, Tailwind). Selesai jika: halaman awal berjalan di komputer lokal.
 - [x] **T1.2** Susun struktur folder sesuai `arsitektur.md` bagian 9, tambahkan `.env.example`, pastikan `.env` ada di `.gitignore`. Selesai jika: tidak ada rahasia di repo.
 - [ ] **T1.3** Masukkan token warna, font (Inter dan Space Grotesk), dan mode gelap otomatis dari `desain.md`. Selesai jika: halaman uji menampilkan warna benar di mode terang dan gelap.
-- [ ] **T1.4** Tulis fungsi format rupiah dan tanggal Indonesia di `/lib`. Selesai jika: `Rp 1.050.000`, `−60.000`, `215rb` terbentuk benar dan punya uji.
+- [x] **T1.4** Tulis fungsi format rupiah dan tanggal Indonesia di `/lib`. Selesai jika: `Rp 1.050.000`, `−60.000`, `215rb` terbentuk benar dan punya uji.
  
 ## Fase 2 – Database
  
 - [x] **T2.1** Sambungkan Drizzle ke Neon. Selesai jika: satu query uji berhasil dari server.
 - [x] **T2.2** Buat skema tabel `categories`, `expenses`, `incomes`, `balance_adjustments`, `settings` (bagian 4 `arsitektur.md`) beserta indeks, lalu jalankan migrasi. Selesai jika: tabel ada di Neon.
-- [ ] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
+- [x] **T2.3** Buat fungsi pembuat data awal untuk pengguna baru: baris `settings` (termasuk `timezone`) dan enam kategori awal. Selesai jika: dipanggil dua kali tidak membuat data ganda.
  
 ## Fase 3 – Rumus Perhitungan
  
-- [ ] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
+- [x] **T3.1** Tulis fungsi murni di `/lib`: total uang, saldo bulan (dengan dan tanpa `carry_over`), penyesuaian saldo, rasio hiburan vs kepentingan, hari paling boros, persentase anggaran (bagian 5 `arsitektur.md`). Selesai jika: ada uji otomatis dengan contoh angka, termasuk bulan tanpa data dan pergantian bulan.
  
 ## Fase 4 – Akun dan Login
  
 - [x] **T4.1** Pasang Better Auth dengan adaptor Drizzle dan Neon; baca dokumentasi terbarunya. Selesai jika: tabel akun terbentuk.
-- [ ] **T4.2** Registrasi email dan kata sandi: simpan zona waktu perangkat, buat data awal (T2.3), kirim OTP 6 digit lewat Resend. Selesai jika: email OTP masuk.
+- [x] **T4.2** Registrasi email dan kata sandi: simpan zona waktu perangkat, buat data awal (T2.3), kirim OTP 6 digit lewat Resend. Selesai jika: email OTP masuk.
 - [ ] **T4.3** Halaman verifikasi OTP: aturan di `arsitektur.md` bagian 7 (berlaku 10 menit, maksimal 5 kali salah, kirim ulang setelah 60 detik). Selesai jika: kode benar membuka Beranda; kode salah, kedaluwarsa, dan terlalu sering salah ditolak dengan pesan jelas.
 - [ ] **T4.4** Login email dan kata sandi; akun belum terverifikasi diarahkan ke halaman OTP. Selesai jika: kedua kasus diuji.
 - [ ] **T4.5** Login Google (tanpa OTP; tautkan ke akun email sama hanya jika email Google terverifikasi). Selesai jika: pengguna baru dan pengguna lama sama-sama berhasil masuk.
@@ -47,12 +47,16 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
  
 ## Fase 5 – API Data
  
-- [ ] **T5.1** API pengeluaran (daftar, tambah, ubah, hapus) dengan validasi Zod dan `user_id` dari sesi. Selesai jika: ada uji bahwa pengguna A tidak bisa membaca atau mengubah data pengguna B.
-- [ ] **T5.2** API pemasukan, dengan aturan yang sama. Selesai jika: lulus uji yang sama.
-- [ ] **T5.3** API kategori (daftar, tambah, ubah, arsipkan). Selesai jika: kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan.
-- [ ] **T5.4** API Sesuaikan saldo. Selesai jika: setelah penyesuaian, total uang sama dengan jumlah yang diketik.
-- [ ] **T5.5** API ringkasan bulan dan tahun. Selesai jika: hasilnya cocok dengan fungsi di Fase 3 untuk data uji.
-- [ ] **T5.6** API pengaturan (baca dan simpan, termasuk validasi persentase berjumlah 100 dan zona waktu valid). Selesai jika: input tidak valid ditolak.
+- [x] **T5.1** API pengeluaran (daftar, tambah, ubah, hapus) dengan validasi Zod dan `user_id` dari sesi. Selesai jika: ada uji bahwa pengguna A tidak bisa membaca atau mengubah data pengguna B.
+- [x] **T5.2** API pemasukan, dengan aturan yang sama. Selesai jika: lulus uji yang sama.
+- [x] **T5.3** API kategori (daftar, tambah, ubah, arsipkan). Selesai jika: kategori yang sudah dipakai tidak bisa dihapus, hanya diarsipkan.
+- [x] **T5.4** API Sesuaikan saldo. Selesai jika: setelah penyesuaian, total uang sama dengan jumlah yang diketik.
+- [x] **T5.5** API ringkasan bulan dan tahun. Selesai jika: hasilnya cocok dengan fungsi di Fase 3 untuk data uji.
+- [x] **T5.6** API pengaturan (baca dan simpan, termasuk validasi persentase berjumlah 100 dan zona waktu valid). Selesai jika: input tidak valid ditolak.
+
+Verifikasi Fase 5 (16 Desember 2026) — `pnpm test:integration` lulus 7 uji pada branch Neon khusus uji. Handler API dipanggil langsung dengan sesi Better Auth. Cakupan meliputi isolasi dua pengguna, penolakan akses tanpa sesi di luar rute auth, penyesuaian bersamaan, dan ringkasan di batas bulan serta tahun Jakarta dan Makassar. Pembersihan kedua akun dan data terkait diperiksa setelah uji.
+
+Untuk menjalankan ulang, isi `DATABASE_URL_TEST` di `.env.local` dengan URL branch Neon uji yang sudah memiliki skema aplikasi. Perintah menolak URL kosong atau endpoint yang sama dengan `DATABASE_URL`, termasuk versi pooler. `pnpm test` menjalankan uji biasa secara terpisah.
  
 ## Fase 6 – Layar Utama
  
@@ -99,4 +103,3 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
 - Pengguna bisa mencatat pengeluaran dalam waktu singkat (target PRD: kurang dari 10 detik per entri).
 - Total bulanan, total tahunan, hari paling boros, dan perbandingan hiburan vs kepentingan tampil benar.
 - Login email dengan OTP, login Google, lupa kata sandi, dan cadangan data berfungsi.
- 
