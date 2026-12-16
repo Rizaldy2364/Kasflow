@@ -21,14 +21,15 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
-          {visible ? (
-            <path d="m3 3 18 18M9 5.4A10 10 0 0 1 12 5c6 0 10 7 10 7s-1 2-3 4M6 7C3.5 9 2 12 2 12s4 7 10 7c2 0 3.5-.5 5-1.5M10 10a3 3 0 0 0 4 4" />
-          ) : (
-            <>
-              <path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12Z" />
-              <circle cx="12" cy="12" r="3" />
-            </>
-          )}
+          <g className={`origin-center motion-safe:transition-transform motion-safe:duration-200 ${visible ? "-translate-y-[3px]" : ""}`}>
+            <path d="M2 12s4 7 10 7 10-7 10-7" />
+            <path d="M2 12s4-7 10-7 10 7 10 7" vectorEffect="non-scaling-stroke"
+              className={`origin-center motion-safe:transition-transform motion-safe:duration-200 ${visible ? "-scale-y-100" : ""}`} />
+            <circle cx="12" cy="12" r="3"
+              className={`origin-center motion-safe:transition-[scale,opacity] motion-safe:duration-150 ${visible ? "scale-y-0 opacity-0" : ""}`} />
+            <path d="M6 16.5 4 19m8 0v3m6-5.5 2 2.5"
+              className={`motion-safe:transition-opacity motion-safe:duration-200 ${visible ? "" : "opacity-0"}`} />
+          </g>
         </svg>
       </button>
     </div>
