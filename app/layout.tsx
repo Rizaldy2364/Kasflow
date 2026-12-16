@@ -13,7 +13,7 @@ const spaceGrotesk = Space_Grotesk({
 });
 
 export const metadata: Metadata = {
-  title: "CatatUang",
+  title: { default: "Kashflow", template: "%s | Kashflow" },
   description: "Pencatat pengeluaran harian sederhana dan cepat",
 };
 

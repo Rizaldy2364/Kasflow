@@ -1,3 +1,5 @@
+import { AppNavigation } from "@/components/app-navigation";
+import { Wordmark } from "@/components/wordmark";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getServerSession } from "@/lib/session";
@@ -13,7 +15,13 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
     redirect(`/verifikasi-otp?email=${encodeURIComponent(session.user.email)}`);
   }
 
-  return <>{children}</>;
+  return (
+    <div className="mx-auto w-full max-w-lg px-5 pt-8 pb-[calc(10rem+env(safe-area-inset-bottom))]">
+      <Wordmark />
+      <main>{children}</main>
+      <AppNavigation />
+    </div>
+  );
 }
 
 export default function AppLayout({

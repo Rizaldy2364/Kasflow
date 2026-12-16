@@ -1,7 +1,12 @@
+import { SignOutButton } from "@/components/sign-out-button";
+
+export const metadata = { title: "Pengaturan" };
+
 export default function PengaturanPage() {
   return (
-    <main className="p-5">
-      <h1 className="text-lg font-semibold">Pengaturan</h1>
-    </main>
+    <>
+      <h1 className="text-3xl font-bold tracking-tight">Pengaturan</h1>
+      <SignOutButton />
+    </>
   );
 }

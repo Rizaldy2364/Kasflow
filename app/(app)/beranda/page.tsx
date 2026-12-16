@@ -1,7 +1,5 @@
+export const metadata = { title: "Beranda" };
+
 export default function BerandaPage() {
-  return (
-    <main className="p-5">
-      <h1 className="text-lg font-semibold">Beranda</h1>
-    </main>
-  );
+  return <h1 className="text-3xl font-bold tracking-tight">Beranda</h1>;
 }
