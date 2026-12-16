@@ -1,5 +1,6 @@
 "use client";
 
+import type { CSSProperties } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -12,13 +13,23 @@ const tabs = [
 
 export function AppNavigation() {
   const pathname = usePathname();
+  const index = tabs.findIndex(tab => tab.href === pathname);
 
   return (
     <div className="fixed inset-x-0 z-10 bottom-0 mx-auto max-w-lg border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:max-w-xl lg:static lg:border-0 lg:bg-transparent lg:py-4">
       {pathname === "/beranda" && (
         <div aria-hidden="true" className="absolute inset-x-0 bottom-full h-21 bg-bg lg:hidden" />
       )}
-      <nav aria-label="Utama" className="grid grid-cols-4 px-1 lg:grid-cols-1 lg:gap-2 lg:px-0">
+      <nav aria-label="Utama" className="relative mx-1 grid grid-cols-4 lg:mx-0 lg:grid-cols-1 lg:gap-2">
+        {index >= 0 && (
+          <span
+            aria-hidden="true"
+            style={{ "--tab": index } as CSSProperties}
+            className="menu-marker pointer-events-none absolute bottom-3 left-0 z-10 flex w-1/4 justify-center lg:top-0 lg:h-12 lg:w-full lg:items-center lg:justify-end lg:pr-4"
+          >
+            <span className="size-1.5 rounded-full bg-accent" />
+          </span>
+        )}
         {tabs.map(({ label, href, icon }) => {
           const active = pathname === href;
           return (
@@ -26,7 +37,7 @@ export function AppNavigation() {
               key={href}
               href={href}
               aria-current={active ? "page" : undefined}
-              className="flex min-h-19 flex-col items-center justify-center gap-1 text-xs font-medium text-text-secondary after:size-1.5 after:rounded-full aria-[current=page]:font-bold aria-[current=page]:text-text-primary aria-[current=page]:after:bg-accent hover:bg-bg hover:text-text-primary hover:underline hover:underline-offset-2 lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-4 lg:text-sm lg:after:ml-auto lg:hover:bg-border lg:aria-[current=page]:bg-surface"
+              className="flex min-h-19 flex-col items-center justify-center gap-1 text-xs font-medium text-text-secondary pb-2.5 lg:pb-0 aria-[current=page]:font-bold aria-[current=page]:text-text-primary hover:bg-bg hover:text-text-primary hover:underline hover:underline-offset-2 lg:min-h-12 lg:flex-row lg:justify-start lg:gap-3 lg:rounded-full lg:px-4 lg:text-sm lg:hover:bg-border lg:aria-[current=page]:bg-surface"
             >
               <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none"
                 stroke="currentColor" strokeWidth={active ? 2.2 : 1.7} strokeLinecap="round" strokeLinejoin="round">

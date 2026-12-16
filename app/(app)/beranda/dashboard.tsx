@@ -97,7 +97,7 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
   const transactions = summary.recentTransactions;
   return (
     <>
-      <time dateTime={summary.ym} className="absolute top-6 right-5 text-[13px] text-text-secondary lg:top-12 lg:right-6 lg:text-sm xl:right-10">{month}</time>
+      <time dateTime={summary.ym} className="absolute -top-13 right-0 text-[13px] text-text-secondary lg:top-2 lg:text-sm">{month}</time>
       <div className="-mt-3.5 lg:mt-0 grid grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-8">
         <div className="grid content-start gap-6 xl:gap-8">
           <Hero data={summary} />

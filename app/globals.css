@@ -58,6 +58,33 @@ body {
   outline-offset: 3px;
 }
 
+.menu-marker {
+  transform: translateX(calc(var(--tab) * 100%));
+}
+
+@media (width >= 64rem) {
+  .menu-marker {
+    transform: translateY(calc(var(--tab) * 3.5rem));
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .page-entry {
+    animation: page-enter 220ms ease-out;
+  }
+
+  .menu-marker {
+    transition: transform 220ms ease-out;
+  }
+}
+
+@keyframes page-enter {
+  from {
+    opacity: 0.5;
+    transform: translateY(6px);
+  }
+}
+
 @media (width < 64rem) {
   html:has(.app-shell) {
     scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
