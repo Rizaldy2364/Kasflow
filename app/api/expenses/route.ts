@@ -73,6 +73,7 @@ export async function POST(request: Request) {
         and(
           eq(categories.id, parsed.data.categoryId),
           eq(categories.userId, session.user.id),
+          eq(categories.isArchived, false),
         ),
       );
 

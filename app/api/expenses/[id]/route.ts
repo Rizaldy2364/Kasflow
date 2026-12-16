@@ -52,6 +52,7 @@ export async function PATCH(request: Request, { params }: ExpenseContext) {
           and(
             eq(categories.id, parsed.data.categoryId),
             eq(categories.userId, session.user.id),
+            eq(categories.isArchived, false),
           ),
         );
 
