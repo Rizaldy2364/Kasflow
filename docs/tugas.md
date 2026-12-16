@@ -53,6 +53,10 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
 - [x] **T5.4** API Sesuaikan saldo. Selesai jika: setelah penyesuaian, total uang sama dengan jumlah yang diketik.
 - [x] **T5.5** API ringkasan bulan dan tahun. Selesai jika: hasilnya cocok dengan fungsi di Fase 3 untuk data uji.
 - [x] **T5.6** API pengaturan (baca dan simpan, termasuk validasi persentase berjumlah 100 dan zona waktu valid). Selesai jika: input tidak valid ditolak.
+
+Verifikasi Fase 5 (16 Desember 2026) — `pnpm test:integration` lulus 7 uji pada branch Neon khusus uji. Handler API dipanggil langsung dengan sesi Better Auth. Cakupan meliputi isolasi dua pengguna, penolakan akses tanpa sesi di luar rute auth, penyesuaian bersamaan, dan ringkasan di batas bulan serta tahun Jakarta dan Makassar. Pembersihan kedua akun dan data terkait diperiksa setelah uji.
+
+Untuk menjalankan ulang, isi `DATABASE_URL_TEST` di `.env.local` dengan URL branch Neon uji yang sudah memiliki skema aplikasi. Perintah menolak URL kosong atau endpoint yang sama dengan `DATABASE_URL`, termasuk versi pooler. `pnpm test` menjalankan uji biasa secara terpisah.
  
 ## Fase 6 – Layar Utama
  
