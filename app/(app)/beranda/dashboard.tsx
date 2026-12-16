@@ -31,7 +31,7 @@ function Hero({ data }: { data: MonthSummary }) {
   const { needsPct, funPct } = data.byType;
   const total = formatRupiah(BigInt(data.totalMoney));
   return (
-    <section className="@container -mx-2 rounded-[32px] border border-hero-border bg-hero-bg px-[22px] pt-[26px] pb-[22px] text-xs text-[#a8a8b0]">
+    <section className="@container -mx-2 md:mx-0 md:px-7 rounded-[32px] border border-hero-border bg-hero-bg px-[22px] pt-[26px] pb-[22px] text-xs text-[#a8a8b0]">
       <h2 className="text-[13px]">Total uang yang dimiliki</h2>
       <p className="mt-1.5 mb-4 font-display leading-[1.1] font-bold tracking-[-0.034em] text-white"
         style={{ fontSize: `min(44px, ${Math.min(14, 174 / total.length)}cqw)` }}>
@@ -43,7 +43,7 @@ function Hero({ data }: { data: MonthSummary }) {
             {formatRupiah(BigInt(data.monthBalance))}
           </strong>
         </p>
-        <Link href="/sesuaikan" className="grid min-h-11 place-items-center rounded-full border px-[18px] font-medium text-white border-[#a8a8b0]">
+        <Link href="/sesuaikan" className="grid min-h-11 place-items-center rounded-full border px-[18px] font-medium text-white border-[#a8a8b0] hover:bg-white hover:text-black">
           Sesuaikan
         </Link>
       </div>
@@ -77,13 +77,13 @@ function TransactionRow({ item }: { item: Transaction }) {
   const label = income ? "Pemasukan" : fun ? "Hiburan" : "Kepentingan";
   const name = item.note?.trim() || (income ? sources[item.source] : item.name ?? label);
   return (
-    <li className="flex h-[52px] items-center gap-3.5">
+    <li className="flex min-h-[52px] flex-wrap items-center gap-x-3.5 gap-y-1 py-1.5">
       <span className={`size-2.5 shrink-0 rounded-[3px] ${income ? "bg-income" : fun ? "bg-accent" : "bg-text-primary"}`} />
-      <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium">{name}</p>
-        <p className="truncate text-xs text-text-secondary">{label} · {getDayNameIndo(item.date)}</p>
+      <div className="min-w-0 flex-[1_1_9rem] wrap-anywhere">
+        <p className="text-sm font-medium">{name}</p>
+        <p className="text-xs text-text-secondary">{label} · {getDayNameIndo(item.date)}</p>
       </div>
-      <span className={`font-display text-[15px] font-semibold ${income ? "text-income" : ""}`}>
+      <span className={`ml-auto wrap-anywhere font-display text-[15px] font-semibold ${income ? "text-income" : ""}`}>
         {formatTransactionAmount(BigInt(item.amount), item.kind)}
       </span>
     </li>
@@ -97,28 +97,30 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
   const transactions = summary.recentTransactions;
   return (
     <>
-      <time dateTime={summary.ym} className="absolute top-6 right-5 text-[13px] text-text-secondary">{month}</time>
-      <div className="-mt-3.5">
-        <Hero data={summary} />
-      </div>
-      <SpendingChart summary={summary} today={today} />
-      <section className="mt-3">
-        <div className="flex items-center justify-between">
-          <h2 className="text-[15px] font-semibold">Transaksi terakhir</h2>
-          {transactions.length > 0 && (
-            <Link className="grid min-h-11 place-items-center text-[13px] text-text-secondary" href="/riwayat">Lihat semua</Link>
-          )}
+      <time dateTime={summary.ym} className="absolute top-6 right-5 text-[13px] text-text-secondary lg:top-12 lg:right-0 lg:text-sm">{month}</time>
+      <div className="-mt-3.5 lg:mt-0 lg:grid lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-8 xl:gap-12">
+        <div>
+          <Hero data={summary} />
+          <SpendingChart summary={summary} today={today} />
         </div>
-        {transactions.length ? (
-          <ul className="divide-y divide-border">
-            {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} />)}
-          </ul>
-        ) : (
-          <p className="mt-3 text-sm text-text-secondary">
-            Belum ada transaksi bulan ini. Ketuk Catat untuk mencatat transaksi pertama.
-          </p>
-        )}
-      </section>
+        <section className="mt-3 lg:mt-0">
+          <div className="flex items-center justify-between">
+            <h2 className="text-[15px] font-semibold">Transaksi terakhir</h2>
+            {transactions.length > 0 && (
+              <Link className="grid min-h-11 place-items-center text-[13px] text-text-secondary hover:text-text-primary hover:underline" href="/riwayat">Lihat semua</Link>
+            )}
+          </div>
+          {transactions.length ? (
+            <ul className="divide-y divide-border">
+              {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} />)}
+            </ul>
+          ) : (
+            <p className="mt-3 text-sm text-text-secondary">
+              Belum ada transaksi bulan ini. Ketuk Catat untuk mencatat transaksi pertama.
+            </p>
+          )}
+        </section>
+      </div>
     </>
   );
 }

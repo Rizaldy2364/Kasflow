@@ -64,6 +64,8 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
  
 - [x] **T6.1** Kerangka aplikasi: navigasi bawah (Beranda, Riwayat, Laporan, Pengaturan) dan tombol Catat. Selesai jika: perpindahan halaman berjalan.
 - [x] **T6.2** Layar Beranda sesuai mockup, memakai API ringkasan. Selesai jika: data nyata tampil, termasuk kondisi kosong untuk pengguna baru.
+  - T6.1–T6.2 diuji di Chrome dalam mode terang dan gelap pada 360×800, 390×844, 768×1024, 960×600, 1024×768, dan 1440×900 px. Navigasi bawah berpindah ke sidebar dan Beranda menjadi dua kolom mulai lebar 1024 px.
+  - Urutan Tab dan fokus di Beranda lulus di semua ukuran. Efek hover tautan diuji pada desktop. Respons contoh kosong, berisi transaksi, dan dengan teks panjang serta nominal besar tidak menimbulkan gulir horizontal.
 - [ ] **T6.3** Layar Catat pengeluaran: tipe terisi otomatis dari kategori dan bisa diubah, tanggal default hari ini menurut zona waktu pengguna. Selesai jika: entri tersimpan dan Beranda ikut berubah.
 - [ ] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
 - [ ] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.

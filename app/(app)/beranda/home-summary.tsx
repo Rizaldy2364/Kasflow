@@ -41,7 +41,7 @@ export function HomeSummary() {
     <div role="alert" className="py-16 text-center">
       <p>Ringkasan bulan ini gagal dimuat.</p>
       <button
-        className="mt-4 min-h-11 rounded-full bg-text-primary px-5 text-sm font-semibold text-bg"
+        className="mt-4 min-h-11 rounded-full bg-text-primary px-5 text-sm font-semibold text-bg hover:opacity-80"
         onClick={() => { setResult(undefined); setAttempt(attempt + 1); }}
       >
         Coba lagi

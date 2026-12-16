@@ -48,3 +48,18 @@ body {
   color: var(--text-primary);
   font-family: var(--font-sans);
 }
+
+.app-shell :is(a, button):focus-visible {
+  outline: 2px solid currentColor;
+  outline-offset: -5px;
+}
+
+.app-shell main a:focus-visible {
+  outline-offset: 3px;
+}
+
+@media (width < 64rem) {
+  html:has(.app-shell) {
+    scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
+  }
+}
