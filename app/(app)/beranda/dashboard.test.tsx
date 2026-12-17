@@ -7,7 +7,7 @@ const amounts = [45,30,60,40,25,75,35,55,30,80,45,150,50,35,45,60];
 const summary = {
   ym: "2026-12",
   totalMoney: 1050000,
-  monthBalance: 640000,
+  monthBalance: 640000, monthOpeningBalance: 0, totalAdjustments: 0, adjustments: [],
   totalIncomes: 1500000,
   totalExpenses: 860000,
   byType: { needsPct: 62, funPct: 38 },
@@ -16,11 +16,11 @@ const summary = {
   })),
   mostExpensiveWeekday: { day: "Sabtu" },
   recentTransactions: [
-    { id: 1, date: today, kind: "expense", type: "needs", name: "Makan", note: "Makan siang", amount: 60000 },
-    { id: 2, date: "2026-12-15", kind: "expense", type: "needs", name: "Transport", note: null, amount: 15000 },
+    { id: 1, date: today, kind: "expense", categoryId: 1, type: "needs", name: "Makan", note: "Makan siang", amount: 60000 },
+    { id: 2, date: "2026-12-15", kind: "expense", categoryId: 1, type: "needs", name: "Transport", note: null, amount: 15000 },
     { id: 1, date: "2026-12-14", kind: "income", source: "allowance", note: null, amount: 500000 },
-    { id: 3, date: "2026-12-12", kind: "expense", type: "fun", name: "Hiburan", note: "Bioskop", amount: 75000 },
-    { id: 4, date: "2026-12-11", kind: "expense", type: "fun", name: "Hiburan", note: "Kopi", amount: 28000 },
+    { id: 3, date: "2026-12-12", kind: "expense", categoryId: 1, type: "fun", name: "Hiburan", note: "Bioskop", amount: 75000 },
+    { id: 4, date: "2026-12-11", kind: "expense", categoryId: 1, type: "fun", name: "Hiburan", note: "Kopi", amount: 28000 },
   ],
 } satisfies MonthSummary;
 
@@ -47,7 +47,7 @@ it("menampilkan saldo, puncak harian dan lima transaksi dari ringkasan", () => {
 
 it("menampilkan kurva putus-putus tanpa puncak dan ajakan pertama", () => {
   const html = render(empty);
-  expect(html.match(/Rp 0/g)).toHaveLength(4);
+  expect(html.match(/Rp 0/g)).toHaveLength(5);
   expect(html).toContain("transaksi pertama");
   expect(html).not.toMatch(/Paling boros|NaN|Infinity|<li /);
   expect(html).toContain('stroke-dasharray="4 6"');
@@ -57,4 +57,16 @@ it("menampilkan kurva putus-putus tanpa puncak dan ajakan pertama", () => {
 it("mempertahankan rupiah yang melebihi batas angka aman JSON", () => {
   const html = render({ ...summary, totalMoney: "9007199254740993" });
   expect(html).toContain("Rp 9.007.199.254.740.993");
+});
+
+it("shows a read-only adjustment and links to its month even when adjustments cancel out", () => {
+  const row = { id: 1, date: today, appTotal: 900000, actualTotal: 600000, delta: -300000 };
+  const html = render({ ...summary, adjustments: [row], totalAdjustments: row.delta,
+    recentTransactions: [{ ...row, kind: "adjustment", amount: row.delta }] });
+  expect(html).toContain("Penyesuaian saldo");
+  expect(html).toContain("dari Rp 900.000 ke Rp 600.000");
+  expect(html).toContain("/riwayat?ym=2026-12&amp;jenis=adjustment");
+  expect(html).toContain("16 Des");
+  expect(render({ ...summary, adjustments: [row, { ...row, id: 2, delta: 300000 }] })).toContain("2 kali");
+  expect(render(summary)).not.toContain("Penyesuaian");
 });

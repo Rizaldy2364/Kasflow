@@ -1,22 +1,16 @@
 import Link from "next/link";
-import { incomeSources, formatRupiah, formatTransactionAmount, getDayNameIndo } from "@/lib/format";
+import { formatDateIndo, formatRupiah, formatTransactionAmount } from "@/lib/format";
 import { SpendingChart } from "./spending-chart";
 
-type Money = number | string;
-type Transaction = {
-  id: number;
-  amount: Money;
-  date: string;
-  note: string | null;
-} & (
-  | { kind: "income"; source: keyof typeof incomeSources }
-  | { kind: "expense"; name: string | null; type: "needs" | "fun" }
-);
+import { TransactionRow, signed, type Adjustment, type Money, type Transaction } from "@/components/transaction-row";
 
 export type MonthSummary = {
   ym: string;
   totalMoney: Money;
   monthBalance: Money;
+  monthOpeningBalance: Money;
+  totalAdjustments: Money;
+  adjustments: Adjustment[];
   totalIncomes: Money;
   totalExpenses: Money;
   byType: { needsPct: number; funPct: number };
@@ -27,6 +21,9 @@ export type MonthSummary = {
 
 function Hero({ data }: { data: MonthSummary }) {
   const { needsPct, funPct } = data.byType;
+  const count = data.adjustments.length;
+  const net = signed(data.totalAdjustments);
+  const detail = count === 1 ? formatDateIndo(data.adjustments[0].date).slice(0, -5) : count + " kali";
   const total = formatRupiah(BigInt(data.totalMoney));
   return (
     <section className="@container -mx-2 md:mx-0 md:px-7 rounded-[32px] border border-hero-border bg-hero-bg px-[22px] pt-[26px] pb-[22px] text-xs text-[#a8a8b0]">
@@ -35,11 +32,19 @@ function Hero({ data }: { data: MonthSummary }) {
         style={{ fontSize: `min(44px, ${Math.min(14, 174 / total.length)}cqw)` }}>
         {total}
       </p>
+      {count > 0 && (
+        <Link href={`/riwayat?ym=${data.ym}&jenis=adjustment`}
+          className="-mt-3 mb-3 flex min-h-11 items-center justify-between gap-2 border-b border-[#38383e] text-[#c7c7cb] hover:text-white">
+          <span>Sudah termasuk penyesuaian <b className="font-display font-semibold text-white">{net}</b> ({detail})</span>
+          <span aria-hidden="true" className="text-lg">&rsaquo;</span>
+        </Link>
+      )}
       <div className="flex flex-wrap items-center justify-between gap-2 text-[13px]">
         <p>Saldo bulan ini
           <strong className="mt-0.5 block font-display text-lg font-semibold text-white">
             {formatRupiah(BigInt(data.monthBalance))}
           </strong>
+          <span className="font-display text-xs">Saldo awal bulan {formatRupiah(BigInt(data.monthOpeningBalance))}</span>
         </p>
         <Link href="/sesuaikan" className="grid min-h-11 place-items-center rounded-full border px-[18px] font-medium text-white border-[#a8a8b0] hover:bg-white hover:text-black">
           Sesuaikan
@@ -53,38 +58,24 @@ function Hero({ data }: { data: MonthSummary }) {
         <span><b className="font-medium text-white">Kepentingan</b> {needsPct}%</span>
         <span><b className="font-medium text-white">Hiburan</b> {funPct}%</span>
       </div>
-      <div className="mt-5 flex flex-wrap gap-y-2 border-t border-[#2a2a2f] pt-4">
-        <p className="grow basis-1/2">Pemasukan
+      <div className="mt-5 flex flex-wrap gap-x-3 gap-y-3 border-t border-[#2a2a2f] pt-4">
+        <p className="grow basis-28">Pemasukan
           <span className="mt-0.5 block font-display text-lg font-semibold text-[#3ddc97]">
             {BigInt(data.totalIncomes) ? formatTransactionAmount(BigInt(data.totalIncomes), "income") : formatRupiah(0)}
           </span>
         </p>
-        <p className="grow basis-1/2">Pengeluaran
+        <p className="grow basis-28">Pengeluaran
           <span className="mt-0.5 block font-display text-lg font-semibold text-white">
             {BigInt(data.totalExpenses) ? formatTransactionAmount(BigInt(data.totalExpenses), "expense") : formatRupiah(0)}
           </span>
         </p>
+        {count > 0 && (
+          <p className="grow basis-28">Penyesuaian
+            <span className="mt-0.5 block font-display text-lg font-semibold text-[#dedee3]">{net}</span>
+          </p>
+        )}
       </div>
     </section>
-  );
-}
-
-function TransactionRow({ item }: { item: Transaction }) {
-  const income = item.kind === "income";
-  const fun = !income && item.type === "fun";
-  const label = income ? "Pemasukan" : fun ? "Hiburan" : "Kepentingan";
-  const name = item.note?.trim() || (income ? incomeSources[item.source] : item.name ?? label);
-  return (
-    <li className="flex min-h-[52px] flex-wrap items-center gap-x-3.5 gap-y-1 py-1.5">
-      <span className={`size-2.5 shrink-0 rounded-[3px] ${income ? "bg-income" : fun ? "bg-accent" : "bg-text-primary"}`} />
-      <div className="min-w-0 flex-[1_1_9rem] wrap-anywhere">
-        <p className="text-sm font-medium">{name}</p>
-        <p className="text-xs text-text-secondary">{label} · {getDayNameIndo(item.date)}</p>
-      </div>
-      <span className={`ml-auto wrap-anywhere font-display text-[15px] font-semibold ${income ? "text-income" : ""}`}>
-        {formatTransactionAmount(BigInt(item.amount), item.kind)}
-      </span>
-    </li>
   );
 }
 

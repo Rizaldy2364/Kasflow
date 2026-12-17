@@ -39,7 +39,7 @@ export async function GET(request: Request) {
   }
 
   try {
-    const [[profile], [income], [expense], [adjustment], spending, recentIncome] = await db.batch([
+    const [[profile], [income], [expense], [adjustment], spending, recentIncome, adjustments] = await db.batch([
       summarySettings(userId),
       db.select(totals(incomes.amount, incomes.receivedOn)).from(incomes)
         .where(eq(incomes.userId, userId)),
@@ -61,6 +61,14 @@ export async function GET(request: Request) {
       }).from(incomes)
         .where(and(eq(incomes.userId, userId), between(incomes.receivedOn, start, end)))
         .orderBy(desc(incomes.receivedOn), desc(incomes.createdAt), desc(incomes.id)).limit(5),
+      db.select({
+        id: balanceAdjustments.id, date: balanceAdjustments.adjustedOn, createdAt: balanceAdjustments.createdAt,
+        appTotal: sql`cast(${balanceAdjustments.appTotal} as text)`.mapWith(BigInt),
+        actualTotal: sql`cast(${balanceAdjustments.actualTotal} as text)`.mapWith(BigInt),
+        delta: sql`cast(${balanceAdjustments.delta} as text)`.mapWith(BigInt),
+      }).from(balanceAdjustments)
+        .where(and(eq(balanceAdjustments.userId, userId), between(balanceAdjustments.adjustedOn, start, end)))
+        .orderBy(desc(balanceAdjustments.adjustedOn), desc(balanceAdjustments.createdAt), desc(balanceAdjustments.id)),
     ]);
 
     const total = (period: "all" | "before") => calcTotalMoney({
@@ -69,10 +77,11 @@ export async function GET(request: Request) {
       totalExpenses: expense[period],
       totalAdjustments: adjustment[period],
     });
+    const monthOpeningBalance = calcMonthOpeningBalance({
+      carryOver: profile.carryOver, previousEndTotal: total("before"),
+    });
     const monthBalance = calcMonthBalance({
-      openingBalance: calcMonthOpeningBalance({
-        carryOver: profile.carryOver, previousEndTotal: total("before"),
-      }),
+      openingBalance: monthOpeningBalance,
       monthIncomes: income.month, monthExpenses: expense.month, monthAdjustments: adjustment.month,
     });
     const days = Array.from({ length: endDate.getUTCDate() }, (_, i) => ({
@@ -82,11 +91,13 @@ export async function GET(request: Request) {
 
     const recentTransactions = [
       ...spending.slice(0, 5).map(({ spentOn, ...row }) => ({ ...row, date: spentOn, kind: "expense" })),
+      ...adjustments.slice(0, 5).map(row => ({ ...row, kind: "adjustment", amount: row.delta })),
       ...recentIncome.map((row) => ({ ...row, kind: "income" })),
     ].sort((a, b) => b.date.localeCompare(a.date) ||
       b.createdAt.getTime() - a.createdAt.getTime() || b.id - a.id).slice(0, 5);
 
     return summaryResponse({
+      monthOpeningBalance, totalAdjustments: adjustment.month, adjustments,
       ym, totalMoney: total("all"), monthBalance, totalIncomes: income.month,
       totalExpenses: expense.month, byCategory: byCategory(spending), byDay: days,
       byType: calcTypeRatio(spending), mostExpensiveWeekday: findMostExpensiveWeekday(spending),

@@ -38,7 +38,9 @@ beforeEach(() => {
     CREATE TABLE expenses (id INTEGER PRIMARY KEY, user_id TEXT, amount INTEGER, spent_on TEXT,
       type TEXT, category_id INTEGER, note TEXT, created_at TEXT DEFAULT '2024-02-01T00:00:00Z');
     CREATE TABLE categories (id INTEGER PRIMARY KEY, user_id TEXT, name TEXT, is_archived INTEGER);
-    CREATE TABLE balance_adjustments (user_id TEXT, delta INTEGER, adjusted_on TEXT);
+    CREATE TABLE balance_adjustments (user_id TEXT, delta INTEGER, adjusted_on TEXT,
+      id INTEGER PRIMARY KEY, app_total INTEGER DEFAULT 100, actual_total INTEGER DEFAULT 90,
+      created_at TEXT DEFAULT '2024-02-01T00:00:00Z');
     INSERT INTO settings VALUES ('B','UTC',900000,0), ('A','Asia/Jayapura',1000,1);
     INSERT INTO categories VALUES (1,'A','Makan',0),(2,'A','Film',1),(3,'B','Privat',0);
     INSERT INTO incomes (user_id,amount,received_on) VALUES
@@ -49,7 +51,7 @@ beforeEach(() => {
       ('A',15,'2024-02-09','needs',1),('A',25,'2024-02-09','needs',1),
       ('A',20,'2024-02-29','needs',1),('A',90,'2024-03-01','needs',1),
       ('A',75,'2025-01-01','fun',2);
-    INSERT INTO balance_adjustments VALUES
+    INSERT INTO balance_adjustments (user_id,delta,adjusted_on) VALUES
       ('B',50000,'2024-02-01'),('A',20,'2024-01-31'),('A',-10,'2024-02-28');
   `);
 });
@@ -90,8 +92,22 @@ it.each([true, false])("matches phase 3 with carryOver=%s", async (carryOver) =>
   });
   expect(result.byDay).toHaveLength(29);
   expect(result.byDay[8].amount).toBe(40);
-  expect(result.recentTransactions.map((row) => row.amount)).toEqual([20, 400, 25, 15, 30]);
+  expect(result.recentTransactions.map((row) => row.amount)).toEqual([20, 400, -10, 25, 15]);
 });
+
+it.each([[], [300], [-300], [500, -300, 20], [70, -70]].map(deltas => [deltas]))(
+  "reconciles the monthly balance for adjustments %j", async deltas => {
+    database.exec("DELETE FROM balance_adjustments WHERE user_id='A' AND adjusted_on LIKE '2024-02%'");
+    for (const delta of deltas) {
+      database.prepare("INSERT INTO balance_adjustments(user_id,delta,adjusted_on) VALUES ('A',?,'2024-02-29')").run(delta);
+    }
+    const data = await report("month?ym=2024-02");
+    expect(data.adjustments.map(row => row.delta)).toEqual([...deltas].reverse());
+    expect(data.totalAdjustments).toBe(deltas.reduce((sum, d) => sum + d, 0));
+    expect(data.monthOpeningBalance).toBe(1420);
+    expect(data.monthBalance).toBe(data.monthOpeningBalance + data.totalIncomes - data.totalExpenses + data.totalAdjustments);
+  },
+);
 
 it("returns twelve months and excludes future months from rankings", async () => {
   const result = await report("year?y=2024");
