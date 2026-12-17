@@ -82,7 +82,7 @@ Semua rute di bawah `/api`, membutuhkan sesi login kecuali rute auth. Respons be
 | Rute | Fungsi |
 |---|---|
 | `POST /api/auth/*` | Daftar, kirim dan verifikasi OTP, masuk, keluar, Google, lupa dan reset kata sandi (ditangani Better Auth) |
-| `GET /api/summary/month?ym=2026-12` | Total uang, saldo bulan, pemasukan, pengeluaran, per kategori, per hari, per tipe, hari paling boros, transaksi terakhir |
+| `GET /api/summary/month?ym=2026-12` | Total uang, saldo bulan, pemasukan, pengeluaran, per kategori, per hari, per tipe, hari paling boros, saldo awal bulan (`monthOpeningBalance`), jumlah bersih penyesuaian (`totalAdjustments`), daftar `adjustments` (tanggal, saldo lama, saldo baru, selisih), dan lima `recentTransactions` terbaru termasuk penyesuaian hanya baca. Parameter opsional `history=1` menyertakan `transactions` lengkap bulan tersebut, diurutkan dari yang terbaru. Nominal di luar batas bilangan aman JSON dikirim sebagai string. |
 | `GET /api/summary/year?y=2026` | Total setahun, total per bulan, kategori terbesar, bulan paling hemat dan paling boros |
 | `GET /api/expenses?from=&to=` · `POST` · `PATCH /:id` · `DELETE /:id` | Kelola pengeluaran |
 | `GET /api/incomes?from=&to=` · `POST` · `PATCH /:id` · `DELETE /:id` | Kelola pemasukan |

@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kashflow – Mockup Beranda</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#F5F5F7; --card:#FFFFFF; --hero:#111111; --hero-line:transparent;
+  --text:#111111; --text2:#6B6B70; --line:#E4E4E8;
+  --orange:#F26B3A; --green:#1B7F55; --red:#E5484D;
+  --bar:#D9D9DE; --on-hero:#FFFFFF; --on-hero2:#A8A8B0; --hero-track:#2A2A2F;
+  --kep:#111111; --outer:#E9E9EC;
+  color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="terang"]){
+    --bg:#0B0B0D; --card:#1A1A1D; --hero:#1A1A1D; --hero-line:#2A2A2F;
+    --text:#FFFFFF; --text2:#A8A8B0; --line:#2A2A2F;
+    --green:#3DDC97; --red:#FF6B6B; --bar:#2F2F35;
+    --kep:#FFFFFF; --outer:#050506; color-scheme:dark;
+  }
+}
+:root[data-tema="gelap"]{
+  --bg:#0B0B0D; --card:#1A1A1D; --hero:#1A1A1D; --hero-line:#2A2A2F;
+  --text:#FFFFFF; --text2:#A8A8B0; --line:#2A2A2F;
+  --green:#3DDC97; --red:#FF6B6B; --bar:#2F2F35;
+  --kep:#FFFFFF; --outer:#050506; color-scheme:dark;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{background:var(--outer);font-family:Inter,system-ui,sans-serif;color:var(--text);-webkit-font-smoothing:antialiased}
+.num{font-family:"Space Grotesk",Inter,sans-serif}
+.phone{position:relative;width:100%;max-width:390px;min-height:844px;margin:0 auto;background:var(--bg);overflow:hidden;padding-bottom:110px}
+
+header{display:flex;justify-content:space-between;align-items:center;padding:22px 20px 14px}
+header .nama{font-size:15px;font-weight:600}
+header .bulan{font-size:13px;color:var(--text2)}
+
+.hero{margin:0 12px;padding:26px 22px 22px;border-radius:32px;background:var(--hero);border:1px solid var(--hero-line);color:var(--on-hero)}
+.hero .label{font-size:13px;color:var(--on-hero2)}
+.hero .total{font-size:44px;font-weight:700;letter-spacing:-1.5px;line-height:1.1;margin:6px 0 16px}
+.hero .baris{display:flex;justify-content:space-between;align-items:center}
+.hero .saldo{font-size:13px;color:var(--on-hero2)}
+.hero .saldo b{display:block;font-size:18px;font-weight:600;color:var(--on-hero);margin-top:2px}
+.sesuaikan{min-height:44px;padding:0 18px;border-radius:999px;border:1px solid var(--on-hero2);background:transparent;color:var(--on-hero);font:500 13px Inter,sans-serif}
+.split{margin:20px 0 8px;display:flex;height:10px;border-radius:999px;overflow:hidden;background:var(--hero-track);gap:2px}
+.split i{display:block;height:100%}
+.split .k{width:62%;background:var(--on-hero)}
+.split .h{width:38%;background:var(--orange)}
+.legenda{display:flex;justify-content:space-between;font-size:12px;color:var(--on-hero2)}
+.legenda b{color:var(--on-hero);font-weight:500}
+.io{display:flex;margin-top:20px;padding-top:16px;border-top:1px solid var(--hero-track)}
+.io div{flex:1;font-size:12px;color:var(--on-hero2)}
+.io span{display:block;font-size:18px;font-weight:600;margin-top:2px}
+.io .masuk span{color:#3DDC97}
+.io .keluar span{color:var(--on-hero)}
+
+section{padding:0 20px}
+h2{font-size:15px;font-weight:600}
+.grafik{margin-top:30px}
+.grafik .kepala{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:14px}
+.grafik .kepala span{font-size:12px;color:var(--text2)}
+.kurva{position:relative;height:150px}
+.kurva svg{display:block;width:100%;height:100%;overflow:visible}
+.kurva .garis{fill:none;stroke:var(--text);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.kurva .pandu{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.gelembung{position:absolute;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:var(--orange);color:#111;font:600 12px "Space Grotesk",sans-serif;white-space:nowrap}
+.sumbu{display:flex;justify-content:space-between;margin-top:8px;font-size:11px;color:var(--text2)}
+
+.transaksi{margin-top:30px}
+.transaksi .kepala{display:flex;justify-content:space-between;align-items:baseline}
+.transaksi .kepala a{font-size:13px;color:var(--text2);text-decoration:none;min-height:44px;display:flex;align-items:center}
+.row{display:flex;align-items:center;gap:14px;height:52px;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.tanda{width:10px;height:10px;border-radius:3px;flex:none}
+.t-hib{background:var(--orange)} .t-kep{background:var(--kep)} .t-in{background:var(--green)}
+.row .isi{flex:1;min-width:0}
+.row .nm{font-size:14px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ket{font-size:12px;color:var(--text2);margin-top:1px}
+.row .nom{font-size:15px;font-weight:600}
+.row .nom.in{color:var(--green)}
+.contoh{margin-top:18px;font-size:11px;color:var(--text2)}
+
+.catat{position:absolute;right:20px;bottom:92px;min-height:52px;padding:0 26px;border-radius:999px;border:0;background:var(--orange);color:#111;font:600 15px Inter,sans-serif;box-shadow:0 8px 20px rgba(242,107,58,.28)}
+
+nav{position:absolute;left:0;right:0;bottom:0;display:flex;background:var(--card);border-top:1px solid var(--line);padding:6px 8px calc(10px + env(safe-area-inset-bottom,0px))}
+nav a{flex:1;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-size:12px;color:var(--text2);text-decoration:none}
+nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+nav a.aktif{color:var(--text);font-weight:600}
+nav a.aktif::after{content:"";width:5px;height:5px;border-radius:50%;background:var(--orange);margin-top:-1px}
+nav a:not(.aktif)::after{content:"";width:5px;height:5px;margin-top:-1px}
+</style>
+</head>
+<body>
+<div class="phone">
+  <header>
+    <span class="nama">Kashflow</span>
+    <span class="bulan">Desember 2026</span>
+  </header>
+
+  <div class="hero">
+    <div class="label">Total uang yang dimiliki</div>
+    <div class="total num">Rp 1.050.000</div>
+    <div class="baris">
+      <div class="saldo">Saldo bulan ini<b class="num">Rp 640.000</b></div>
+      <button class="sesuaikan" type="button">Sesuaikan</button>
+    </div>
+    <div class="split" role="img" aria-label="Kepentingan 62 persen, hiburan 38 persen"><i class="k"></i><i class="h"></i></div>
+    <div class="legenda"><span><b>Kepentingan</b> 62%</span><span><b>Hiburan</b> 38%</span></div>
+    <div class="io">
+      <div class="masuk">Pemasukan<span class="num">+1.500.000</span></div>
+      <div class="keluar">Pengeluaran<span class="num">−860.000</span></div>
+    </div>
+  </div>
+
+  <section class="grafik">
+    <div class="kepala"><h2>Pengeluaran per hari</h2><span>Paling boros: Sabtu</span></div>
+    <div class="kurva" id="kurva" role="img" aria-label="Grafik pengeluaran harian, tertinggi Rp 150 ribu pada hari Sabtu"></div>
+    <div class="sumbu"><span>1</span><span>8</span><span>16</span></div>
+  </section>
+
+  <section class="transaksi">
+    <div class="kepala"><h2>Transaksi terakhir</h2><a href="#">Lihat semua</a></div>
+    <div class="row"><i class="tanda t-kep"></i><div class="isi"><div class="nm">Makan siang</div><div class="ket">Kepentingan · Rabu</div></div><div class="nom num">−60.000</div></div>
+    <div class="row"><i class="tanda t-kep"></i><div class="isi"><div class="nm">Transport kampus</div><div class="ket">Kepentingan · Selasa</div></div><div class="nom num">−15.000</div></div>
+    <div class="row"><i class="tanda t-in"></i><div class="isi"><div class="nm">Uang jajan</div><div class="ket">Pemasukan · Senin</div></div><div class="nom in num">+500.000</div></div>
+    <div class="row"><i class="tanda t-hib"></i><div class="isi"><div class="nm">Nonton bioskop</div><div class="ket">Hiburan · Sabtu</div></div><div class="nom num">−75.000</div></div>
+    <div class="row"><i class="tanda t-hib"></i><div class="isi"><div class="nm">Kopi</div><div class="ket">Hiburan · Jumat</div></div><div class="nom num">−28.000</div></div>
+    <p class="contoh">Data contoh untuk mockup.</p>
+  </section>
+
+  <button class="catat" type="button">Catat</button>
+
+  <nav aria-label="Navigasi utama">
+    <a class="aktif" href="#" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg>Beranda</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M4 6h16M4 12h16M4 18h10"/></svg>Riwayat</a>
+    <a href="#"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg>Laporan</a>
+    <a href="#"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M18.4 5.6l-2.1 2.1M7.7 16.3l-2.1 2.1"/></svg>Pengaturan</a>
+  </nav>
+</div>
+<script>
+  var t=new URLSearchParams(location.search).get("tema");
+  if(t==="gelap"||t==="terang")document.documentElement.setAttribute("data-tema",t);
+
+  (function(){
+    var d=[45,30,60,40,25,75,35,55,30,80,45,150,50,35,45,60];
+    var W=350,H=150,top=40,base=H-6,n=d.length,max=Math.max.apply(null,d);
+    var m=d.map(function(v,i){var a=d[Math.max(0,i-1)],c=d[Math.min(n-1,i+1)];return .2*a+.6*v+.2*c});
+    var P=m.map(function(v,i){return [i*W/(n-1), base-(.06+.94*Math.pow(v/max,.65))*(base-top)]});
+    function pt(i){return P[Math.max(0,Math.min(n-1,i))]}
+    var L="M"+P[0][0]+","+P[0][1];
+    for(var i=0;i<n-1;i++){
+      var a=pt(i-1),b=pt(i),c=pt(i+1),e=pt(i+2);
+      var y1=Math.min(base,b[1]+(c[1]-a[1])/6), y2=Math.min(base,c[1]-(e[1]-b[1])/6);
+      L+=" C"+(b[0]+(c[0]-a[0])/6)+","+y1+" "+(c[0]-(e[0]-b[0])/6)+","+y2+" "+c[0]+","+c[1];
+    }
+    var k=d.indexOf(max), px=P[k][0], py=P[k][1];
+    document.getElementById("kurva").innerHTML=
+      '<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true">'+
+      '<defs><linearGradient id="isi" x1="0" y1="0" x2="0" y2="1">'+
+      '<stop offset="0" style="stop-color:var(--text);stop-opacity:.16"/>'+
+      '<stop offset="1" style="stop-color:var(--text);stop-opacity:0"/></linearGradient></defs>'+
+      '<path d="'+L+' L'+W+','+base+' L0,'+base+' Z" fill="url(#isi)"/>'+
+      '<path class="garis" d="'+L+'" vector-effect="non-scaling-stroke"/>'+
+      '<line class="pandu" x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+base+'" vector-effect="non-scaling-stroke"/>'+
+      '</svg>'+
+      '<span class="titikhtml" style="position:absolute;left:'+(px/W*100)+'%;top:'+(py/H*100)+'%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--orange);border:3px solid var(--bg);box-sizing:content-box"></span>'+
+      '<span class="gelembung" style="left:'+(px/W*100)+'%;top:'+(py-38)+'px">150rb</span>';
+  })();
+</script>
+</body>
+</html>

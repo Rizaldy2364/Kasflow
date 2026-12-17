@@ -44,6 +44,7 @@ Versi 0.1 · Acuan: PRD v0.1, `desain.md`, `arsitektur.md`
 - [ ] **T4.6** Lupa kata sandi: kirim link reset berlaku 1 jam dan sekali pakai; pesan di layar sama untuk email terdaftar maupun tidak. Selesai jika: kata sandi baru bisa dipakai dan link tidak bisa dipakai dua kali.
 - [ ] **T4.7** Batasi percobaan (login, OTP, lupa kata sandi) dan lindungi semua halaman aplikasi dan rute API dengan sesi. Selesai jika: akses tanpa login ditolak.
 - [ ] **T4.8** Layar Login, Daftar, Verifikasi OTP, dan Lupa kata sandi sesuai `desain.md`. Selesai jika: semua alur T4.2–T4.6 bisa dijalankan dari tampilan.
+  - Tombol mata Login, Daftar, dan Reset diuji di Chrome pada 360, 390, 768, 1024, 1440, dan 1920 px dalam kedua tema. Kata sandi awalnya tersembunyi. Klik dan keyboard mengubah tampilan serta label tanpa mengubah nilai atau mengirim formulir. Area ketuk minimal 44 × 44 px. Atribut autocomplete terjaga.
  
 ## Fase 5 – API Data
  
@@ -62,12 +63,21 @@ Untuk menjalankan ulang, isi `DATABASE_URL_TEST` di `.env.local` dengan URL bran
  
 Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, buat mockup dulu (lihat `desain.md` bagian 9).
  
-- [ ] **T6.1** Kerangka aplikasi: navigasi bawah (Beranda, Riwayat, Laporan, Pengaturan) dan tombol Catat. Selesai jika: perpindahan halaman berjalan.
-- [ ] **T6.2** Layar Beranda sesuai mockup, memakai API ringkasan. Selesai jika: data nyata tampil, termasuk kondisi kosong untuk pengguna baru.
-- [ ] **T6.3** Layar Catat pengeluaran: tipe terisi otomatis dari kategori dan bisa diubah, tanggal default hari ini menurut zona waktu pengguna. Selesai jika: entri tersimpan dan Beranda ikut berubah.
-- [ ] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
-- [ ] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
-- [ ] **T6.6** Layar Riwayat: daftar transaksi, filter bulan, ubah dan hapus dengan konfirmasi. Selesai jika: perubahan langsung tercermin di ringkasan.
+- [x] **T6.1** Kerangka aplikasi: navigasi bawah (Beranda, Riwayat, Laporan, Pengaturan) dan tombol Catat. Selesai jika: perpindahan halaman berjalan.
+- [x] **T6.2** Layar Beranda sesuai mockup, memakai API ringkasan. Selesai jika: data nyata tampil, termasuk kondisi kosong untuk pengguna baru.
+  - T6.1–T6.2 diuji di Chrome dalam mode terang dan gelap pada 360×800, 390×844, 768×1024, 960×600, 1024×768, dan 1440×900 px. Navigasi bawah berpindah ke sidebar dan Beranda menjadi dua kolom mulai lebar 1024 px.
+  - Urutan Tab dan fokus di Beranda lulus di semua ukuran. Efek hover tautan diuji pada desktop. Respons contoh kosong, berisi transaksi, dan dengan teks panjang serta nominal besar tidak menimbulkan gulir horizontal.
+  - Uji ulang Chrome pada lebar 360, 390, 768, 1024, 1440, dan 1920 px dalam kedua tema. Beranda kosong dan berisi data contoh tidak bergulir horizontal. Pada desktop, jarak kedua sisi konten sama dan batas atas serta bawah kedua kolom sejajar.
+  - Pada enam lebar yang sama dan kedua tema, Chrome mendeteksi animasi isi dan perpindahan titik di empat menu. Tidak terdeteksi bingkai tanpa isi. Saat gerakan dikurangi, kedua animasi tidak berjalan.
+- [x] **T6.3** Layar Catat pengeluaran: tipe terisi otomatis dari kategori dan bisa diubah, tanggal default hari ini menurut zona waktu pengguna. Selesai jika: entri tersimpan dan Beranda ikut berubah.
+  - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Sepuluh entri tersimpan dan total Beranda berubah tanpa muat ulang manual. Tanggal mengikuti Asia/Makassar saat browser memakai Asia/Jakarta. Uji kirim ganda dan coba lagi setelah simulasi gagal simpan lulus.
+- [x] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
+  - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Nominal tetap saat berganti jenis. Sepuluh pemasukan masing-masing Rp 15.000 menaikkan total uang dan pemasukan di Beranda menjadi Rp 150.000. Setelah pengeluaran Rp 10.000, total uang menjadi Rp 140.000 dan pemasukan tetap Rp 150.000.
+- [x] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
+  - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Sepuluh penyesuaian cocok dengan konfirmasi dan total Beranda, termasuk penurunan ke Rp 0. Selisih nol dan pembatalan tidak mengirim permintaan. Klik ganda hanya menyimpan sekali dan input tetap ada setelah simulasi gagal simpan.
+- [x] **T6.6** Layar Riwayat: daftar transaksi, filter bulan, ubah dan hapus dengan konfirmasi. Selesai jika: perubahan langsung tercermin di ringkasan.
+  - Chrome dan Neon uji dengan dua akun. Beranda dan Riwayat diperiksa pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Penyesuaian dari Rp 900.000 ke Rp 600.000 tampil di kedua layar dan tautan membuka filter khusus penyesuaian.
+  - Filter bulan dan jenis, keadaan kosong, coba lagi, serta tampilan bertahap 30 dari 35 transaksi lulus. Ubah dan hapus pemasukan serta pengeluaran memperbarui Beranda. Hapus bisa dibatalkan selama 4 detik. Akun kedua tidak dapat membaca, mengubah, atau menghapus data akun pertama.
  
 ## Fase 7 – Laporan
  

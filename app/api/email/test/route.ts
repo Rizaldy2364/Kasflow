@@ -34,10 +34,10 @@ export async function POST(request: Request) {
   const { data, error } = await sendEmail({
     from: "onboarding@resend.dev",
     to: parsed.data.to,
-    subject: parsed.data.subject ?? "Uji Pengiriman Email CatatUang",
+    subject: parsed.data.subject ?? "Uji Pengiriman Email Kashflow",
     html:
       parsed.data.html ??
-      "<p>Pengiriman email melalui Resend dari CatatUang berhasil.</p>",
+      "<p>Pengiriman email melalui Resend dari Kashflow berhasil.</p>",
   });
 
   if (error) {

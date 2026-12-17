@@ -1,3 +1,4 @@
+import { AppShell } from "@/components/app-navigation";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { getServerSession } from "@/lib/session";
@@ -13,7 +14,7 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
     redirect(`/verifikasi-otp?email=${encodeURIComponent(session.user.email)}`);
   }
 
-  return <>{children}</>;
+  return <AppShell>{children}</AppShell>;
 }
 
 export default function AppLayout({

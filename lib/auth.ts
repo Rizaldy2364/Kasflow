@@ -11,6 +11,7 @@ const googleClientId = process.env.GOOGLE_CLIENT_ID;
 const googleClientSecret = process.env.GOOGLE_CLIENT_SECRET;
 
 export const auth = betterAuth({
+  appName: "Kashflow",
   database: drizzleAdapter(db, {
     provider: "pg",
     schema,
@@ -22,8 +23,8 @@ export const auth = betterAuth({
     async sendResetPassword({ user, url }) {
       const { error } = await sendEmail({
         to: user.email,
-        subject: "Reset Kata Sandi CatatUang",
-        html: `<p>Klik tautan berikut untuk membuat kata sandi baru (berlaku 1 jam dan sekali pakai):</p><p><a href="${url}">${url}</a></p>`,
+        subject: "Reset Kata Sandi Kashflow",
+        html: `<p>Buat kata sandi baru untuk akun Kashflow Anda. Tautan ini hanya bisa dipakai sekali dalam 1 jam.</p><p><a href="${url}">${url}</a></p>`,
       });
       if (error) throw new Error("Email provider rejected reset message");
     },
@@ -73,16 +74,16 @@ export const auth = betterAuth({
       overrideDefaultEmailVerification: true,
       async sendVerificationOTP({ email, otp, type }) {
         const subjectMap = {
-          "email-verification": "Kode Verifikasi Email CatatUang",
-          "sign-in": "Kode Masuk CatatUang",
-          "forget-password": "Kode Reset Kata Sandi CatatUang",
-          "change-email": "Kode Ubah Email CatatUang",
+          "email-verification": "Kode Verifikasi Email Kashflow",
+          "sign-in": "Kode Masuk Kashflow",
+          "forget-password": "Kode Reset Kata Sandi Kashflow",
+          "change-email": "Kode Ubah Email Kashflow",
         } as const;
 
         const { error } = await sendEmail({
           to: email,
           subject: subjectMap[type],
-          html: `<p>Kode OTP Anda adalah <strong>${otp}</strong>. Berlaku selama 10 menit dan jangan bagikan ke siapa pun.</p>`,
+          html: `<p>Kode OTP Kashflow Anda adalah <strong>${otp}</strong>. Kode ini berlaku selama 10 menit. Jangan bagikan kepada siapa pun.</p>`,
         });
         if (error) throw new Error("Email provider rejected verification message");
       },
