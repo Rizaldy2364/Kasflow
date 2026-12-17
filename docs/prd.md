@@ -116,6 +116,22 @@ Pengguna dapat masuk dengan dua cara:
 - Format rupiah dan tanggal Indonesia; zona waktu mengikuti tempat pengguna berada.
 - Data pribadi tidak dikirim ke pihak lain.
 
+### Aturan Motion
+
+Gerakan membantu pengguna memahami perubahan. Jaga agar halus, cepat dan tenang sehingga angka uang tetap menjadi pusat perhatian. Semua layar baru wajib menyediakan skeleton sesuai bentuk konten, efek tekan dan animasi masuk daftar.
+
+Gunakan token bersama di `app/globals.css`. Gerakan masuk melambat menjelang akhir, gerakan keluar mempercepat, dan penanda berpindah dengan mulus.
+
+| Interaksi | Durasi |
+| --- | --- |
+| Tekan dan lepas | 120 ms |
+| Kartu kecil, toast dan snackbar | Masuk 240 ms, keluar 180 ms, tampil 3,5 detik |
+| Halaman dan tab | 220 ms |
+| Daftar | Jeda 35 ms per baris untuk delapan pertama, sisanya langsung terlihat |
+| Kilau skeleton | Berulang setiap 1,4 detik |
+
+Animasikan hanya transform dan opacity. Sisakan ruang sesuai isi agar tata letak tidak bergeser. Saat `prefers-reduced-motion: reduce` aktif, matikan gerakan dan kilau atau gunakan fade singkat. Utamakan CSS dan fitur bawaan Next.js sesuai dokumentasi lokal. Hindari pustaka animasi besar. Motion hanya boleh dimuat lewat LazyMotion bila pegas atau overscroll benar-benar memerlukannya, dengan laporan tambahan ukuran paket.
+
 ## 8. Metrik Keberhasilan
 - Pengguna mencatat minimal 5 hari dalam seminggu.
 - Waktu input per entri di bawah 10 detik.

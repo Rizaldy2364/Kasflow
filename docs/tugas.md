@@ -80,6 +80,8 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
   - Filter jenis, tiga periode, rincian tahunan, keadaan kosong, dan coba lagi lulus. Uji otomatis mencakup minggu lintas bulan dan tahun. Subtotal harian mengecualikan penyesuaian, sedangkan bersih periode menyertakannya.
   - Ubah dan hapus ketiga jenis transaksi memperbarui Beranda. Konfirmasi dapat dibatalkan dan penghapusan langsung berlaku setelah disetujui. Uji Neon membuktikan isolasi dua akun serta perhitungan ulang total, saldo bulan dan saldo awal berikutnya saat bawa sisa saldo aktif.
  
+- [ ] **T6.7** (tambahan) Sistem animasi dan keadaan memuat seluruh aplikasi. Selesai jika aturan motion, komponen bersama, skeleton, transisi dan perilaku gulir teruji termasuk mode kurangi gerakan dan perangkat sentuh.
+
 ## Fase 7 – Laporan
  
 - [ ] **T7.1** Laporan bulanan: total akhir bulan, per kategori, per hari, hiburan vs kepentingan, hari paling boros. Selesai jika: angka cocok dengan Riwayat.
