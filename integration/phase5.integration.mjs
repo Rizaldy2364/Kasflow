@@ -13,6 +13,7 @@ import * as category from "@/app/api/categories/route";
 import * as categoryItem from "@/app/api/categories/[id]/route";
 import * as adjustmentItem from "@/app/api/balance/adjust/[id]/route";
 import * as balance from "@/app/api/balance/adjust/route";
+import * as history from "@/app/api/history/route";
 import * as month from "@/app/api/summary/month/route";
 import * as year from "@/app/api/summary/year/route";
 import * as preferences from "@/app/api/settings/route";
@@ -33,7 +34,7 @@ const routes = {
   incomes: income, "incomes/:id": incomeItem,
   categories: category, "categories/:id": categoryItem,
   "balance/adjust/:id": adjustmentItem, "balance/adjust": balance, "summary/month": month, "summary/year": year,
-  settings: preferences, health, "email/test": email,
+  history, settings: preferences, health, "email/test": email,
 };
 
 async function call(method, path, data, status = 200) {
@@ -175,6 +176,10 @@ it.each([
 ) => {
   headers = person.headers;
   const category = { categoryId: person.categoryId, name: person.name };
+  const { transactions } = await call("GET", "history?period=week&date=2024-01-01");
+  expect(transactions.every(row => row.date >= "2024-01-01" && row.date <= "2024-01-07")).toBe(true);
+  expect(transactions.filter(row => row.kind === "income")).toHaveLength(1);
+  await call("GET", "history?period=week&userId=" + b.id, undefined, 400);
   const january = await call("GET", "summary/month?ym=2024-01");
   expect(january).toMatchObject({
     totalMoney, monthBalance, totalIncomes, totalExpenses,
