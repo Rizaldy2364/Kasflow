@@ -41,7 +41,7 @@ export const updateExpenseSchema = z
     message: "Isi setidaknya satu perubahan",
   });
 
-const incomeSourceSchema = z.enum(["allowance", "salary", "bonus", "other"]);
+export const incomeSourceSchema = z.enum(["allowance", "salary", "bonus", "other"]);
 
 export const createIncomeSchema = z
   .object({

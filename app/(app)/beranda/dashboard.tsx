@@ -1,8 +1,6 @@
 import Link from "next/link";
-import { formatRupiah, formatTransactionAmount, getDayNameIndo } from "@/lib/format";
+import { incomeSources, formatRupiah, formatTransactionAmount, getDayNameIndo } from "@/lib/format";
 import { SpendingChart } from "./spending-chart";
-
-const sources = { allowance: "Uang jajan", salary: "Gaji", bonus: "Bonus", other: "Lainnya" };
 
 type Money = number | string;
 type Transaction = {
@@ -11,7 +9,7 @@ type Transaction = {
   date: string;
   note: string | null;
 } & (
-  | { kind: "income"; source: keyof typeof sources }
+  | { kind: "income"; source: keyof typeof incomeSources }
   | { kind: "expense"; name: string | null; type: "needs" | "fun" }
 );
 
@@ -75,7 +73,7 @@ function TransactionRow({ item }: { item: Transaction }) {
   const income = item.kind === "income";
   const fun = !income && item.type === "fun";
   const label = income ? "Pemasukan" : fun ? "Hiburan" : "Kepentingan";
-  const name = item.note?.trim() || (income ? sources[item.source] : item.name ?? label);
+  const name = item.note?.trim() || (income ? incomeSources[item.source] : item.name ?? label);
   return (
     <li className="flex min-h-[52px] flex-wrap items-center gap-x-3.5 gap-y-1 py-1.5">
       <span className={`size-2.5 shrink-0 rounded-[3px] ${income ? "bg-income" : fun ? "bg-accent" : "bg-text-primary"}`} />

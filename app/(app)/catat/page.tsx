@@ -1,7 +1,7 @@
-import { ExpenseForm } from "./expense-form";
+import { TransactionForm } from "./transaction-form";
 
-export const metadata = { title: "Catat pengeluaran" };
+export const metadata = { title: "Catat transaksi" };
 
 export default function CatatPage() {
-  return <ExpenseForm />;
+  return <TransactionForm />;
 }

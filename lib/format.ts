@@ -1,3 +1,5 @@
+export const incomeSources = { allowance: "Uang jajan", salary: "Gaji", bonus: "Bonus", other: "Lainnya" };
+
 const MINUS_SIGN = "\u2212";
 
 const ID_DAYS = [

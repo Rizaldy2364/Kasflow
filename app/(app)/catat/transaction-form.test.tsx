@@ -1,16 +1,27 @@
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
-import { ExpenseForm, formatInput } from "./expense-form";
+import { incomeSources } from "@/lib/format";
+import { incomeSourceSchema } from "@/lib/transaction-validation";
+import { TransactionForm, formatInput } from "./transaction-form";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 
 it("menyiapkan input angka dan menunggu kategori serta tanggal sebelum menyimpan", () => {
-  const html = renderToStaticMarkup(<ExpenseForm />);
+  const html = renderToStaticMarkup(<TransactionForm />);
   expect(html).toMatch(/<input[^>]*autoFocus[^>]*inputMode="numeric"/i);
   expect(html).toMatch(/<button type="submit" disabled/);
-  for (const label of ["Nominal", "Kategori", "Kepentingan", "Hiburan", "Tanggal", "Catatan"]) {
+  for (const label of ["Pengeluaran", "Pemasukan", "Nominal", "Kategori", "Kepentingan", "Hiburan", "Tanggal", "Catatan"]) {
     expect(html).toContain(label);
   }
+});
+
+it("menyediakan satu nominal untuk dua jenis transaksi dan label untuk setiap sumber API", () => {
+  const html = renderToStaticMarkup(<TransactionForm />);
+  expect(html.match(/name="kind"/g)).toHaveLength(2);
+  expect(html.match(/inputMode="numeric"/gi)).toHaveLength(1);
+  expect(incomeSourceSchema.options.map(id => incomeSources[id])).toEqual([
+    "Uang jajan", "Gaji", "Bonus", "Lainnya",
+  ]);
 });
 
 it("mengelompokkan rupiah saat mengetik dan menghapus angka", () => {

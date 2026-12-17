@@ -71,7 +71,8 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
   - Pada enam lebar yang sama dan kedua tema, Chrome mendeteksi animasi isi dan perpindahan titik di empat menu. Tidak terdeteksi bingkai tanpa isi. Saat gerakan dikurangi, kedua animasi tidak berjalan.
 - [x] **T6.3** Layar Catat pengeluaran: tipe terisi otomatis dari kategori dan bisa diubah, tanggal default hari ini menurut zona waktu pengguna. Selesai jika: entri tersimpan dan Beranda ikut berubah.
   - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Sepuluh entri tersimpan dan total Beranda berubah tanpa muat ulang manual. Tanggal mengikuti Asia/Makassar saat browser memakai Asia/Jakarta. Uji kirim ganda dan coba lagi setelah simulasi gagal simpan lulus.
-- [ ] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
+- [x] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
+  - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Nominal tetap saat berganti jenis. Sepuluh pemasukan masing-masing Rp 15.000 menaikkan total uang dan pemasukan di Beranda menjadi Rp 150.000. Setelah pengeluaran Rp 10.000, total uang menjadi Rp 140.000 dan pemasukan tetap Rp 150.000.
 - [ ] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
 - [ ] **T6.6** Layar Riwayat: daftar transaksi, filter bulan, ubah dan hapus dengan konfirmasi. Selesai jika: perubahan langsung tercermin di ringkasan.
  
