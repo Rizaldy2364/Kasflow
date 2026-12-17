@@ -89,7 +89,6 @@ Jangan membuat, menginstal pustaka, atau menambahkan kode untuk fitur berikut pa
 
 ## Aturan Skill Global
 - Terapkan skill `ponytail` (mode `full`) setiap kali menulis atau mengubah kode agar perubahan tetap minimal dan terfokus.
-- Terapkan skill `unslop` setiap kali membangun komponen UI atau menulis teks antarmuka agar tidak generik.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

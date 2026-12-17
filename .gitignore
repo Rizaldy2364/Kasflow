@@ -42,3 +42,7 @@ yarn-error.log*
 *.tsbuildinfo
 next-env.d.ts
 .neon
+
+# My Skills: begin
+CLAUDE.md
+# My Skills: end
