@@ -1,6 +1,7 @@
 "use client";
 
 import type { CSSProperties } from "react";
+import { Wordmark } from "./wordmark";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 
@@ -11,8 +12,22 @@ const tabs = [
   { label: "Pengaturan", href: "/pengaturan", icon: "M3 7h3m6 0h9M3 17h9m6 0h3M6 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0m6 10a3 3 0 1 0 6 0 3 3 0 1 0-6 0" },
 ];
 
-export function AppNavigation() {
+export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  if (pathname === "/catat") return <main>{children}</main>;
+
+  return (
+    <div className="app-shell relative mx-auto w-full max-w-lg px-5 pt-5 pb-[calc(11rem+env(safe-area-inset-bottom))] md:max-w-xl lg:grid lg:max-w-none lg:grid-cols-[14rem_minmax(0,1fr)] lg:p-0 xl:grid-cols-[16rem_minmax(0,1fr)]">
+      <header className="lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-border lg:pt-11 lg:px-6 xl:px-8">
+        <Wordmark />
+        <AppNavigation pathname={pathname} />
+      </header>
+      <main className="lg:relative lg:mx-auto lg:w-full lg:max-w-[1280px] lg:px-6 lg:py-10 xl:px-10">{children}</main>
+    </div>
+  );
+}
+
+function AppNavigation({ pathname }: { pathname: string }) {
   const index = tabs.findIndex(tab => tab.href === pathname);
 
   return (
@@ -48,17 +63,15 @@ export function AppNavigation() {
           );
         })}
       </nav>
-      {pathname !== "/catat" && (
-        <Link
-          href="/catat"
-          className="absolute right-5 bottom-full mb-5 flex h-13 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-bold text-black shadow-md hover:brightness-110 active:scale-95 lg:static lg:mt-8 lg:justify-center lg:shadow-none"
-        >
-          <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
-            <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-          </svg>
-          Catat
-        </Link>
-      )}
+      <Link
+        href="/catat"
+        className="absolute right-5 bottom-full mb-5 flex h-13 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-bold text-black shadow-md hover:brightness-110 active:scale-95 lg:static lg:mt-8 lg:justify-center lg:shadow-none"
+      >
+        <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
+          <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        Catat
+      </Link>
     </div>
   );
 }

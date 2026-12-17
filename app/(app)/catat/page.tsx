@@ -1,5 +1,7 @@
-export const metadata = { title: "Catat" };
+import { ExpenseForm } from "./expense-form";
+
+export const metadata = { title: "Catat pengeluaran" };
 
 export default function CatatPage() {
-  return <h1 className="text-3xl font-bold tracking-tight">Catat</h1>;
+  return <ExpenseForm />;
 }

@@ -25,7 +25,7 @@ const ID_MONTHS_SHORT = [
   "Des",
 ] as const;
 
-function formatDots(value: number | bigint): string {
+export function formatDots(value: number | bigint): string {
   const abs = typeof value === "bigint" ? (value < 0 ? -value : value) : Math.round(Math.abs(value));
   return abs
     .toString()
