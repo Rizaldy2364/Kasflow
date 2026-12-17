@@ -11,6 +11,7 @@ import * as income from "@/app/api/incomes/route";
 import * as incomeItem from "@/app/api/incomes/[id]/route";
 import * as category from "@/app/api/categories/route";
 import * as categoryItem from "@/app/api/categories/[id]/route";
+import * as adjustmentItem from "@/app/api/balance/adjust/[id]/route";
 import * as balance from "@/app/api/balance/adjust/route";
 import * as month from "@/app/api/summary/month/route";
 import * as year from "@/app/api/summary/year/route";
@@ -31,7 +32,7 @@ const routes = {
   expenses: expense, "expenses/:id": expenseItem,
   incomes: income, "incomes/:id": incomeItem,
   categories: category, "categories/:id": categoryItem,
-  "balance/adjust": balance, "summary/month": month, "summary/year": year,
+  "balance/adjust/:id": adjustmentItem, "balance/adjust": balance, "summary/month": month, "summary/year": year,
   settings: preferences, health, "email/test": email,
 };
 
@@ -260,4 +261,32 @@ it("serializes two distinct adjustments and leaves the other account intact", as
   expect(await snapshotB()).toEqual(before);
   headers = b.headers;
   expect((await call("GET", "summary/month?ym=2024-01")).totalMoney).toBe(7777);
+});
+
+it("recalculates totals and carry after editing and deleting an owned adjustment", async () => {
+  headers = a.headers;
+  const january = () => call("GET", "summary/month?ym=2024-01");
+  const before = await january();
+  const { adjustment } = await call("POST", "balance/adjust", { actual_total: before.totalMoney + 100 });
+  const path = "balance/adjust/" + adjustment.id;
+  headers = b.headers;
+  await call("PATCH", path, { delta: 99 }, 404);
+  await call("DELETE", path, undefined, 404);
+  headers = a.headers;
+  for (const body of [{}, { delta: 0 }, { delta: 1.5 }, { adjustedOn: "2024-02-31" }, { userId: b.id }]) {
+    await call("PATCH", path, body, 400);
+  }
+  async function check(delta) {
+    const month = await january();
+    expect(month.totalMoney).toBe(before.totalMoney + delta);
+    expect(month.totalAdjustments).toBe(before.totalAdjustments + delta);
+    expect(month.monthBalance).toBe(month.monthOpeningBalance + month.totalIncomes - month.totalExpenses + month.totalAdjustments);
+    expect((await call("GET", "summary/month?ym=2024-02")).monthOpeningBalance).toBe(month.monthBalance);
+  }
+  for (const delta of [-50, 75]) {
+    await call("PATCH", path, { delta, adjustedOn: "2024-01-31" });
+    await check(delta);
+  }
+  await call("DELETE", path);
+  await check(0);
 });

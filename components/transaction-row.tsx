@@ -1,4 +1,4 @@
-import { formatRupiah, formatTransactionAmount, getDayNameIndo, incomeSources } from "@/lib/format";
+import { formatDateIndo, formatTransactionAmount, getDayNameIndo, incomeSources } from "@/lib/format";
 
 export type Money = number | string;
 export type Adjustment = { id: number; date: string; appTotal: Money; actualTotal: Money; delta: Money };
@@ -18,7 +18,7 @@ export function transactionName(item: Transaction) {
   return item.note?.trim() || (item.kind === "income" ? incomeSources[item.source] : item.name ?? "Pengeluaran");
 }
 
-export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (row: Editable) => void }) {
+export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (row: Transaction) => void }) {
   const income = item.kind === "income";
   const fun = item.kind === "expense" && item.type === "fun";
   const adjustment = item.kind === "adjustment";
@@ -31,7 +31,7 @@ export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (
         <span className="block text-sm font-medium">{transactionName(item)}</span>
         <span className="block text-xs text-text-secondary">
           {adjustment
-            ? `dari ${formatRupiah(BigInt(item.appTotal))} ke ${formatRupiah(BigInt(item.actualTotal))}`
+            ? formatDateIndo(item.date)
             : `${label} · ${getDayNameIndo(item.date)}`}
         </span>
       </span>
@@ -41,7 +41,7 @@ export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (
     </>
   );
   const style = "flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 py-1.5";
-  return onEdit && !adjustment ? (
+  return onEdit ? (
     <li>
       <button type="button" className={`${style} w-full cursor-pointer text-left hover:bg-surface`} onClick={() => onEdit(item)}>
         {row}

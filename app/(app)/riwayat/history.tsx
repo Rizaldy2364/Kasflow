@@ -2,7 +2,7 @@
 
 import { useSearchParams } from "next/navigation";
 import { useState } from "react";
-import { signed, TransactionRow, type Editable, type Transaction } from "@/components/transaction-row";
+import { signed, TransactionRow, type Transaction } from "@/components/transaction-row";
 import { calcTotalMoney } from "@/lib/finance";
 import { formatDateIndo, getDayNameIndo } from "@/lib/format";
 import { useMonthSummary } from "@/lib/use-month-summary";
@@ -31,7 +31,7 @@ export function groupDays(rows: Transaction[], limit: number) {
       item.kind === kind ? acc + BigInt(item.amount) : acc, BigInt(0));
     const subtotal = calcTotalMoney({
       openingBalance: BigInt(0), totalIncomes: sum("income"),
-      totalExpenses: sum("expense"), totalAdjustments: sum("adjustment"),
+      totalExpenses: sum("expense"), totalAdjustments: BigInt(0),
     });
     const visible = items.slice(0, remaining);
     remaining -= visible.length;
@@ -63,7 +63,7 @@ function Month({ month, move, kind, filter }: {
   month: string; move: (value: string) => void; kind: Kind; filter: (value: Kind) => void;
 }) {
   const { result, retry } = useMonthSummary(month);
-  const [editing, setEditing] = useState<Editable>();
+  const [editing, setEditing] = useState<Transaction>();
   const [limit, setLimit] = useState(batch);
   if (result === "error") return (
     <div role="alert" className="py-12 text-center">

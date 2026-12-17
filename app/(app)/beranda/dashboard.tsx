@@ -80,7 +80,7 @@ function Hero({ data }: { data: MonthSummary }) {
   );
 }
 
-export function Dashboard({ summary, today }: { summary: MonthSummary; today: string }) {
+export function Dashboard({ summary, today, onAdjust }: { onAdjust?: (item: Transaction) => void; summary: MonthSummary; today: string }) {
   const month = new Intl.DateTimeFormat("id-ID", {
     month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(summary.ym + "-01T00:00:00Z"));
@@ -102,7 +102,7 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
           </div>
           {transactions.length ? (
             <ul className="divide-y divide-border">
-              {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} />)}
+              {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} onEdit={item.kind === "adjustment" ? onAdjust : undefined} />)}
             </ul>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">

@@ -2,11 +2,11 @@
 
 import { useEffect, useRef, useState } from "react";
 import { TransactionForm } from "../catat/transaction-form";
-import { transactionName, type Editable } from "@/components/transaction-row";
+import { transactionName, type Transaction } from "@/components/transaction-row";
 import { formatRupiah } from "@/lib/format";
 
 export function EditDialog({ item, close, saved }: {
-  item: Editable; close: () => void; saved: () => void;
+  item: Transaction; close: () => void; saved: () => void;
 }) {
   const editor = useRef<HTMLDialogElement>(null);
   const removal = useRef<HTMLDialogElement>(null);
@@ -24,8 +24,9 @@ export function EditDialog({ item, close, saved }: {
 
   async function deleteTransaction() {
     if (status === "deleting") return;
+    setStatus("deleting");
     try {
-      const endpoint = item.kind === "income" ? "incomes" : "expenses";
+      const endpoint = item.kind === "adjustment" ? "balance/adjust" : item.kind === "income" ? "incomes" : "expenses";
       const response = await fetch(`/api/${endpoint}/${item.id}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
       saved();

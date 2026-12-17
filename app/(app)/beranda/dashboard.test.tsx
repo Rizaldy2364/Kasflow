@@ -59,12 +59,12 @@ it("mempertahankan rupiah yang melebihi batas angka aman JSON", () => {
   expect(html).toContain("Rp 9.007.199.254.740.993");
 });
 
-it("shows a read-only adjustment and links to its month even when adjustments cancel out", () => {
+it("shows an adjustment and links to its month even when adjustments cancel out", () => {
   const row = { id: 1, date: today, appTotal: 900000, actualTotal: 600000, delta: -300000 };
   const html = render({ ...summary, adjustments: [row], totalAdjustments: row.delta,
     recentTransactions: [{ ...row, kind: "adjustment", amount: row.delta }] });
   expect(html).toContain("Penyesuaian saldo");
-  expect(html).toContain("dari Rp 900.000 ke Rp 600.000");
+  expect(html).not.toContain("dari Rp");
   expect(html).toContain("/riwayat?ym=2026-12&amp;jenis=adjustment");
   expect(html).toContain("16 Des");
   expect(render({ ...summary, adjustments: [row, { ...row, id: 2, delta: 300000 }] })).toContain("2 kali");
