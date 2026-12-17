@@ -1,10 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { signed, TransactionRow, type Transaction } from "@/components/transaction-row";
 import { formatDateIndo, formatRupiah, getDayNameIndo } from "@/lib/format";
 import { byCategory } from "@/lib/by-category";
+import { duration, Segments } from "@/components/motion";
 import { HistorySkeleton } from "@/components/loading";
 import { groups, monthLabel, totals, type Period, type periodRange } from "@/lib/history";
 import { EditDialog } from "./edit-dialog";
@@ -14,9 +15,9 @@ const filters = [
 ] as const;
 const periods = [["week", "Mingguan"], ["month", "Bulanan"], ["year", "Tahunan"]] as const;
 type Kind = typeof filters[number][0];
-type Result = { today: string; range: ReturnType<typeof periodRange>; transactions: Transaction[] };
+type Result = { period: Period; direction: number; today: string; range: ReturnType<typeof periodRange>; transactions: Transaction[] };
 const batch = 30;
-const control = "min-h-11 shrink-0 cursor-pointer rounded-full px-2.5 text-xs font-medium hover:underline aria-pressed:bg-text-primary aria-pressed:text-bg";
+const control = "min-h-11 shrink-0 cursor-pointer rounded-full px-2.5 text-xs font-medium hover:underline aria-pressed:text-bg";
 
 export function History() {
   const params = useSearchParams();
@@ -31,6 +32,7 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   const [kind, setKind] = useState<Kind>(initial);
   const [result, setResult] = useState<Result>();
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
+  const [direction, setDirection] = useState(0);
   const [attempt, setAttempt] = useState(0);
   const [editing, setEditing] = useState<Transaction>();
 
@@ -43,14 +45,17 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
       if (!response.ok) throw new Error();
       const data: Result = await response.json();
       if (!signal.aborted) {
-        setResult(data);
+        setResult({ ...data, period, direction });
         setStatus("ready");
       }
     }).catch(() => { if (!signal.aborted) setStatus("error"); });
     return () => controller.abort();
-  }, [date, period, attempt]);
+  }, [date, period, attempt, direction]);
 
   function reload(nextDate = date, nextPeriod = period) {
+    const order = (key: Period) => periods.findIndex(([value]) => value === key);
+    setDirection(nextPeriod !== period ? Math.sign(order(nextPeriod) - order(period))
+      : nextDate === date ? 0 : nextDate > (range?.from ?? "") ? 1 : -1);
     setStatus("loading");
     setPeriod(nextPeriod);
     setDate(nextDate);
@@ -58,6 +63,20 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   }
 
   const range = result?.range;
+  const transition = result?.direction === 1 ? "forward" : result?.direction === -1 ? "backward" : "fade";
+  const list = useRef<HTMLDivElement>(null);
+  const label = range?.label;
+  useLayoutEffect(() => {
+    const node = list.current;
+    if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const x = node.dataset.period === label ? 0 : -(result?.direction ?? 0) * 10;
+    node.dataset.period = label;
+    const animation = node.animate([
+      { opacity: .4, transform: "translateX(" + x + "px)" },
+      { opacity: 1, transform: "none" },
+    ], { duration: duration(node, "--page"), easing: getComputedStyle(node).getPropertyValue("--ease-slide").trim() });
+    return () => animation.cancel();
+  }, [label, kind, result?.direction]);
   const rows = result?.transactions.filter(item => kind === "all" || item.kind === kind) ?? [];
   const arrow = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface disabled:opacity-35";
   const loading = status === "loading";
@@ -66,28 +85,28 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
       <h1 className="mb-2 text-2xl md:mb-5 md:text-3xl lg:col-span-2 font-bold tracking-tight">Riwayat</h1>
       <div className="@container min-w-0">
         <div className="md:flex md:items-center md:justify-between md:gap-1">
-          <div role="group" aria-label="Periode" className="grid grid-cols-3 rounded-full bg-border p-0.5 md:shrink-0 md:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
+          <Segments value={period} label="Periode" className="grid grid-cols-3 rounded-full bg-border p-0.5 md:shrink-0 md:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
             {periods.map(([value, label]) => (
               <button key={value} className={control} aria-pressed={value === period}
                 onClick={() => {
                   if (value !== period) reload(result && result.range.to < result.today ? date : "", value);
                 }}>{label}</button>
             ))}
-          </div>
+          </Segments>
           <div className="flex min-w-0 items-center justify-between md:flex-1 md:justify-center">
             <button aria-label="Periode sebelumnya" disabled={loading || !range || range.previous < "0001"} onClick={() => reload(range?.previous)} className={arrow}>
               <svg width="20" height="20" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
             </button>
-            <h2 className="text-center font-display text-[15px] font-semibold md:text-[13px] @min-[600px]:text-[15px]">{range?.label}</h2>
+            <h2 key={range?.label} data-motion={transition} className="text-center font-display text-[15px] font-semibold md:text-[13px] @min-[600px]:text-[15px]">{range?.label}</h2>
             <button aria-label="Periode berikutnya" disabled={loading || !result || result.range.next > result.today} onClick={() => reload(range?.next)} className={arrow}>
               <svg width="20" height="20" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
             </button>
           </div>
-          <div role="group" aria-label="Jenis transaksi" className="flex gap-1 overflow-x-auto max-md:[&>button]:flex-1 max-md:[&>button]:px-1 [scrollbar-width:none] md:hidden @min-[780px]:flex">
+          <Segments value={kind} label="Jenis transaksi" className="flex gap-1 overflow-x-auto max-md:[&>button]:flex-1 max-md:[&>button]:px-1 [scrollbar-width:none] md:hidden @min-[780px]:flex">
             {filters.map(([value, label]) => (
               <button key={value} aria-pressed={value === kind} onClick={() => setKind(value)} className={control + " border border-border aria-pressed:border-transparent"}>{label}</button>
             ))}
-          </div>
+          </Segments>
           <label className="relative hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-border hover:border-text-primary focus-within:ring-2 md:flex @min-[780px]:hidden">
             <svg aria-hidden="true" className="pointer-events-none absolute @min-[570px]:hidden" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.7">
               <path d="M1 4h16M4 9h10M7 14h4" />
@@ -107,11 +126,13 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
       ) : loading && !result ? <HistorySkeleton /> : (
         <>
           <Summary rows={rows} kind={kind} busy={loading} />
-          <div aria-busy={loading} inert={loading} className="fresh min-w-0 pb-6 lg:col-start-1">
-            {!rows.length && <p role="status" className="border-t border-border py-12 text-center text-sm text-text-secondary">
-              Belum ada {kind === "all" ? "transaksi" : filters.find(([key]) => key === kind)?.[1].toLowerCase()} pada {range?.label}.
-            </p>}
-            <List key={kind} rows={rows} annual={period === "year"} edit={setEditing} />
+          <div aria-busy={loading} inert={loading} className="fresh min-w-0 overflow-x-clip pb-6 lg:col-start-1">
+            <div ref={list} className="flow-root min-h-[max(18rem,50dvh)]">
+              {!rows.length && <p role="status" className="border-t border-border py-12 text-center text-sm text-text-secondary">
+                Belum ada {kind === "all" ? "transaksi" : filters.find(([key]) => key === kind)?.[1].toLowerCase()} pada {range?.label}.
+              </p>}
+              <List rows={rows} annual={result?.period === "year"} edit={setEditing} />
+            </div>
           </div>
         </>
       )}
@@ -181,7 +202,7 @@ function List({ rows, annual, edit }: ListProps & { annual: boolean }) {
               <h3 className="text-[15px] font-semibold">{getDayNameIndo(date)}, {formatDateIndo(date)}</h3>
               <span className="font-display text-[13px] font-medium text-text-secondary"><span className="sr-only">Subtotal </span>{signed(net)}</span>
             </header>
-            <Rows rows={visible} edit={edit} />
+            <Rows offset={offset} rows={visible} edit={edit} />
           </section>
         );
       })}
@@ -200,9 +221,9 @@ function MonthRows({ rows, edit }: ListProps) {
   );
 }
 
-function Rows({ rows, edit, showDate }: ListProps & { showDate?: boolean }) {
+function Rows({ rows, edit, showDate, offset = 0 }: ListProps & { offset?: number; showDate?: boolean }) {
   return <ul className="divide-y divide-border">
-    {rows.map(row => <TransactionRow key={row.kind + row.id} item={row} onEdit={edit} showDate={showDate} />)}
+    {rows.map((row, index) => <TransactionRow index={offset + index} key={row.kind + row.id} item={row} onEdit={edit} showDate={showDate} />)}
   </ul>;
 }
 

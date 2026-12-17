@@ -57,10 +57,10 @@ export function Segments({ value, label, children, className }: {
     const group = bar.parentElement!;
     const selected = group.querySelector<HTMLElement>('[aria-pressed="true"],label:has(:checked)');
     if (!selected) return;
-    function place() {
-      bar.style.width = selected!.offsetWidth + "px";
-      bar.style.transform = "translateX(" + selected!.offsetLeft + "px)";
-    }
+    const place = () => {
+      bar.style.width = selected.offsetWidth + "px";
+      bar.style.transform = "translateX(" + selected.offsetLeft + "px)";
+    };
     place();
     const observer = new ResizeObserver(place);
     observer.observe(group);
@@ -71,4 +71,17 @@ export function Segments({ value, label, children, className }: {
     <span ref={marker} aria-hidden="true" className="pointer-events-none absolute inset-y-0 left-0 -z-10 rounded-full bg-text-primary" />
     {children}
   </div>;
+}
+
+export async function leave(node: HTMLElement | null, shrink = false) {
+  if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  const transform = shrink || matchMedia("(min-width: 768px)").matches
+    ? "scale(.965)" : "translateY(20px)";
+  const animation = node.animate([{ opacity: 1, transform: "none" }, { opacity: 0, transform }], {
+    duration: duration(node, "--exit"),
+    easing: getComputedStyle(node).getPropertyValue("--ease-outgoing").trim(),
+    fill: "forwards",
+  });
+  await animation.finished.catch(() => {});
+  return animation;
 }

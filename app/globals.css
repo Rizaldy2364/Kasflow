@@ -90,7 +90,7 @@ body {
 
 @keyframes page-enter {
   from {
-    opacity: 0.5;
+    opacity: 0;
     transform: translateY(6px);
   }
 }
@@ -156,3 +156,32 @@ body {
   }
 }
 @keyframes reveal { from { opacity: 0; } }
+
+.radio-track { position: relative; }
+.radio-track::before {
+  content: "";
+  position: absolute;
+  inset: .25rem auto .25rem .25rem;
+  width: calc(50% - .25rem);
+  background: var(--surface);
+  border-radius: 9999px;
+}
+.radio-track:has(label:last-child input:checked)::before { transform: translateX(100%); }
+.segments:not(:has(> span[style])) button[aria-pressed=true] { background: var(--text-primary); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .radio-track::before { transition: transform var(--page) var(--ease-slide); }
+  .money-change { animation: money var(--enter) var(--ease-incoming); }
+  [data-motion] { animation: period-change var(--page) var(--ease-slide); }
+  [data-motion="forward"] { --from-x: -10px; }
+  [data-motion="backward"] { --from-x: 10px; }
+  dialog[open], .entry-panel { animation: panel var(--enter) var(--ease-incoming); }
+  dialog .entry-panel, .page-entry:has(.entry-panel) { animation: none; }
+  dialog[open]::backdrop { animation: reveal var(--enter) var(--ease-incoming); }
+  @media (width >= 48rem) {
+    dialog, .entry-panel { --panel-from: scale(.965); }
+  }
+}
+@keyframes panel { from { opacity: 0; transform: var(--panel-from, translateY(20px)); } }
+@keyframes money { from { opacity: .48; transform: translateY(3px); } }
+@keyframes period-change { from { opacity: .32; transform: translateX(var(--from-x, 0)); } }

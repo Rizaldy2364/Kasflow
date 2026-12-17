@@ -1,7 +1,9 @@
 "use client";
 
+import { useRouter } from "next/navigation";
+import { leave } from "./motion";
 import Link from "next/link";
-import { useRef, useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { formatDots } from "@/lib/format";
 
 export function formatInput(text: string) {
@@ -88,15 +90,24 @@ export function EntryForm({ onBack, header, children, onSubmit, disabled, submit
   income?: boolean;
   error?: string;
 }) {
+  const router = useRouter();
+  const form = useRef<HTMLFormElement>(null);
+  useLayoutEffect(() => {
+    const node = form.current!;
+    return () => node.getAnimations().forEach(animation => animation.cancel());
+  }, []);
   return (
     <div className="grid min-h-dvh grid-cols-1 md:place-items-center md:py-8">
-      <form onSubmit={onSubmit}
-        className="mx-auto flex w-full min-w-0 flex-col gap-5 px-5 pt-3 text-sm md:max-w-[480px] md:rounded-[32px] md:border md:border-border md:bg-surface md:px-7 md:pt-5">
+      <form ref={form} onSubmit={onSubmit}
+        className="entry-panel mx-auto flex w-full min-w-0 flex-col gap-5 px-5 pt-3 text-sm md:max-w-[480px] md:rounded-[32px] md:border md:border-border md:bg-surface md:px-7 md:pt-5">
         <header className="flex items-center gap-2">
           {onBack ? (
-            <button type="button" onClick={onBack} className={backStyle} aria-label="Kembali ke Riwayat">{arrow}</button>
+            <button type="button" onClick={onBack} className={backStyle} aria-label="Tutup formulir">{arrow}</button>
           ) : (
-            <Link href="/beranda" aria-label="Kembali ke Beranda" className={backStyle}>{arrow}</Link>
+            <Link href="/beranda" onNavigate={event => {
+              event.preventDefault();
+              void leave(form.current).then(() => router.push("/beranda"));
+            }} aria-label="Kembali ke Beranda" className={backStyle}>{arrow}</Link>
           )}
           {header}
         </header>

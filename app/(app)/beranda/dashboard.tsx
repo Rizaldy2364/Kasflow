@@ -29,7 +29,7 @@ function Hero({ data }: { data: MonthSummary }) {
   return (
     <section className="@container -mx-2 md:mx-0 md:px-7 rounded-[32px] border border-hero-border bg-hero-bg px-[22px] pt-[26px] pb-[22px] text-xs text-[#a8a8b0]">
       <h2 className="text-[13px]">Total uang yang dimiliki</h2>
-      <p className="mt-1.5 mb-4 font-display leading-[1.1] font-bold tracking-[-0.034em] text-white"
+      <p key={total} className="money-change mt-1.5 mb-4 font-display leading-[1.1] font-bold tracking-[-0.034em] text-white"
         style={{ fontSize: `min(44px, ${Math.min(14, 174 / total.length)}cqw)` }}>
         {total}
       </p>
@@ -102,7 +102,7 @@ export function Dashboard({ summary, today, onAdjust }: { onAdjust?: (item: Tran
           </div>
           {transactions.length ? (
             <ul className="divide-y divide-border">
-              {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} onEdit={item.kind === "adjustment" ? onAdjust : undefined} />)}
+              {transactions.slice(0, 5).map((item, index) => <TransactionRow index={index} key={item.kind + item.id} item={item} onEdit={item.kind === "adjustment" ? onAdjust : undefined} />)}
             </ul>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">

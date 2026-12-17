@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending } from "@/components/motion";
+import { Pending, leave } from "@/components/motion";
 import { useEffect, useRef, useState } from "react";
 import { TransactionForm } from "../catat/transaction-form";
 import { transactionName, type Transaction } from "@/components/transaction-row";
@@ -17,10 +17,17 @@ export function EditDialog({ item, close, saved }: {
     editor.current?.showModal();
   }, []);
 
-  function cancel() {
+  async function finish(done: () => void) {
+    await Promise.all([leave(editor.current), removal.current?.open && leave(removal.current)]);
+    done();
+  }
+
+  async function cancel() {
     if (status === "deleting") return;
     setStatus("idle");
+    const exit = await leave(removal.current);
     removal.current?.close();
+    exit?.cancel();
   }
 
   async function deleteTransaction() {
@@ -30,7 +37,12 @@ export function EditDialog({ item, close, saved }: {
       const endpoint = item.kind === "adjustment" ? "balance/adjust" : item.kind === "income" ? "incomes" : "expenses";
       const response = await fetch(`/api/${endpoint}/${item.id}`, { method: "DELETE" });
       if (!response.ok) throw new Error();
-      saved();
+      await finish(() => {
+        const row = Array.from(document.querySelectorAll<HTMLElement>('[data-row="' + item.kind + item.id + '"]'))
+          .find(node => node.getClientRects().length);
+        void leave(row ?? null, true);
+        saved();
+      });
     } catch {
       setStatus("error");
     }
@@ -38,9 +50,9 @@ export function EditDialog({ item, close, saved }: {
 
   return (
     <>
-      <dialog ref={editor} aria-label="Ubah transaksi" onCancel={close}
+      <dialog ref={editor} aria-label="Ubah transaksi" onCancel={e => { e.preventDefault(); void finish(close); }}
         className="m-auto max-h-dvh w-full max-w-none bg-bg text-text-primary backdrop:bg-black/50 md:max-w-[480px] md:rounded-[32px] md:bg-transparent md:[&>div]:min-h-0 md:[&>div]:py-0">
-        <TransactionForm edit={{ item, onCancel: close, onSaved: saved, onDelete: () => removal.current?.showModal() }} />
+        <TransactionForm edit={{ item, onCancel: () => finish(close), onSaved: () => finish(saved), onDelete: () => removal.current?.showModal() }} />
       </dialog>
       <dialog ref={removal} aria-labelledby="delete-title" onCancel={e => { e.preventDefault(); cancel(); }}
         className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">

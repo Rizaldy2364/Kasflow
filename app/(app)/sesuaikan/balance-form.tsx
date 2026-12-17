@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending, Skeleton } from "@/components/motion";
+import { Pending, Skeleton, leave } from "@/components/motion";
 
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -33,6 +33,13 @@ export function BalanceForm() {
   const tooLarge = [current, actual, delta].some(n => n !== null && !Number.isSafeInteger(n));
   const canSave = !tooLarge && delta !== null && delta !== 0 && !saving;
 
+  async function dismiss() {
+    const node = dialog.current;
+    const exit = await leave(node);
+    node?.close();
+    exit?.cancel();
+  }
+
   async function confirm() {
     if (!canSave || submitting.current || !dialog.current?.open) return;
     submitting.current = true;
@@ -44,7 +51,7 @@ export function BalanceForm() {
         body: JSON.stringify({ actual_total: actual }),
       });
       if (!response.ok) throw new Error();
-      dialog.current?.close();
+      await Promise.all([dismiss(), leave(field.amountInput.current?.form ?? null)]);
       router.replace("/beranda");
     } catch {
       submitting.current = false;
@@ -87,7 +94,7 @@ export function BalanceForm() {
         </p>
       </EntryForm>
 
-      <dialog ref={dialog} aria-labelledby="confirm-title" onCancel={event => { if (saving) event.preventDefault(); }}
+      <dialog ref={dialog} aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!saving) void dismiss(); }}
         className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
         <h2 id="confirm-title" className="text-lg font-semibold tracking-tight">Sesuaikan saldo?</h2>
         {current !== null && actual !== null && delta !== null && !tooLarge && (
@@ -108,7 +115,7 @@ export function BalanceForm() {
         )}
         {status === "error" && <p role="alert" className="mb-4 text-sm">Penyesuaian gagal disimpan. Coba lagi.</p>}
         <div className="flex gap-3 text-sm font-semibold">
-          <button type="button" disabled={saving} onClick={() => dialog.current?.close()}
+          <button type="button" disabled={saving} onClick={dismiss}
             className="min-h-12 flex-1 rounded-full border border-border hover:bg-bg">Batal</button>
           <button type="button" disabled={!canSave} onClick={confirm}
             className="min-h-12 flex-1 rounded-full bg-accent text-black hover:brightness-110 disabled:opacity-60">

@@ -1,6 +1,6 @@
 "use client";
 
-import { Pending, Skeleton } from "@/components/motion";
+import { Pending, Skeleton, leave } from "@/components/motion";
 
 import { EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
 import type { Transaction } from "@/components/transaction-row";
@@ -24,7 +24,7 @@ function Segment({ name, value, checked, onChange, children }: {
   return (
     <label className="relative cursor-pointer">
       <input type="radio" className="peer sr-only" name={name} value={value} checked={checked} onChange={onChange} />
-      <span className="flex min-h-11 items-center justify-center gap-2 rounded-full text-[13px] font-medium hover:underline peer-checked:bg-surface peer-checked:font-bold peer-focus-visible:outline-2">
+      <span className="flex min-h-11 items-center justify-center gap-2 rounded-full text-[13px] font-medium hover:underline peer-checked:font-bold peer-focus-visible:outline-2">
         {children}
       </span>
     </label>
@@ -111,6 +111,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       event.currentTarget.querySelector<HTMLInputElement>('input[name="choice"]')?.focus();
       return;
     }
+    const form = event.currentTarget;
     const note = String(new FormData(event.currentTarget).get("note") ?? "").trim();
     submitting.current = true;
     setStatus("saving");
@@ -126,7 +127,10 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       });
       if (!response.ok) throw new Error();
       if (edit) edit.onSaved();
-      else router.replace("/beranda");
+      else {
+        await leave(form);
+        router.replace("/beranda");
+      }
     } catch {
       submitting.current = false;
       setStatus("retry");
@@ -147,7 +151,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       ) : (
         <>
           <h1 className="sr-only">Catat transaksi</h1>
-          <fieldset disabled={saving} className="grid flex-1 grid-cols-2 rounded-full bg-border p-1">
+          <fieldset disabled={saving} className="radio-track grid flex-1 grid-cols-2 rounded-full bg-border p-1">
             <legend className="sr-only">Jenis transaksi</legend>
             {(["expense", "income"] as const).map(value => (
               <Segment key={value} name="kind" value={value} checked={kind === value}
@@ -166,7 +170,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       <RupiahField field={field} label={adjustment ? "Selisih" : "Nominal"} income={income} disabled={saving} />
 
       {adjustment ? (
-        <fieldset disabled={saving} className="grid grid-cols-2 rounded-full bg-border p-1">
+        <fieldset disabled={saving} className="radio-track grid grid-cols-2 rounded-full bg-border p-1">
           <legend className="sr-only">Arah penyesuaian</legend>
           <Segment name="sign" value="plus" checked={!negative} onChange={() => setNegative(false)}>+ Bertambah</Segment>
           <Segment name="sign" value="minus" checked={negative} onChange={() => setNegative(true)}>− Berkurang</Segment>
@@ -211,7 +215,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
           {!income && (
             <fieldset disabled={saving}>
               <legend className="mb-2 text-[15px] font-semibold">Tipe</legend>
-              <div className="grid grid-cols-2 gap-1 rounded-full bg-border p-1">
+              <div className="radio-track grid grid-cols-2 rounded-full bg-border p-1">
                 {(["needs", "fun"] as const).map(value => (
                   <Segment key={value} name="type" value={value} checked={type === value} onChange={() => setType(value)}>
                     <span className={`size-2 rounded-[2px] ${value === "fun" ? "bg-accent" : "bg-text-primary"}`} />

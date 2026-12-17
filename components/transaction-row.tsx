@@ -1,3 +1,5 @@
+import { useLayoutEffect, useRef } from "react";
+import { duration, stagger } from "./motion";
 import { formatDateIndo, formatTransactionAmount, getDayNameIndo, incomeSources } from "@/lib/format";
 
 export type Money = number | string;
@@ -18,7 +20,18 @@ export function transactionName(item: Transaction) {
   return item.note?.trim() || (item.kind === "income" ? incomeSources[item.source] : item.name ?? "Pengeluaran");
 }
 
-export function TransactionRow({ item, onEdit, showDate }: { showDate?: boolean; item: Transaction; onEdit?: (row: Transaction) => void }) {
+export function TransactionRow({ item, onEdit, showDate, index = 0 }: { index?: number; showDate?: boolean; item: Transaction; onEdit?: (row: Transaction) => void }) {
+  const element = useRef<HTMLLIElement>(null);
+  const previous = useRef<number>(null);
+  useLayoutEffect(() => {
+    const node = element.current!;
+    const top = node.offsetTop;
+    if (previous.current !== null && previous.current > top && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.animate([{ transform: "translateY(" + (previous.current - top) + "px)" }, { transform: "none" }],
+        { duration: duration(node, "--page"), easing: "ease-out" });
+    }
+    previous.current = top;
+  }, [item, index]);
   const income = item.kind === "income";
   const fun = item.kind === "expense" && item.type === "fun";
   const adjustment = item.kind === "adjustment";
@@ -40,12 +53,13 @@ export function TransactionRow({ item, onEdit, showDate }: { showDate?: boolean;
       </span>
     </>
   );
+  const motion = stagger(index);
   const style = "flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 py-1.5";
   return onEdit ? (
-    <li>
+    <li ref={element} data-row={item.kind + item.id} {...motion}>
       <button type="button" className={`${style} w-full cursor-pointer text-left hover:bg-border/60 focus-visible:outline-offset-0!`} onClick={() => onEdit(item)}>
         {row}
       </button>
     </li>
-  ) : <li className={style}>{row}</li>;
+  ) : <li ref={element} data-row={item.kind + item.id} style={motion.style} className={style + " " + (motion.className ?? "")}>{row}</li>;
 }
