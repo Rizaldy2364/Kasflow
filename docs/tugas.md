@@ -76,8 +76,9 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
 - [x] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
   - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Sepuluh penyesuaian cocok dengan konfirmasi dan total Beranda, termasuk penurunan ke Rp 0. Selisih nol dan pembatalan tidak mengirim permintaan. Klik ganda hanya menyimpan sekali dan input tetap ada setelah simulasi gagal simpan.
 - [x] **T6.6** Layar Riwayat: daftar transaksi, filter bulan, ubah dan hapus dengan konfirmasi. Selesai jika: perubahan langsung tercermin di ringkasan.
-  - Chrome dan Neon uji dengan dua akun. Beranda dan Riwayat diperiksa pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Penyesuaian dari Rp 900.000 ke Rp 600.000 tampil di kedua layar dan tautan membuka filter khusus penyesuaian.
-  - Filter bulan dan jenis, keadaan kosong, coba lagi, serta tampilan bertahap 30 dari 35 transaksi lulus. Ubah dan hapus pemasukan serta pengeluaran memperbarui Beranda. Akun kedua tidak dapat membaca, mengubah, atau menghapus data akun pertama.
+  - Chrome dan Neon khusus uji, 17 Desember 2026. Riwayat diperiksa pada 360, 390, 768, 1024, 1440, dan 1920 px dalam kedua tema tanpa luapan horizontal halaman. Fokus keyboard, hover, panel ringkasan yang tetap terlihat, dan baris terakhir setelah memuat 35 transaksi diperiksa.
+  - Filter jenis, tiga periode, rincian tahunan, keadaan kosong, dan coba lagi lulus. Uji otomatis mencakup minggu lintas bulan dan tahun. Subtotal harian mengecualikan penyesuaian, sedangkan bersih periode menyertakannya.
+  - Ubah dan hapus ketiga jenis transaksi memperbarui Beranda. Konfirmasi dapat dibatalkan dan penghapusan langsung berlaku setelah disetujui. Uji Neon membuktikan isolasi dua akun serta perhitungan ulang total, saldo bulan dan saldo awal berikutnya saat bawa sisa saldo aktif.
  
 ## Fase 7 – Laporan
  

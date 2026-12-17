@@ -4,6 +4,7 @@ import { useSearchParams } from "next/navigation";
 import { useEffect, useState } from "react";
 import { signed, TransactionRow, type Transaction } from "@/components/transaction-row";
 import { formatDateIndo, formatRupiah, getDayNameIndo } from "@/lib/format";
+import { byCategory } from "@/lib/by-category";
 import { groups, monthLabel, totals, type Period, type periodRange } from "@/lib/history";
 import { EditDialog } from "./edit-dialog";
 
@@ -14,7 +15,7 @@ const periods = [["week", "Mingguan"], ["month", "Bulanan"], ["year", "Tahunan"]
 type Kind = typeof filters[number][0];
 type Result = { today: string; range: ReturnType<typeof periodRange>; transactions: Transaction[] };
 const batch = 30;
-const control = "min-h-11 rounded-full px-3 text-[13px] font-medium hover:underline aria-pressed:bg-text-primary aria-pressed:text-bg";
+const control = "min-h-11 shrink-0 cursor-pointer rounded-full px-2.5 text-xs font-medium hover:underline aria-pressed:bg-text-primary aria-pressed:text-bg";
 
 export function History() {
   const params = useSearchParams();
@@ -60,30 +61,41 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   const arrow = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface disabled:opacity-35";
   const loading = status === "loading";
   return (
-    <div className="mx-auto max-w-3xl">
-      <h1 className="mb-4 text-3xl font-bold tracking-tight">Riwayat</h1>
-      <div className="space-y-2">
-        <div role="group" aria-label="Periode" className="grid grid-cols-3 rounded-full bg-border p-1">
-          {periods.map(([value, label]) => (
-            <button key={value} className={control} aria-pressed={value === period}
-              onClick={() => {
-                if (value !== period) reload(result && result.range.to < result.today ? date : "", value);
-              }}>{label}</button>
-          ))}
-        </div>
-        <div className="flex items-center justify-between">
-          <button aria-label="Periode sebelumnya" disabled={loading || !range || range.previous < "0001"} onClick={() => reload(range?.previous)} className={arrow}>
-            <svg width="20" height="20" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
-          </button>
-          <h2 className="text-center font-display text-base font-semibold">{range?.label}</h2>
-          <button aria-label="Periode berikutnya" disabled={loading || !result || result.range.next > result.today} onClick={() => reload(range?.next)} className={arrow}>
-            <svg width="20" height="20" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
-          </button>
-        </div>
-        <div role="group" aria-label="Jenis transaksi" className="flex overflow-x-auto">
-          {filters.map(([value, label]) => (
-            <button key={value} aria-pressed={value === kind} onClick={() => setKind(value)} className={control}>{label}</button>
-          ))}
+    <div className="grid min-w-0 grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_30%] lg:gap-x-6 xl:gap-x-10">
+      <h1 className="mb-2 text-2xl md:mb-5 md:text-3xl lg:col-span-2 font-bold tracking-tight">Riwayat</h1>
+      <div className="@container min-w-0">
+        <div className="md:flex md:items-center md:justify-between md:gap-1">
+          <div role="group" aria-label="Periode" className="grid grid-cols-3 rounded-full bg-border p-0.5 md:shrink-0 md:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
+            {periods.map(([value, label]) => (
+              <button key={value} className={control} aria-pressed={value === period}
+                onClick={() => {
+                  if (value !== period) reload(result && result.range.to < result.today ? date : "", value);
+                }}>{label}</button>
+            ))}
+          </div>
+          <div className="flex min-w-0 items-center justify-between md:flex-1 md:justify-center">
+            <button aria-label="Periode sebelumnya" disabled={loading || !range || range.previous < "0001"} onClick={() => reload(range?.previous)} className={arrow}>
+              <svg width="20" height="20" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
+            </button>
+            <h2 className="text-center font-display text-[15px] font-semibold md:text-[13px] @min-[600px]:text-[15px]">{range?.label}</h2>
+            <button aria-label="Periode berikutnya" disabled={loading || !result || result.range.next > result.today} onClick={() => reload(range?.next)} className={arrow}>
+              <svg width="20" height="20" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
+            </button>
+          </div>
+          <div role="group" aria-label="Jenis transaksi" className="flex gap-1 overflow-x-auto max-md:[&>button]:flex-1 max-md:[&>button]:px-1 [scrollbar-width:none] md:hidden @min-[780px]:flex">
+            {filters.map(([value, label]) => (
+              <button key={value} aria-pressed={value === kind} onClick={() => setKind(value)} className={control + " border border-border aria-pressed:border-transparent"}>{label}</button>
+            ))}
+          </div>
+          <label className="relative hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-border hover:border-text-primary focus-within:ring-2 md:flex @min-[780px]:hidden">
+            <svg aria-hidden="true" className="pointer-events-none absolute @min-[570px]:hidden" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.7">
+              <path d="M1 4h16M4 9h10M7 14h4" />
+            </svg>
+            <select aria-label="Jenis transaksi" value={kind} onChange={e => setKind(e.target.value as Kind)}
+              className="h-11 w-11 cursor-pointer appearance-none rounded-full text-xs font-medium opacity-0 dark:scheme-dark @min-[570px]:w-auto @min-[570px]:appearance-auto @min-[570px]:px-3 @min-[570px]:opacity-100">
+              {filters.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+            </select>
+          </label>
         </div>
       </div>
       {status === "error" ? (
@@ -93,11 +105,13 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
         </div>
       ) : loading ? <p role="status" className="py-12 text-center text-text-secondary">Memuat riwayat…</p> : (
         <>
-          <Summary rows={rows} />
-          {!rows.length && <p role="status" className="border-t border-border py-12 text-center text-sm text-text-secondary">
-            Belum ada {kind === "all" ? "transaksi" : filters.find(([key]) => key === kind)?.[1].toLowerCase()} pada {range?.label}.
-          </p>}
-          <List key={kind} rows={rows} annual={period === "year"} edit={setEditing} />
+          <Summary rows={rows} kind={kind} />
+          <div className="min-w-0 pb-6 lg:col-start-1">
+            {!rows.length && <p role="status" className="border-t border-border py-12 text-center text-sm text-text-secondary">
+              Belum ada {kind === "all" ? "transaksi" : filters.find(([key]) => key === kind)?.[1].toLowerCase()} pada {range?.label}.
+            </p>}
+            <List key={kind} rows={rows} annual={period === "year"} edit={setEditing} />
+          </div>
         </>
       )}
       {editing && <EditDialog item={editing} close={() => setEditing(undefined)}
@@ -106,19 +120,35 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   );
 }
 
-function Summary({ rows }: { rows: Transaction[] }) {
+function Summary({ rows, kind }: { rows: Transaction[]; kind: Kind }) {
   const { income, expense, adjustment, net } = totals(rows);
+  const categories = byCategory(rows.filter(row => row.kind === "expense")
+    .map(row => ({ categoryId: row.categoryId, name: row.name, amount: BigInt(row.amount) })));
   return (
-    <aside aria-label="Ringkasan periode" className="py-4">
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+    <aside aria-label="Ringkasan periode" className="py-3 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:rounded-[28px] lg:border lg:border-border lg:bg-surface lg:p-5 xl:p-7">
+      <h2 className="mb-5 hidden text-base font-semibold lg:block">Ringkasan {kind === "all" ? "periode" : filters.find(([key]) => key === kind)?.[1].toLowerCase()}</h2>
+      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-4">
         {[["Pemasukan", formatRupiah(income)], ["Pengeluaran", formatRupiah(expense)],
           ["Penyesuaian", signed(adjustment)], ["Bersih", signed(net)]].map(([label, amount]) => (
-          <div key={label}>
+          <div key={label} className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-1 lg:last:border-t lg:last:border-border lg:last:pt-4">
             <dt className="text-xs text-text-secondary">{label}</dt>
-            <dd className="font-display text-sm font-semibold wrap-anywhere">{amount}</dd>
+            <dd className={"font-display text-sm font-semibold wrap-anywhere xl:text-base " + (label === "Pemasukan" ? "text-income" : "")}>{amount}</dd>
           </div>
         ))}
       </dl>
+      {categories.length > 0 && (
+        <div className="mt-6 hidden border-t border-border pt-5 lg:block">
+          <h3 className="mb-3 text-sm font-semibold">Pengeluaran per kategori</h3>
+          <dl className="space-y-2 text-xs">
+            {categories.map(({ categoryId, name, amount }) => (
+              <div key={categoryId} className="flex flex-wrap justify-between gap-1 wrap-anywhere">
+                <dt className="text-text-secondary">{name}</dt>
+                <dd className="font-display font-medium">{formatRupiah(amount)}</dd>
+              </div>
+            ))}
+          </dl>
+        </div>
+      )}
     </aside>
   );
 }
@@ -145,7 +175,7 @@ function List({ rows, annual, edit }: ListProps & { annual: boolean }) {
         if (offset >= limit) return null;
         const visible = items.slice(0, limit - offset);
         return (
-          <section key={date} className="mt-5">
+          <section key={date} className="mt-4 first:mt-1 lg:mt-7 lg:first:mt-7">
             <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
               <h3 className="text-[15px] font-semibold">{getDayNameIndo(date)}, {formatDateIndo(date)}</h3>
               <span className="font-display text-[13px] font-medium text-text-secondary"><span className="sr-only">Subtotal </span>{signed(net)}</span>
@@ -163,15 +193,15 @@ function MonthRows({ rows, edit }: ListProps) {
   const [limit, setLimit] = useState(batch);
   return (
     <>
-      <Rows rows={rows.slice(0, limit)} edit={edit} />
+      <Rows showDate rows={rows.slice(0, limit)} edit={edit} />
       {limit < rows.length && <More load={() => setLimit(limit + batch)} />}
     </>
   );
 }
 
-function Rows({ rows, edit }: ListProps) {
+function Rows({ rows, edit, showDate }: ListProps & { showDate?: boolean }) {
   return <ul className="divide-y divide-border">
-    {rows.map(row => <TransactionRow key={row.kind + row.id} item={row} onEdit={edit} />)}
+    {rows.map(row => <TransactionRow key={row.kind + row.id} item={row} onEdit={edit} showDate={showDate} />)}
   </ul>;
 }
 

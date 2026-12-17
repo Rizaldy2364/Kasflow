@@ -17,7 +17,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   if (pathname === "/catat" || pathname === "/sesuaikan") return <main>{children}</main>;
 
   return (
-    <div className="app-shell relative mx-auto w-full max-w-lg px-5 pt-5 pb-[calc(11rem+env(safe-area-inset-bottom))] md:max-w-xl lg:grid lg:max-w-none lg:grid-cols-[14rem_minmax(0,1fr)] lg:p-0 xl:grid-cols-[16rem_minmax(0,1fr)]">
+    <div data-history={pathname === "/riwayat" || undefined} className="app-shell data-history:max-lg:pt-3 data-history:md:max-lg:max-w-[960px] data-history:max-lg:[&>header>p]:hidden relative mx-auto w-full max-w-lg px-5 pt-5 pb-[calc(11rem+env(safe-area-inset-bottom))] md:max-w-xl lg:grid lg:max-w-none lg:grid-cols-[14rem_minmax(0,1fr)] lg:p-0 xl:grid-cols-[16rem_minmax(0,1fr)]">
       <header className="lg:sticky lg:top-0 lg:h-dvh lg:overflow-y-auto lg:border-r lg:border-border lg:pt-11 lg:px-6 xl:px-8">
         <Wordmark />
         <AppNavigation pathname={pathname} />
@@ -31,8 +31,8 @@ function AppNavigation({ pathname }: { pathname: string }) {
   const index = tabs.findIndex(tab => tab.href === pathname);
 
   return (
-    <div className="fixed inset-x-0 z-10 bottom-0 mx-auto max-w-lg border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:max-w-xl lg:static lg:border-0 lg:bg-transparent lg:py-4">
-      {(pathname === "/beranda" || pathname === "/riwayat") && (
+    <div className="[.app-shell[data-history]_&]:md:max-lg:max-w-[960px] fixed inset-x-0 z-10 bottom-0 mx-auto max-w-lg border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:max-w-xl lg:static lg:border-0 lg:bg-transparent lg:py-4">
+      {pathname === "/beranda" && (
         <div aria-hidden="true" className="absolute inset-x-0 bottom-full h-21 bg-bg lg:hidden" />
       )}
       <nav aria-label="Utama" className="relative mx-1 grid grid-cols-4 lg:mx-0 lg:grid-cols-1 lg:gap-2">

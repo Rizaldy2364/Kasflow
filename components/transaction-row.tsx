@@ -18,7 +18,7 @@ export function transactionName(item: Transaction) {
   return item.note?.trim() || (item.kind === "income" ? incomeSources[item.source] : item.name ?? "Pengeluaran");
 }
 
-export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (row: Transaction) => void }) {
+export function TransactionRow({ item, onEdit, showDate }: { showDate?: boolean; item: Transaction; onEdit?: (row: Transaction) => void }) {
   const income = item.kind === "income";
   const fun = item.kind === "expense" && item.type === "fun";
   const adjustment = item.kind === "adjustment";
@@ -32,7 +32,7 @@ export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (
         <span className="block text-xs text-text-secondary">
           {adjustment
             ? formatDateIndo(item.date)
-            : `${label} · ${getDayNameIndo(item.date)}`}
+            : `${label} · ${getDayNameIndo(item.date)}${showDate ? ' · ' + formatDateIndo(item.date) : ''}`}
         </span>
       </span>
       <span className={`ml-auto wrap-anywhere font-display text-[15px] font-semibold ${income ? "text-income" : ""}`}>
@@ -43,7 +43,7 @@ export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (
   const style = "flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 py-1.5";
   return onEdit ? (
     <li>
-      <button type="button" className={`${style} w-full cursor-pointer text-left hover:bg-surface`} onClick={() => onEdit(item)}>
+      <button type="button" className={`${style} w-full cursor-pointer text-left hover:bg-border/60 focus-visible:outline-offset-0!`} onClick={() => onEdit(item)}>
         {row}
       </button>
     </li>
