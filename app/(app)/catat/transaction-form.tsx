@@ -1,6 +1,7 @@
 "use client";
 
 import { EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
+import type { Editable } from "@/components/transaction-row";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getTodayInTimezone, incomeSources } from "@/lib/format";
@@ -28,19 +29,28 @@ function Segment({ name, value, checked, onChange, children }: {
   );
 }
 
-export function TransactionForm() {
+type EditOptions = {
+  item: Editable;
+  onCancel: () => void;
+  onSaved: () => void;
+  onDelete: () => void;
+};
+
+export function TransactionForm({ edit }: { edit?: EditOptions }) {
+  const item = edit?.item;
+  const expense = item?.kind === "expense" ? item : undefined;
   const router = useRouter();
-  const field = useRupiah();
+  const field = useRupiah(item?.amount);
   const { amountInput, amountError, setAmountError } = field;
   const submitting = useRef(false);
-  const [kind, setKind] = useState<"income" | "expense">("expense");
+  const [kind, setKind] = useState<"income" | "expense">(item?.kind ?? "expense");
   const income = kind === "income";
-  const [source, setSource] = useState<keyof typeof incomeSources>();
+  const [source, setSource] = useState<keyof typeof incomeSources | undefined>(item?.kind === "income" ? item.source : undefined);
   const [categories, setCategories] = useState<Category[] | "failed">();
-  const [categoryId, setCategoryId] = useState<number>();
+  const [categoryId, setCategoryId] = useState<number | undefined>(expense?.categoryId);
   const [choiceError, setChoiceError] = useState(false);
-  const [type, setType] = useState<ExpenseType>("needs");
-  const [date, setDate] = useState("");
+  const [type, setType] = useState<ExpenseType>(expense?.type ?? "needs");
+  const [date, setDate] = useState(item?.date ?? "");
   const [attempt, setAttempt] = useState(0);
   const [status, setStatus] = useState<"loading" | "ready" | "failed" | "saving" | "retry">("loading");
 
@@ -58,7 +68,12 @@ export function TransactionForm() {
       return response.json();
     }
     read("/api/categories").then(data => {
-      if (!signal.aborted) setCategories(data.categories);
+      if (signal.aborted) return;
+      const list: Category[] = data.categories;
+      if (expense && !list.some(c => c.id === expense.categoryId)) {
+        list.push({ id: expense.categoryId, name: expense.name ?? "Diarsipkan", defaultType: expense.type });
+      }
+      setCategories(list);
     }).catch(() => {
       if (!signal.aborted) setCategories("failed");
     });
@@ -71,7 +86,7 @@ export function TransactionForm() {
       if (!signal.aborted) setStatus("failed");
     });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, expense]);
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -95,14 +110,18 @@ export function TransactionForm() {
     submitting.current = true;
     setStatus("saving");
     try {
-      const details = income ? { source, receivedOn: date } : { categoryId, type, spentOn: date };
-      const response = await fetch(income ? "/api/incomes" : "/api/expenses", {
-        method: "POST",
+      const details = income ? { source, receivedOn: date } : {
+        categoryId: expense?.categoryId === categoryId ? undefined : categoryId, type, spentOn: date,
+      };
+      const path = income ? "/api/incomes" : "/api/expenses";
+      const response = await fetch(item ? path + "/" + item.id : path, {
+        method: item ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ amount: value, ...details, note: note || null }),
       });
-      if (response.status !== 201) throw new Error();
-      router.replace("/beranda");
+      if (!response.ok) throw new Error();
+      if (edit) edit.onSaved();
+      else router.replace("/beranda");
     } catch {
       submitting.current = false;
       setStatus("retry");
@@ -111,10 +130,16 @@ export function TransactionForm() {
 
   const saving = status === "saving";
   return (
-    <EntryForm onSubmit={save} disabled={!ready} income={income}
+    <EntryForm onBack={edit?.onCancel} onSubmit={save} disabled={!ready} income={income}
       submitLabel={saving ? "Menyimpan\u2026" : status === "retry" ? "Coba lagi" : "Simpan"}
       error={status === "retry" ? (income ? "Pemasukan" : "Pengeluaran") + " gagal disimpan. Periksa koneksi lalu coba lagi." : undefined}
-      header={
+      header={edit ? (
+        <>
+          <h2 className="flex-1 text-base font-semibold">Ubah {income ? "pemasukan" : "pengeluaran"}</h2>
+          <button className="min-h-11 px-1 font-semibold text-[#bc3039] hover:underline dark:text-danger"
+            type="button" onClick={edit.onDelete} disabled={saving}>Hapus</button>
+        </>
+      ) : (
         <>
           <h1 className="sr-only">Catat transaksi</h1>
           <fieldset disabled={saving} className="grid flex-1 grid-cols-2 rounded-full bg-border p-1">
@@ -131,7 +156,7 @@ export function TransactionForm() {
             ))}
           </fieldset>
         </>
-      }
+      )}
     >
       <RupiahField field={field} label="Nominal" income={income} disabled={saving} />
 
@@ -190,7 +215,7 @@ export function TransactionForm() {
       </label>
       <label className="text-[15px] font-semibold">
         Catatan <span className="text-[13px] font-normal text-text-secondary">(opsional)</span>
-        <input name="note" placeholder="Tulis catatan" disabled={saving}
+        <input defaultValue={item?.note ?? ""} name="note" placeholder="Tulis catatan" disabled={saving}
           className="block min-h-11 w-full border-b border-border text-base font-normal outline-none placeholder:text-text-secondary hover:border-text-secondary focus:border-text-primary focus:ring-1 focus:ring-text-primary" />
       </label>
 

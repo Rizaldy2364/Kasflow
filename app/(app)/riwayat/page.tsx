@@ -1,5 +1,12 @@
+import { Suspense } from "react";
+import { History } from "./history";
+
 export const metadata = { title: "Riwayat" };
 
 export default function RiwayatPage() {
-  return <h1 className="text-3xl font-bold tracking-tight">Riwayat</h1>;
+  return (
+    <Suspense fallback={<p role="status">Memuat riwayat…</p>}>
+      <History />
+    </Suspense>
+  );
 }

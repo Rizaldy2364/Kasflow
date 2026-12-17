@@ -10,7 +10,7 @@ async function read(url: string, signal: AbortSignal) {
   return response.json();
 }
 
-export function useMonthSummary() {
+export function useMonthSummary(historyMonth?: string) {
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ summary: MonthSummary; today: string } | "error">();
 
@@ -20,8 +20,8 @@ export function useMonthSummary() {
     async function load() {
       const { settings } = await read("/api/settings", signal);
       const today = getTodayInTimezone(settings.timezone);
-      const ym = today.slice(0, 7);
-      const summary = await read(`/api/summary/month?ym=${ym}`, signal);
+      const ym = historyMonth || today.slice(0, 7);
+      const summary = await read(`/api/summary/month?ym=${ym}${historyMonth === undefined ? "" : "&history=1"}`, signal);
       if (summary.ym !== ym) throw new Error("Bulan tidak sesuai");
       if (!signal.aborted) setResult({ summary, today });
     }
@@ -29,7 +29,7 @@ export function useMonthSummary() {
       if (!signal.aborted) setResult("error");
     });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, historyMonth]);
 
   function retry() {
     setResult(undefined);

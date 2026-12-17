@@ -11,9 +11,9 @@ export function formatInput(text: string) {
   return formatDots(BigInt(digits));
 }
 
-export function useRupiah() {
+export function useRupiah(initial?: number | string) {
   const amountInput = useRef<HTMLInputElement>(null);
-  const [amount, setAmount] = useState("");
+  const [amount, setAmount] = useState(() => initial == null ? "" : formatDots(BigInt(initial)));
   const [amountError, setAmountError] = useState("");
   const value = amount === "" || amountError ? null : Number(amount.replaceAll(".", ""));
   return { amountInput, amount, setAmount, amountError, setAmountError, value };
@@ -71,7 +71,15 @@ export function RupiahField({ field, label, income = false, disabled }: {
   );
 }
 
-export function EntryForm({ header, children, onSubmit, disabled, submitLabel, income = false, error }: {
+const backStyle = "-ml-2 grid size-11 place-items-center rounded-full hover:bg-border";
+const arrow = (
+  <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="M20 12H4m7-7-7 7 7 7" />
+  </svg>
+);
+
+export function EntryForm({ onBack, header, children, onSubmit, disabled, submitLabel, income = false, error }: {
+  onBack?: () => void;
   header: React.ReactNode;
   children: React.ReactNode;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
@@ -85,11 +93,11 @@ export function EntryForm({ header, children, onSubmit, disabled, submitLabel, i
       <form onSubmit={onSubmit}
         className="mx-auto flex w-full min-w-0 flex-col gap-5 px-5 pt-3 text-sm md:max-w-[480px] md:rounded-[32px] md:border md:border-border md:bg-surface md:px-7 md:pt-5">
         <header className="flex items-center gap-2">
-          <Link href="/beranda" aria-label="Kembali ke Beranda" className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-border">
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 12H4m7-7-7 7 7 7" />
-            </svg>
-          </Link>
+          {onBack ? (
+            <button type="button" onClick={onBack} className={backStyle} aria-label="Kembali ke Riwayat">{arrow}</button>
+          ) : (
+            <Link href="/beranda" aria-label="Kembali ke Beranda" className={backStyle}>{arrow}</Link>
+          )}
           {header}
         </header>
         {children}

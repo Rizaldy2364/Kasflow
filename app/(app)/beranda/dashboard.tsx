@@ -17,6 +17,7 @@ export type MonthSummary = {
   byDay: { date: string; amount: Money }[];
   mostExpensiveWeekday: { day: string } | null;
   recentTransactions: Transaction[];
+  transactions?: Transaction[];
 };
 
 function Hero({ data }: { data: MonthSummary }) {
@@ -35,7 +36,7 @@ function Hero({ data }: { data: MonthSummary }) {
       {count > 0 && (
         <Link href={`/riwayat?ym=${data.ym}&jenis=adjustment`}
           className="-mt-3 mb-3 flex min-h-11 items-center justify-between gap-2 border-b border-[#38383e] text-[#c7c7cb] hover:text-white">
-          <span>Sudah termasuk penyesuaian <b className="font-display font-semibold text-white">{net}</b> ({detail})</span>
+          <span className="text-balance">Sudah termasuk penyesuaian <span className="whitespace-nowrap"><b className="font-display font-semibold text-white">{net}</b> ({detail})</span></span>
           <span aria-hidden="true" className="text-lg">&rsaquo;</span>
         </Link>
       )}

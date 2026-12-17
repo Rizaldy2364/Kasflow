@@ -32,7 +32,7 @@ function AppNavigation({ pathname }: { pathname: string }) {
 
   return (
     <div className="fixed inset-x-0 z-10 bottom-0 mx-auto max-w-lg border-t border-border bg-surface pb-[env(safe-area-inset-bottom)] md:max-w-xl lg:static lg:border-0 lg:bg-transparent lg:py-4">
-      {pathname === "/beranda" && (
+      {(pathname === "/beranda" || pathname === "/riwayat") && (
         <div aria-hidden="true" className="absolute inset-x-0 bottom-full h-21 bg-bg lg:hidden" />
       )}
       <nav aria-label="Utama" className="relative mx-1 grid grid-cols-4 lg:mx-0 lg:grid-cols-1 lg:gap-2">

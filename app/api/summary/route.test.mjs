@@ -109,6 +109,22 @@ it.each([[], [300], [-300], [500, -300, 20], [70, -70]].map(deltas => [deltas]))
   },
 );
 
+it("includes all three kinds beyond the five most recent entries only on request", async () => {
+  for (let i = 0; i < 6; i++) {
+    database.exec("INSERT INTO incomes(user_id,amount,received_on) VALUES ('A',1,'2024-02-02')");
+  }
+  const regular = await report("month?ym=2024-02");
+  const history = await report("month?ym=2024-02&history=1");
+  expect(regular.transactions).toBeUndefined();
+  expect(history.transactions.slice(0, 5)).toEqual(regular.recentTransactions);
+  expect(history.transactions).toHaveLength(13);
+  expect(history.transactions.filter(t => t.kind === "adjustment")).toMatchObject([
+    { appTotal: 100, actualTotal: 90, delta: -10, date: "2024-02-28" },
+  ]);
+  userId = "B";
+  expect((await report("month?ym=2024-02&history=1")).transactions).toHaveLength(3);
+});
+
 it("returns twelve months and excludes future months from rankings", async () => {
   const result = await report("year?y=2024");
   expect(result.months).toHaveLength(12);
