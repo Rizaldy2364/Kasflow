@@ -1,8 +1,11 @@
 "use client";
 
+import { Pending } from "@/components/motion";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Toast } from "@/components/motion";
+import { AuthSkeleton } from "@/components/loading";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { authClient } from "@/lib/auth-client";
@@ -18,6 +21,7 @@ function OtpForm() {
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
   const dismiss = useCallback(() => setNotice(null), []);
+  const [sending, setSending] = useState(false);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -56,16 +60,18 @@ function OtpForm() {
   }
 
   async function handleResend() {
-    if (cooldown > 0 || !email.trim()) return;
+    if (sending || cooldown > 0 || !email.trim()) return;
     setError(null);
     setNotice(null);
 
+    setSending(true);
     const res = await authClient.emailOtp.sendVerificationOtp({
       email: email.trim(),
       type: "email-verification",
-    });
+    }).catch(() => null);
+    setSending(false);
 
-    if (res.error) {
+    if (!res || res.error) {
       setError("Gagal mengirim ulang kode. Coba lagi sebentar.");
       return;
     }
@@ -128,9 +134,9 @@ function OtpForm() {
         <button
           type="submit"
           disabled={loading || otp.length !== 6}
-          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 transition-opacity disabled:opacity-60"
+          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
         >
-          {loading ? "Memeriksa..." : "Verifikasi"}
+          {loading ? <Pending>Memeriksa</Pending> : "Verifikasi"}
         </button>
       </form>
 
@@ -138,10 +144,10 @@ function OtpForm() {
         <button
           type="button"
           onClick={handleResend}
-          disabled={cooldown > 0}
+          disabled={sending || cooldown > 0}
           className="min-h-[44px] px-4 text-[13px] font-medium text-text-primary underline underline-offset-4 disabled:opacity-50 disabled:no-underline"
         >
-          {cooldown > 0
+          {sending ? <Pending>Mengirim</Pending> : cooldown > 0
             ? `Kirim ulang kode dalam ${cooldown} detik`
             : "Kirim ulang kode"}
         </button>
@@ -159,7 +165,7 @@ function OtpForm() {
 
 export default function VerifikasiOtpPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<AuthSkeleton />}>
       <OtpForm />
     </Suspense>
   );

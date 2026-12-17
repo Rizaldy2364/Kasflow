@@ -11,6 +11,7 @@ async function read(url: string, signal: AbortSignal) {
 }
 
 export function useMonthSummary(historyMonth?: string) {
+  const [refreshing, setRefreshing] = useState(false);
   const [attempt, setAttempt] = useState(0);
   const [result, setResult] = useState<{ summary: MonthSummary; today: string } | "error">();
 
@@ -27,14 +28,15 @@ export function useMonthSummary(historyMonth?: string) {
     }
     load().catch(() => {
       if (!signal.aborted) setResult("error");
-    });
+    }).finally(() => { if (!signal.aborted) setRefreshing(false); });
     return () => controller.abort();
   }, [attempt, historyMonth]);
 
   function retry() {
-    setResult(undefined);
+    if (result === "error") setResult(undefined);
+    else setRefreshing(true);
     setAttempt(previous => previous + 1);
   }
 
-  return { result, retry };
+  return { result, retry, refreshing };
 }

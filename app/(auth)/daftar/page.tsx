@@ -1,5 +1,7 @@
 "use client";
 
+import { Pending } from "@/components/motion";
+
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
@@ -122,9 +124,9 @@ export default function DaftarPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 transition-opacity disabled:opacity-60"
+          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
         >
-          {loading ? "Mendaftarkan..." : "Daftar"}
+          {loading ? <Pending>Mendaftarkan</Pending> : "Daftar"}
         </button>
       </form>
 

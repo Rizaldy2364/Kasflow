@@ -1,5 +1,6 @@
 "use client";
 
+import { Pending } from "@/components/motion";
 import { useEffect, useRef, useState } from "react";
 import { TransactionForm } from "../catat/transaction-form";
 import { transactionName, type Transaction } from "@/components/transaction-row";
@@ -47,18 +48,15 @@ export function EditDialog({ item, close, saved }: {
         <p className="mt-4 text-sm wrap-anywhere">{transactionName(item)}</p>
         <p className="font-display text-xl font-semibold">{formatRupiah(BigInt(item.amount))}</p>
         <p role="status" className="mt-3 text-sm text-text-secondary">
-          {status === "deleting" && "Menghapus…"}
           {status === "error" && "Transaksi gagal dihapus. Coba lagi."}
         </p>
         <div className="mt-5 flex gap-3 text-sm font-semibold">
           <button onClick={cancel} disabled={status === "deleting"} className="min-h-12 flex-1 rounded-full border border-border hover:bg-bg">
             Batal
           </button>
-          {(status === "idle" || status === "error") && (
-            <button onClick={deleteTransaction} className="min-h-12 flex-1 rounded-full bg-text-primary text-bg hover:opacity-80 focus-visible:outline-text-primary">
-              {status === "error" ? "Coba lagi" : "Hapus"}
-            </button>
-          )}
+          <button disabled={status === "deleting"} onClick={deleteTransaction} className="min-h-12 flex-1 rounded-full bg-text-primary text-bg hover:opacity-80 focus-visible:outline-text-primary">
+              {status === "deleting" ? <Pending>Menghapus</Pending> : status === "error" ? "Coba lagi" : "Hapus"}
+          </button>
         </div>
       </dialog>
     </>

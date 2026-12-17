@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { signed, TransactionRow, type Transaction } from "@/components/transaction-row";
 import { formatDateIndo, formatRupiah, getDayNameIndo } from "@/lib/format";
 import { byCategory } from "@/lib/by-category";
+import { HistorySkeleton } from "@/components/loading";
 import { groups, monthLabel, totals, type Period, type periodRange } from "@/lib/history";
 import { EditDialog } from "./edit-dialog";
 
@@ -103,10 +104,10 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
           <p>Riwayat gagal dimuat.</p>
           <button className="mt-4 min-h-11 rounded-full bg-text-primary px-6 font-medium text-bg hover:opacity-80" onClick={() => reload()}>Coba lagi</button>
         </div>
-      ) : loading ? <p role="status" className="py-12 text-center text-text-secondary">Memuat riwayat…</p> : (
+      ) : loading && !result ? <HistorySkeleton /> : (
         <>
-          <Summary rows={rows} kind={kind} />
-          <div className="min-w-0 pb-6 lg:col-start-1">
+          <Summary rows={rows} kind={kind} busy={loading} />
+          <div aria-busy={loading} inert={loading} className="fresh min-w-0 pb-6 lg:col-start-1">
             {!rows.length && <p role="status" className="border-t border-border py-12 text-center text-sm text-text-secondary">
               Belum ada {kind === "all" ? "transaksi" : filters.find(([key]) => key === kind)?.[1].toLowerCase()} pada {range?.label}.
             </p>}
@@ -120,12 +121,12 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   );
 }
 
-function Summary({ rows, kind }: { rows: Transaction[]; kind: Kind }) {
+function Summary({ rows, kind, busy }: { busy: boolean; rows: Transaction[]; kind: Kind }) {
   const { income, expense, adjustment, net } = totals(rows);
   const categories = byCategory(rows.filter(row => row.kind === "expense")
     .map(row => ({ categoryId: row.categoryId, name: row.name, amount: BigInt(row.amount) })));
   return (
-    <aside aria-label="Ringkasan periode" className="py-3 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:rounded-[28px] lg:border lg:border-border lg:bg-surface lg:p-5 xl:p-7">
+    <aside aria-busy={busy} aria-label="Ringkasan periode" className="fresh py-3 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:rounded-[28px] lg:border lg:border-border lg:bg-surface lg:p-5 xl:p-7">
       <h2 className="mb-5 hidden text-base font-semibold lg:block">Ringkasan {kind === "all" ? "periode" : filters.find(([key]) => key === kind)?.[1].toLowerCase()}</h2>
       <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-4">
         {[["Pemasukan", formatRupiah(income)], ["Pengeluaran", formatRupiah(expense)],

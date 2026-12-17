@@ -84,7 +84,7 @@ export function EntryForm({ onBack, header, children, onSubmit, disabled, submit
   children: React.ReactNode;
   onSubmit: React.FormEventHandler<HTMLFormElement>;
   disabled: boolean;
-  submitLabel: string;
+  submitLabel: React.ReactNode;
   income?: boolean;
   error?: string;
 }) {

@@ -1,5 +1,7 @@
 "use client";
 
+import { Pending, Skeleton } from "@/components/motion";
+
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
@@ -68,10 +70,10 @@ export function BalanceForm() {
               <button type="button" onClick={retry} className="min-h-11 font-semibold hover:underline">Coba lagi</button>
             </div>
           ) : result ? (
-            <p className="mt-1 font-display text-2xl font-semibold wrap-anywhere">
+            <p className="fresh mt-1 font-display text-2xl font-semibold wrap-anywhere">
               {formatRupiah(BigInt(result.summary.totalMoney))}
             </p>
-          ) : <p role="status">Memuat saldo…</p>}
+          ) : <Skeleton className="mt-1 h-8 w-44" />}
         </div>
         <RupiahField field={field} label="Jumlah uang sebenarnya" disabled={saving} />
         <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
@@ -110,7 +112,7 @@ export function BalanceForm() {
             className="min-h-12 flex-1 rounded-full border border-border hover:bg-bg">Batal</button>
           <button type="button" disabled={!canSave} onClick={confirm}
             className="min-h-12 flex-1 rounded-full bg-accent text-black hover:brightness-110 disabled:opacity-60">
-            {saving ? "Menyimpan…" : status === "error" ? "Coba lagi" : "Konfirmasi"}
+            {saving ? <Pending>Menyimpan</Pending> : status === "error" ? "Coba lagi" : "Konfirmasi"}
           </button>
         </div>
       </dialog>

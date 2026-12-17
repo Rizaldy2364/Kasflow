@@ -147,3 +147,12 @@ body {
   from { transform: translateX(-100%); }
   to { transform: translateX(100%); }
 }
+
+.fresh[aria-busy="true"] { opacity: .68; }
+@media (prefers-reduced-motion: no-preference) {
+  .fresh {
+    animation: reveal var(--enter) var(--ease-incoming);
+    transition: opacity var(--press) var(--ease-slide);
+  }
+}
+@keyframes reveal { from { opacity: 0; } }

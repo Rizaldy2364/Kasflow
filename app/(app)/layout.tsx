@@ -1,3 +1,4 @@
+import { GateSkeleton } from "@/components/loading";
 import { AppShell } from "@/components/app-navigation";
 import { redirect } from "next/navigation";
 import { Suspense } from "react";
@@ -23,7 +24,7 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<div className="min-h-dvh bg-bg" />}>
+    <Suspense fallback={<GateSkeleton />}>
       <AuthGate>{children}</AuthGate>
     </Suspense>
   );

@@ -1,5 +1,7 @@
 "use client";
 
+import { Pending, Skeleton } from "@/components/motion";
+
 import { EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
 import type { Transaction } from "@/components/transaction-row";
 import { useRouter } from "next/navigation";
@@ -134,7 +136,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
   const saving = status === "saving";
   return (
     <EntryForm onBack={edit?.onCancel} onSubmit={save} disabled={!ready} income={income}
-      submitLabel={saving ? "Menyimpan\u2026" : status === "retry" ? "Coba lagi" : "Simpan"}
+      submitLabel={saving ? <Pending>Menyimpan</Pending> : status === "retry" ? "Coba lagi" : "Simpan"}
       error={status === "retry" ? (adjustment ? "Penyesuaian" : income ? "Pemasukan" : "Pengeluaran") + " gagal disimpan. Periksa koneksi lalu coba lagi." : undefined}
       header={edit ? (
         <>
@@ -171,7 +173,6 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
         </fieldset>
       ) : (
         <>
-          {!failed && (status === "loading" || (!income && !categories)) && <p role="status">Memuat data…</p>}
           {failed && (
             <div role="alert">
               <p>{status === "failed" ? "Tanggal gagal dimuat." : "Kategori gagal dimuat."}</p>
@@ -181,7 +182,9 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
           )}
           <fieldset disabled={saving} className="min-w-0">
             <legend className="mb-2 text-[15px] font-semibold">{income ? "Sumber" : "Kategori"}</legend>
-            <div className={income ? "grid grid-cols-2 gap-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]" : "flex flex-wrap gap-2"}>
+            <div className={income ? "grid grid-cols-2 gap-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]" : "grid grid-cols-2 gap-2 md:grid-cols-3"}>
+              {!income && !categories && !failed && Array.from({ length: 6 }, (_, i) =>
+                <Skeleton key={i} className="h-11 rounded-full" />)}
               {options.map(option => (
                 <label key={option.id} className="relative max-w-full cursor-pointer">
                   <input className="peer sr-only" type="radio" name="choice" value={option.id}
@@ -195,7 +198,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
                         setSource(option.id);
                       }
                     }} />
-                  <span className={`grid min-h-11 place-items-center rounded-full border border-border px-3.5 py-2 text-center text-[13px] font-medium wrap-anywhere hover:border-text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text-primary ${income ? "md:px-2 peer-checked:border-income peer-checked:bg-income peer-checked:text-white dark:peer-checked:text-black" : "peer-checked:border-text-primary peer-checked:bg-text-primary peer-checked:text-bg"}`}>
+                  <span className={`grid min-h-11 place-items-center rounded-full border border-border px-1 py-1 text-center text-[13px] font-medium wrap-anywhere hover:border-text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text-primary ${income ? "md:px-2 peer-checked:border-income peer-checked:bg-income peer-checked:text-white dark:peer-checked:text-black" : "peer-checked:border-text-primary peer-checked:bg-text-primary peer-checked:text-bg"}`}>
                     {option.name}
                   </span>
                 </label>
@@ -224,7 +227,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       <label className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 text-[15px] font-semibold">
         Tanggal
         <input type="date" required value={date} onChange={e => setDate(e.target.value)} disabled={!ready}
-          className="min-h-11 min-w-0 max-w-full cursor-pointer rounded-xl px-2 font-display text-base hover:bg-border dark:scheme-dark" />
+          className="min-h-11 min-w-0 max-w-full cursor-pointer disabled:empty:opacity-60 rounded-xl px-2 font-display text-base hover:bg-border dark:scheme-dark" />
       </label>
       {!adjustment && <label className="text-[15px] font-semibold">
         Catatan <span className="text-[13px] font-normal text-text-secondary">(opsional)</span>

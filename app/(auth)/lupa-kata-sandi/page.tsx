@@ -1,7 +1,10 @@
 "use client";
 
+import { Pending } from "@/components/motion";
+
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
+import { AuthSkeleton } from "@/components/loading";
 import { Suspense, useState } from "react";
 import { PasswordInput } from "@/components/password-input";
 import { AuthShell } from "@/components/auth-shell";
@@ -96,9 +99,9 @@ function LupaKataSandiForm() {
           <button
             type="submit"
             disabled={loading}
-            className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 transition-opacity disabled:opacity-60"
+            className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
           >
-            {loading ? "Menyimpan..." : "Simpan kata sandi"}
+            {loading ? <Pending>Menyimpan</Pending> : "Simpan kata sandi"}
           </button>
         </form>
       </AuthShell>
@@ -144,9 +147,9 @@ function LupaKataSandiForm() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 transition-opacity disabled:opacity-60"
+          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
         >
-          {loading ? "Mengirim..." : "Kirim link reset"}
+          {loading ? <Pending>Mengirim</Pending> : "Kirim link reset"}
         </button>
       </form>
 
@@ -164,7 +167,7 @@ function LupaKataSandiForm() {
 
 export default function LupaKataSandiPage() {
   return (
-    <Suspense>
+    <Suspense fallback={<AuthSkeleton />}>
       <LupaKataSandiForm />
     </Suspense>
   );

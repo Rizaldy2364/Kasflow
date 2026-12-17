@@ -1,5 +1,7 @@
 "use client";
 
+import { Pending } from "@/components/motion";
+
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
 
@@ -31,9 +33,9 @@ export function GoogleAuthButton({ label = "Masuk dengan Google" }: { label?: st
         type="button"
         onClick={handleGoogle}
         disabled={loading}
-        className="w-full min-h-[44px] rounded-full border border-border bg-surface text-text-primary text-[14px] font-medium px-4 transition-opacity disabled:opacity-60"
+        className="w-full min-h-[44px] rounded-full border border-border bg-surface text-text-primary text-[14px] font-medium px-4 disabled:opacity-60"
       >
-        {loading ? "Menghubungkan..." : label}
+        {loading ? <Pending>Menghubungkan</Pending> : label}
       </button>
       {error && (
         <p role="alert" className="mt-2 text-center text-[13px] text-danger">
