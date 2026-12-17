@@ -1,22 +1,15 @@
 "use client";
 
-import Link from "next/link";
+import { EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { formatDots, getTodayInTimezone, incomeSources } from "@/lib/format";
+import { getTodayInTimezone, incomeSources } from "@/lib/format";
 import { incomeSourceSchema, rupiahAmountSchema } from "@/lib/transaction-validation";
 
 type ExpenseType = "needs" | "fun";
 type Category = { id: number; name: string; defaultType: ExpenseType };
 
 const sources = incomeSourceSchema.options.map(id => ({ id, name: incomeSources[id] }));
-
-export function formatInput(text: string) {
-  const digits = text.replaceAll(".", "");
-  if (!digits) return "";
-  if (!/^\d{1,16}$/.test(digits)) return null;
-  return formatDots(BigInt(digits));
-}
 
 function Segment({ name, value, checked, onChange, children }: {
   name: string;
@@ -37,10 +30,9 @@ function Segment({ name, value, checked, onChange, children }: {
 
 export function TransactionForm() {
   const router = useRouter();
-  const amountInput = useRef<HTMLInputElement>(null);
+  const field = useRupiah();
+  const { amountInput, amountError, setAmountError } = field;
   const submitting = useRef(false);
-  const [amount, setAmount] = useState("");
-  const [amountError, setAmountError] = useState("");
   const [kind, setKind] = useState<"income" | "expense">("expense");
   const income = kind === "income";
   const [source, setSource] = useState<keyof typeof incomeSources>();
@@ -81,24 +73,6 @@ export function TransactionForm() {
     return () => controller.abort();
   }, [attempt]);
 
-  function editAmount(input: HTMLInputElement) {
-    const next = formatInput(input.value);
-    if (next === null) {
-      setAmountError("Masukkan rupiah bulat, maksimal 16 digit.");
-      return;
-    }
-    const remaining = input.value.slice(input.selectionStart ?? input.value.length).replaceAll(".", "").length;
-    setAmount(next);
-    setAmountError("");
-    // Keep the caret next to the edited digit when a thousands separator moves.
-    let caret = next.length;
-    for (let n = remaining; n > 0 && caret > 0;) {
-      if (next[--caret] !== ".") n--;
-    }
-    input.value = next;
-    input.setSelectionRange(caret, caret);
-  }
-
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (submitting.current || !ready || !date) return;
@@ -106,7 +80,7 @@ export function TransactionForm() {
       amountInput.current?.focus();
       return;
     }
-    const value = Number(amount.replaceAll(".", ""));
+    const value = field.value ?? 0;
     if (!rupiahAmountSchema.safeParse(value).success) {
       setAmountError(value > 0 ? "Nominal terlalu besar." : "Nominal harus lebih dari Rp 0.");
       amountInput.current?.focus();
@@ -136,18 +110,12 @@ export function TransactionForm() {
   }
 
   const saving = status === "saving";
-  const fontSize = `min(44px, ${Math.min(14, 155 / (amount.length + 3))}cqw)`;
-
   return (
-    <div className="grid min-h-dvh grid-cols-1 md:place-items-center md:py-8">
-      <form onSubmit={save}
-        className="mx-auto flex w-full min-w-0 flex-col gap-5 px-5 pt-3 text-sm md:max-w-[480px] md:rounded-[32px] md:border md:border-border md:bg-surface md:px-7 md:pt-5">
-        <header className="flex items-center gap-2">
-          <Link href="/beranda" aria-label="Kembali ke Beranda" className="-ml-2 grid size-11 place-items-center rounded-full hover:bg-border">
-            <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-              <path d="M20 12H4m7-7-7 7 7 7" />
-            </svg>
-          </Link>
+    <EntryForm onSubmit={save} disabled={!ready} income={income}
+      submitLabel={saving ? "Menyimpan\u2026" : status === "retry" ? "Coba lagi" : "Simpan"}
+      error={status === "retry" ? (income ? "Pemasukan" : "Pengeluaran") + " gagal disimpan. Periksa koneksi lalu coba lagi." : undefined}
+      header={
+        <>
           <h1 className="sr-only">Catat transaksi</h1>
           <fieldset disabled={saving} className="grid flex-1 grid-cols-2 rounded-full bg-border p-1">
             <legend className="sr-only">Jenis transaksi</legend>
@@ -162,97 +130,70 @@ export function TransactionForm() {
               </Segment>
             ))}
           </fieldset>
-        </header>
+        </>
+      }
+    >
+      <RupiahField field={field} label="Nominal" income={income} disabled={saving} />
 
-        <div>
-          <label className="@container -mx-2 block cursor-text rounded-[32px] border border-hero-border bg-hero-bg px-6 py-5 text-[13px] text-[#a8a8b0] focus-within:ring-2 focus-within:ring-text-secondary focus-within:ring-offset-2 focus-within:ring-offset-bg md:mx-0">
-            Nominal
-            <span style={{ fontSize }} className={`mt-1 flex min-h-14 items-center gap-2 font-display leading-tight font-bold tracking-tight ${income ? "text-[#3ddc97]" : "text-white"}`}>
-              <span aria-hidden="true">Rp</span>
-              <input ref={amountInput} autoFocus inputMode="numeric" autoComplete="off" aria-required="true"
-                onPaste={event => {
-                  const text = event.clipboardData.getData("text");
-                  if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(text)) {
-                    event.preventDefault();
-                    setAmountError("Tempel nominal bulat seperti 15000 atau 15.000.");
+      {!failed && (status === "loading" || (!income && !categories)) && <p role="status">Memuat data…</p>}
+      {failed && (
+        <div role="alert">
+          <p>{status === "failed" ? "Tanggal gagal dimuat." : "Kategori gagal dimuat."}</p>
+          <button type="button" className="min-h-11 font-semibold underline hover:text-text-secondary"
+            onClick={() => { setCategories(undefined); setStatus("loading"); setAttempt(attempt + 1); }}>Coba lagi</button>
+        </div>
+      )}
+      <fieldset disabled={saving} className="min-w-0">
+        <legend className="mb-2 text-[15px] font-semibold">{income ? "Sumber" : "Kategori"}</legend>
+        <div className={income ? "grid grid-cols-2 gap-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]" : "flex flex-wrap gap-2"}>
+          {options.map(option => (
+            <label key={option.id} className="relative max-w-full cursor-pointer">
+              <input className="peer sr-only" type="radio" name="choice" value={option.id}
+                checked={choice === option.id}
+                onChange={() => {
+                  setChoiceError(false);
+                  if ("defaultType" in option) {
+                    setCategoryId(option.id);
+                    setType(option.defaultType);
+                  } else {
+                    setSource(option.id);
                   }
-                }}
-                value={amount} onChange={e => editAmount(e.currentTarget)}
-                placeholder="0" disabled={saving}
-                aria-invalid={!!amountError} aria-describedby={amountError ? "amount-error" : undefined}
-                className="min-h-11 w-full min-w-0 tracking-tight outline-none placeholder:text-[#a8a8b0]" />
-            </span>
-          </label>
-          {amountError && <p id="amount-error" role="alert" className="mt-2 text-sm font-medium">{amountError}</p>}
+                }} />
+              <span className={`grid min-h-11 place-items-center rounded-full border border-border px-3.5 py-2 text-center text-[13px] font-medium wrap-anywhere hover:border-text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text-primary ${income ? "md:px-2 peer-checked:border-income peer-checked:bg-income peer-checked:text-white dark:peer-checked:text-black" : "peer-checked:border-text-primary peer-checked:bg-text-primary peer-checked:text-bg"}`}>
+                {option.name}
+              </span>
+            </label>
+          ))}
+          {!income && Array.isArray(categories) && !categories.length && <p>Belum ada kategori aktif.</p>}
         </div>
+        {choiceError && <p role="alert" className="mt-2">{income ? "Pilih sumber pemasukan." : "Pilih kategori pengeluaran."}</p>}
+      </fieldset>
 
-        {!failed && (status === "loading" || (!income && !categories)) && <p role="status">Memuat data…</p>}
-        {failed && (
-          <div role="alert">
-            <p>{status === "failed" ? "Tanggal gagal dimuat." : "Kategori gagal dimuat."}</p>
-            <button type="button" className="min-h-11 font-semibold underline hover:text-text-secondary"
-              onClick={() => { setCategories(undefined); setStatus("loading"); setAttempt(attempt + 1); }}>Coba lagi</button>
-          </div>
-        )}
-        <fieldset disabled={saving} className="min-w-0">
-          <legend className="mb-2 text-[15px] font-semibold">{income ? "Sumber" : "Kategori"}</legend>
-          <div className={income ? "grid grid-cols-2 gap-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]" : "flex flex-wrap gap-2"}>
-            {options.map(option => (
-              <label key={option.id} className="relative max-w-full cursor-pointer">
-                <input className="peer sr-only" type="radio" name="choice" value={option.id}
-                  checked={choice === option.id}
-                  onChange={() => {
-                    setChoiceError(false);
-                    if ("defaultType" in option) {
-                      setCategoryId(option.id);
-                      setType(option.defaultType);
-                    } else {
-                      setSource(option.id);
-                    }
-                  }} />
-                <span className={`grid min-h-11 place-items-center rounded-full border border-border px-3.5 py-2 text-center text-[13px] font-medium wrap-anywhere hover:border-text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text-primary ${income ? "md:px-2 peer-checked:border-income peer-checked:bg-income peer-checked:text-white dark:peer-checked:text-black" : "peer-checked:border-text-primary peer-checked:bg-text-primary peer-checked:text-bg"}`}>
-                  {option.name}
-                </span>
-              </label>
+      {!income && (
+        <fieldset disabled={saving}>
+          <legend className="mb-2 text-[15px] font-semibold">Tipe</legend>
+          <div className="grid grid-cols-2 gap-1 rounded-full bg-border p-1">
+            {(["needs", "fun"] as const).map(value => (
+              <Segment key={value} name="type" value={value} checked={type === value} onChange={() => setType(value)}>
+                <span className={`size-2 rounded-[2px] ${value === "fun" ? "bg-accent" : "bg-text-primary"}`} />
+                {value === "fun" ? "Hiburan" : "Kepentingan"}
+              </Segment>
             ))}
-            {!income && Array.isArray(categories) && !categories.length && <p>Belum ada kategori aktif.</p>}
           </div>
-          {choiceError && <p role="alert" className="mt-2">{income ? "Pilih sumber pemasukan." : "Pilih kategori pengeluaran."}</p>}
         </fieldset>
+      )}
 
-        {!income && (
-          <fieldset disabled={saving}>
-            <legend className="mb-2 text-[15px] font-semibold">Tipe</legend>
-            <div className="grid grid-cols-2 gap-1 rounded-full bg-border p-1">
-              {(["needs", "fun"] as const).map(value => (
-                <Segment key={value} name="type" value={value} checked={type === value} onChange={() => setType(value)}>
-                  <span className={`size-2 rounded-[2px] ${value === "fun" ? "bg-accent" : "bg-text-primary"}`} />
-                  {value === "fun" ? "Hiburan" : "Kepentingan"}
-                </Segment>
-              ))}
-            </div>
-          </fieldset>
-        )}
+      <label className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 text-[15px] font-semibold">
+        Tanggal
+        <input type="date" required value={date} onChange={e => setDate(e.target.value)} disabled={!ready}
+          className="min-h-11 min-w-0 max-w-full cursor-pointer rounded-xl px-2 font-display text-base hover:bg-border dark:scheme-dark" />
+      </label>
+      <label className="text-[15px] font-semibold">
+        Catatan <span className="text-[13px] font-normal text-text-secondary">(opsional)</span>
+        <input name="note" placeholder="Tulis catatan" disabled={saving}
+          className="block min-h-11 w-full border-b border-border text-base font-normal outline-none placeholder:text-text-secondary hover:border-text-secondary focus:border-text-primary focus:ring-1 focus:ring-text-primary" />
+      </label>
 
-        <label className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 text-[15px] font-semibold">
-          Tanggal
-          <input type="date" required value={date} onChange={e => setDate(e.target.value)} disabled={!ready}
-            className="min-h-11 min-w-0 max-w-full cursor-pointer rounded-xl px-2 font-display text-base hover:bg-border dark:scheme-dark" />
-        </label>
-        <label className="text-[15px] font-semibold">
-          Catatan <span className="text-[13px] font-normal text-text-secondary">(opsional)</span>
-          <input name="note" placeholder="Tulis catatan" disabled={saving}
-            className="block min-h-11 w-full border-b border-border text-base font-normal outline-none placeholder:text-text-secondary hover:border-text-secondary focus:border-text-primary focus:ring-1 focus:ring-text-primary" />
-        </label>
-
-        <div className="sticky bottom-0 mt-auto bg-bg pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] md:static md:bg-surface md:pb-6">
-          {status === "retry" && <p role="alert" className="mb-2">{income ? "Pemasukan" : "Pengeluaran"} gagal disimpan. Periksa koneksi lalu coba lagi.</p>}
-          <button type="submit" disabled={!ready}
-            className={`min-h-13 w-full rounded-full text-[15px] font-bold hover:brightness-110 disabled:opacity-60 ${income ? "bg-income text-white dark:text-black" : "bg-accent text-black"}`}>
-            {saving ? "Menyimpan…" : status === "retry" ? "Coba lagi" : "Simpan"}
-          </button>
-        </div>
-      </form>
-    </div>
+    </EntryForm>
   );
 }

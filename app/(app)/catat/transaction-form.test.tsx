@@ -2,7 +2,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, it, vi } from "vitest";
 import { incomeSources } from "@/lib/format";
 import { incomeSourceSchema } from "@/lib/transaction-validation";
-import { TransactionForm, formatInput } from "./transaction-form";
+import { formatInput } from "@/components/entry-form";
+import { TransactionForm } from "./transaction-form";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({}) }));
 

@@ -14,7 +14,7 @@ const tabs = [
 
 export function AppShell({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
-  if (pathname === "/catat") return <main>{children}</main>;
+  if (pathname === "/catat" || pathname === "/sesuaikan") return <main>{children}</main>;
 
   return (
     <div className="app-shell relative mx-auto w-full max-w-lg px-5 pt-5 pb-[calc(11rem+env(safe-area-inset-bottom))] md:max-w-xl lg:grid lg:max-w-none lg:grid-cols-[14rem_minmax(0,1fr)] lg:p-0 xl:grid-cols-[16rem_minmax(0,1fr)]">

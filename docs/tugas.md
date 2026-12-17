@@ -73,7 +73,8 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
   - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Sepuluh entri tersimpan dan total Beranda berubah tanpa muat ulang manual. Tanggal mengikuti Asia/Makassar saat browser memakai Asia/Jakarta. Uji kirim ganda dan coba lagi setelah simulasi gagal simpan lulus.
 - [x] **T6.4** Layar Catat pemasukan (sumber: uang jajan, gaji, bonus, lainnya). Selesai jika: total uang bertambah.
   - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Nominal tetap saat berganti jenis. Sepuluh pemasukan masing-masing Rp 15.000 menaikkan total uang dan pemasukan di Beranda menjadi Rp 150.000. Setelah pengeluaran Rp 10.000, total uang menjadi Rp 140.000 dan pemasukan tetap Rp 150.000.
-- [ ] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
+- [x] **T6.5** Layar Sesuaikan saldo (tampilkan total di aplikasi, selisih, dan konfirmasi). Selesai jika: selisih tercatat sebagai penyesuaian.
+  - Chrome dan Neon uji pada 360, 390, 768, 1024, dan 1440 px dalam kedua tema. Sepuluh penyesuaian cocok dengan konfirmasi dan total Beranda, termasuk penurunan ke Rp 0. Selisih nol dan pembatalan tidak mengirim permintaan. Klik ganda hanya menyimpan sekali dan input tetap ada setelah simulasi gagal simpan.
 - [ ] **T6.6** Layar Riwayat: daftar transaksi, filter bulan, ubah dan hapus dengan konfirmasi. Selesai jika: perubahan langsung tercermin di ringkasan.
  
 ## Fase 7 – Laporan
