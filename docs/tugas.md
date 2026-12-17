@@ -81,6 +81,18 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
   - Ubah dan hapus ketiga jenis transaksi memperbarui Beranda. Konfirmasi dapat dibatalkan dan penghapusan langsung berlaku setelah disetujui. Uji Neon membuktikan isolasi dua akun serta perhitungan ulang total, saldo bulan dan saldo awal berikutnya saat bawa sisa saldo aktif.
  
 - [ ] **T6.7** (tambahan) Sistem animasi dan keadaan memuat seluruh aplikasi. Selesai jika aturan motion, komponen bersama, skeleton, transisi dan perilaku gulir teruji termasuk mode kurangi gerakan dan perangkat sentuh.
+  - Aturan Motion ada di PRD bagian 7 dan AGENTS.md. Token bersama ada di `app/globals.css`. Tidak ada dependensi animasi baru.
+  - Chrome dengan CPU diperlambat 4 kali, 17 Desember 2026. Sepuluh layar diperiksa pada lebar 360, 390, 768, 1024, 1440 dan 1920 px dalam tema terang dan gelap tanpa luapan horizontal halaman. Pada pemuatan awal 390 px, pengukuran terakhir tidak mencatat pergeseran tata letak. Mode kurangi gerakan diuji termasuk skeleton dan pergantian periode Riwayat.
+  - Uji Chrome dan Neon khusus uji mencakup penyesuaian, ubah dan hapus transaksi, konsistensi angka Beranda, periode dan filter. Data lama tetap terlihat saat periode dimuat. Uji komponen mencakup skeleton, jeda delapan baris pertama dan status tombol.
+  - Kelancaran pada CPU 4 kali lebih lambat belum terbukti. Pengukuran di dalam halaman mencatat jeda di atas 50 ms saat diam dan saat mengganti periode. Periksa ulang di Chrome DevTools Performance dengan rekaman layar.
+  - Gulir utama tetap milik dokumen. Tidak ditemukan pemblokiran overscroll pada html atau body. Simulasi sentuh Chrome menggulir daftar panjang tanpa menggeser tombol Catat. Tidak ada efek regang buatan karena risiko gerakan ganda dan gangguan pada tarik untuk memuat ulang. Pantulan bawaan mengikuti browser dan sistem operasi.
+
+### Uji manual T6.7 di HP
+
+1. Buka Riwayat berisi daftar panjang di Safari iPhone dan Chrome Android. Ulangi dari ikon layar utama jika aplikasi sudah terpasang.
+2. Di batas atas tarik ke bawah perlahan lalu lepas. Di batas bawah tarik ke atas lalu lepas. Catat apakah isi meregang, memantul, atau hanya muncul indikator bawaan. Pastikan tidak ada gerakan ganda.
+3. Gulir di tengah daftar. Geser chip yang meluap dan gulir formulir ubah yang tinggi. Pastikan area yang disentuh bergerak, menu bawah dan Catat dapat diketuk, serta tarik untuk memuat ulang tetap berfungsi jika didukung browser.
+4. Aktifkan Kurangi Gerakan pada perangkat lalu ulangi. Periksa bahwa kilau dan animasi aplikasi berhenti. Catat perangkat, versi browser, mode browser atau layar utama dan hasilnya.
 
 ## Fase 7 – Laporan
  
