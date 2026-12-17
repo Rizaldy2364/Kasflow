@@ -65,7 +65,7 @@ function AppNavigation({ pathname }: { pathname: string }) {
       </nav>
       <Link
         href="/catat"
-        className="absolute right-5 bottom-full mb-5 flex h-13 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-bold text-black shadow-md hover:brightness-110 active:scale-95 lg:static lg:mt-8 lg:justify-center lg:shadow-none"
+        className="absolute right-5 bottom-full mb-5 flex h-13 items-center gap-2 rounded-full bg-accent px-6 text-[15px] font-bold text-black shadow-md hover:brightness-110 lg:static lg:mt-8 lg:justify-center lg:shadow-none"
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 20 20">
           <path d="M10 3v14M3 10h14" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />

@@ -100,3 +100,50 @@ body {
     scroll-padding-bottom: calc(11rem + env(safe-area-inset-bottom));
   }
 }
+
+.skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: color-mix(in srgb, currentColor 10%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :is(button, a, summary, label:has(input[type=radio]) > span) {
+    transition: transform var(--press) var(--ease-slide), opacity var(--press) var(--ease-slide);
+  }
+
+  :is(button:enabled, a, summary):active,
+  label:active:has(input[type=radio]:enabled) > span {
+    transform: scale(.975);
+    opacity: .82;
+  }
+
+  .skeleton::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / .18), transparent);
+    animation: shimmer var(--shimmer) linear infinite;
+  }
+
+  .segments > span {
+    transition: transform var(--page) var(--ease-slide);
+  }
+
+  .stagger {
+    animation: page-enter var(--enter) var(--ease-incoming) calc(var(--index) * var(--stagger)) backwards;
+  }
+
+  .toast {
+    animation: page-enter var(--enter) var(--ease-incoming),
+      page-enter var(--exit) var(--ease-outgoing) var(--notice) reverse forwards;
+  }
+
+  .spinner { animation: spin-busy .8s linear infinite; }
+}
+
+@keyframes spin-busy { to { transform: rotate(1turn); } }
+@keyframes shimmer {
+  from { transform: translateX(-100%); }
+  to { transform: translateX(100%); }
+}

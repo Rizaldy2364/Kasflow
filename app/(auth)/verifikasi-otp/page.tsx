@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState } from "react";
+import { Toast } from "@/components/motion";
+import { Suspense, useCallback, useEffect, useState } from "react";
 import { AuthShell } from "@/components/auth-shell";
 import { authClient } from "@/lib/auth-client";
 
@@ -16,6 +17,7 @@ function OtpForm() {
   const [cooldown, setCooldown] = useState(60);
   const [error, setError] = useState<string | null>(null);
   const [notice, setNotice] = useState<string | null>(null);
+  const dismiss = useCallback(() => setNotice(null), []);
   const [loading, setLoading] = useState(false);
 
   useEffect(() => {
@@ -121,11 +123,7 @@ function OtpForm() {
             {error}
           </p>
         )}
-        {notice && (
-          <p className="text-[13px] text-income">
-            {notice}
-          </p>
-        )}
+        {notice && <Toast dismiss={dismiss}>{notice}</Toast>}
 
         <button
           type="submit"
