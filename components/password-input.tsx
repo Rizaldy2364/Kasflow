@@ -21,14 +21,14 @@ export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"
           stroke="currentColor" strokeLinecap="round" strokeLinejoin="round" strokeWidth="1.8">
-          <g className={`origin-center motion-safe:transition-transform motion-safe:duration-200 ${visible ? "-translate-y-[3px]" : ""}`}>
+          <g className={`origin-center motion-safe:transition-transform motion-safe:duration-(--page) ${visible ? "-translate-y-[3px]" : ""}`}>
             <path d="M2 12s4 7 10 7 10-7 10-7" />
             <path d="M2 12s4-7 10-7 10 7 10 7" vectorEffect="non-scaling-stroke"
-              className={`origin-center motion-safe:transition-transform motion-safe:duration-200 ${visible ? "-scale-y-100" : ""}`} />
+              className={`origin-center motion-safe:transition-transform motion-safe:duration-(--page) ${visible ? "-scale-y-100" : ""}`} />
             <circle cx="12" cy="12" r="3"
-              className={`origin-center motion-safe:transition-[scale,opacity] motion-safe:duration-150 ${visible ? "scale-y-0 opacity-0" : ""}`} />
+              className={`origin-center motion-safe:transition-[scale,opacity] motion-safe:duration-(--press) ${visible ? "scale-y-0 opacity-0" : ""}`} />
             <path d="M6 16.5 4 19m8 0v3m6-5.5 2 2.5"
-              className={`motion-safe:transition-opacity motion-safe:duration-200 ${visible ? "" : "opacity-0"}`} />
+              className={`motion-safe:transition-opacity motion-safe:duration-(--page) ${visible ? "" : "opacity-0"}`} />
           </g>
         </svg>
       </button>

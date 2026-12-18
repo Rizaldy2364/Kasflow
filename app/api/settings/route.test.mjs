@@ -27,8 +27,8 @@ beforeEach(() => {
   database = new DatabaseSync(":memory:");
   database.exec(`
     CREATE TABLE settings (user_id TEXT PRIMARY KEY, opening_balance INTEGER,
-      carry_over INTEGER, pct_needs INTEGER, pct_fun INTEGER, pct_saving INTEGER, timezone TEXT);
-    INSERT INTO settings VALUES ('B',9000,0,60,20,20,'UTC'), ('A',1000,1,50,30,20,'Asia/Jakarta');
+      carry_over INTEGER, pct_needs INTEGER, pct_fun INTEGER, pct_saving INTEGER, timezone TEXT, last_backup_at TEXT);
+    INSERT INTO settings VALUES ('B',9000,0,60,20,20,'UTC',NULL), ('A',1000,1,50,30,20,'Asia/Jakarta',NULL);
     CREATE TABLE expenses (user_id TEXT, spent_on TEXT);
     CREATE TABLE incomes (user_id TEXT, received_on TEXT);
     CREATE TABLE balance_adjustments (user_id TEXT, adjusted_on TEXT);
@@ -62,10 +62,10 @@ it("updates only the session owner's settings and preserves all local dates", as
   const saved = await save(valid);
   expect(saved.status).toBe(200);
   expect(await saved.json()).toEqual({ settings: valid });
-  expect(await (await read()).json()).toEqual({ settings: valid });
+  expect(await (await read()).json()).toEqual({ lastBackupAt: null, settings: valid });
   expect(dates()).toEqual(before);
   userId = "B";
-  expect(await (await read()).json()).toEqual({ settings: {
+  expect(await (await read()).json()).toEqual({ lastBackupAt: null, settings: {
     openingBalance: 9000, carryOver: false, pctNeeds: 60,
     pctFun: 20, pctSaving: 20, timezone: "UTC",
   } });

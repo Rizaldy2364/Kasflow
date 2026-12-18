@@ -5,6 +5,7 @@ import {
   index,
   integer,
   pgTable,
+  primaryKey,
   serial,
   text,
   timestamp,
@@ -22,6 +23,21 @@ export const user = pgTable("user", {
   updatedAt: timestamp("updated_at", { withTimezone: true })
     .notNull()
     .defaultNow(),
+});
+
+export const deletionLimits = pgTable("deletion_limits", {
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  scope: text("scope").notNull(),
+  startedAt: timestamp("started_at", { withTimezone: true }).notNull().defaultNow(),
+  attempts: integer("attempts").notNull().default(1),
+}, table => [primaryKey({ columns: [table.userId, table.scope] })]);
+
+export const profilePhotos = pgTable("profile_photos", {
+  userId: text("user_id").primaryKey().references(() => user.id, { onDelete: "cascade" }),
+  mimeType: text("mime_type").notNull(),
+  data: text("data").notNull(),
+  version: text("version").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
 
 export const session = pgTable(
@@ -175,6 +191,7 @@ export const settings = pgTable("settings", {
   userId: text("user_id")
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
+  lastBackupAt: timestamp("last_backup_at", { withTimezone: true }),
   openingBalance: bigint("opening_balance", { mode: "number" })
     .notNull()
     .default(0),

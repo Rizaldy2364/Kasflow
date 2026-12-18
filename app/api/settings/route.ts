@@ -2,26 +2,10 @@ import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { settings } from "@/db/schema";
 import { db } from "@/lib/db";
-import { isValidTimezone } from "@/lib/seed-user";
+import { settingsSchema } from "@/lib/settings";
 import { requireApiSession } from "@/lib/session";
 
 const noQuery = z.strictObject({});
-const percentage = z.int("Persentase harus berupa bilangan bulat.")
-  .nonnegative("Persentase tidak boleh negatif.");
-
-const input = z.strictObject({
-  openingBalance: z.int("Saldo awal harus berupa bilangan bulat rupiah dalam batas aman."),
-  carryOver: z.boolean("Pilihan bawa sisa saldo harus bernilai true atau false."),
-  pctNeeds: percentage,
-  pctFun: percentage,
-  pctSaving: percentage,
-  timezone: z.string("Zona waktu wajib diisi.").refine(
-    isValidTimezone, "Gunakan nama zona waktu IANA yang valid, misalnya Asia/Jakarta.",
-  ),
-}, { error: "Kirim hanya enam kolom pengaturan yang diizinkan." }).refine(
-  ({ pctNeeds, pctFun, pctSaving }) => pctNeeds + pctFun + pctSaving === 100,
-  "Total persentase kebutuhan, hiburan, dan tabungan harus tepat 100%.",
-);
 
 const fields = {
   openingBalance: settings.openingBalance,
@@ -48,17 +32,23 @@ async function handleSettings(request: Request, save: boolean) {
   const owner = eq(settings.userId, session.user.id);
   try {
     let row;
+    let lastBackupAt;
     if (save) {
       const body = await request.json().catch(() => undefined);
       if (body === undefined) return error("Format JSON tidak valid.");
-      const parsed = input.safeParse(body);
+      const parsed = settingsSchema.safeParse(body);
       if (!parsed.success) return error(parsed.error.issues[0].message);
       [row] = await db.update(settings).set(parsed.data).where(owner).returning(fields);
     } else {
-      [row] = await db.select(fields).from(settings).where(owner);
+      const [record] = await db.select({ ...fields, lastBackupAt: settings.lastBackupAt }).from(settings).where(owner);
+      if (record) {
+        const { lastBackupAt: timestamp, ...values } = record;
+        lastBackupAt = timestamp;
+        row = values;
+      }
     }
     if (!row) return error("Pengaturan tidak ditemukan.", 404);
-    return Response.json({ settings: row }, { headers: { "Cache-Control": "private, no-store" } });
+    return Response.json({ settings: row, lastBackupAt }, { headers: { "Cache-Control": "private, no-store" } });
   } catch {
     return error(save ? "Gagal menyimpan pengaturan." : "Gagal membaca pengaturan.", 500);
   }

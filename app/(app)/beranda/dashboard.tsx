@@ -1,3 +1,5 @@
+import { BudgetTips } from "@/components/budget-tips";
+import type { BudgetTargets } from "@/lib/finance";
 import Link from "next/link";
 import { formatDateIndo, formatRupiah, formatTransactionAmount } from "@/lib/format";
 import { SpendingChart } from "./spending-chart";
@@ -5,6 +7,7 @@ import { SpendingChart } from "./spending-chart";
 import { TransactionRow, signed, type Adjustment, type Money, type Transaction } from "@/components/transaction-row";
 
 export type MonthSummary = {
+  targets?: BudgetTargets;
   ym: string;
   totalMoney: Money;
   monthBalance: Money;
@@ -13,9 +16,10 @@ export type MonthSummary = {
   adjustments: Adjustment[];
   totalIncomes: Money;
   totalExpenses: Money;
-  byType: { needsPct: number; funPct: number };
+  byCategory: { categoryId: number; name: string | null; amount: Money }[];
+  byType: { needsPct: number; funPct: number; needsTotal: Money; funTotal: Money };
   byDay: { date: string; amount: Money }[];
-  mostExpensiveWeekday: { day: string } | null;
+  mostExpensiveWeekday: { day: string; amount: Money } | null;
   recentTransactions: Transaction[];
   transactions?: Transaction[];
 };
@@ -29,7 +33,7 @@ function Hero({ data }: { data: MonthSummary }) {
   return (
     <section className="@container -mx-2 md:mx-0 md:px-7 rounded-[32px] border border-hero-border bg-hero-bg px-[22px] pt-[26px] pb-[22px] text-xs text-[#a8a8b0]">
       <h2 className="text-[13px]">Total uang yang dimiliki</h2>
-      <p className="mt-1.5 mb-4 font-display leading-[1.1] font-bold tracking-[-0.034em] text-white"
+      <p key={total} className="money-change mt-1.5 mb-4 font-display leading-[1.1] font-bold tracking-[-0.034em] text-white"
         style={{ fontSize: `min(44px, ${Math.min(14, 174 / total.length)}cqw)` }}>
         {total}
       </p>
@@ -80,7 +84,7 @@ function Hero({ data }: { data: MonthSummary }) {
   );
 }
 
-export function Dashboard({ summary, today }: { summary: MonthSummary; today: string }) {
+export function Dashboard({ summary, today, onAdjust, retry }: { retry?: () => void; onAdjust?: (item: Transaction) => void; summary: MonthSummary; today: string }) {
   const month = new Intl.DateTimeFormat("id-ID", {
     month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(summary.ym + "-01T00:00:00Z"));
@@ -102,7 +106,7 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
           </div>
           {transactions.length ? (
             <ul className="divide-y divide-border">
-              {transactions.slice(0, 5).map(item => <TransactionRow key={item.kind + item.id} item={item} />)}
+              {transactions.slice(0, 5).map((item, index) => <TransactionRow index={index} key={item.kind + item.id} item={item} onEdit={item.kind === "adjustment" ? onAdjust : undefined} />)}
             </ul>
           ) : (
             <div className="flex flex-1 flex-col items-center justify-center gap-4 py-8 text-center">
@@ -115,6 +119,7 @@ export function Dashboard({ summary, today }: { summary: MonthSummary; today: st
             </div>
           )}
         </section>
+        <BudgetTips summary={summary} retry={retry} />
       </div>
     </>
   );

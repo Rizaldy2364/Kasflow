@@ -33,11 +33,8 @@ export function calcTotalMoney<T extends Money>(input: {
     BigInt(input.totalExpenses) + BigInt(input.totalAdjustments));
 }
 
-export function calcBalanceDelta(
-  appTotal: number,
-  actualTotal: number,
-): number {
-  return actualTotal - appTotal;
+export function calcBalanceDelta<T extends Money>(appTotal: T, actualTotal: T) {
+  return moneyLike(appTotal, BigInt(actualTotal) - BigInt(appTotal));
 }
 
 export function calcMonthOpeningBalance<T extends Money>(input: {
@@ -104,50 +101,54 @@ export function findMostExpensiveWeekday<T extends Money = number>(
   return best && { day: best.day, amount: moneyLike(expenses[0].amount, best.amount) };
 }
 
-export function calcBudgetComparison(input: {
-  monthIncomes: number;
-  expenses: ReadonlyArray<Pick<ExpenseEntry, "amount" | "type">>;
+type BudgetInput = {
+  monthIncomes: Money;
   targets: BudgetTargets;
-}) {
-  const { needsTotal, funTotal, total } = calcTypeRatio(input.expenses);
+  period?: string;
+} & (
+  | { expenses: ReadonlyArray<Pick<ExpenseEntry, "amount" | "type">> }
+  | { byType: { needsTotal: Money; funTotal: Money } }
+);
 
-  if (input.monthIncomes <= 0) {
-    return {
-      needsPct: 0,
-      funPct: 0,
-      savingTargetPct: input.targets.saving,
-      overNeeds: false,
-      overFun: false,
-      tips: [] as string[],
-    };
+export function calcBudgetComparison(input: BudgetInput) {
+  const income = BigInt(input.monthIncomes);
+  const { targets, period = "bulan ini" } = input;
+  const { needsTotal, funTotal, total } = calcTypeRatio<Money>("expenses" in input ? input.expenses : [
+    { type: "needs", amount: BigInt(input.byType.needsTotal) },
+    { type: "fun", amount: BigInt(input.byType.funTotal) },
+  ]);
+  const saving = calcMonthBalance({
+    openingBalance: BigInt(0), monthIncomes: income,
+    monthExpenses: BigInt(total), monthAdjustments: BigInt(0),
+  });
+
+  function compare(key: keyof BudgetTargets, name: string, actual: bigint) {
+    const target = targets[key];
+    const scaled = income * BigInt(target);
+    // Compare before rounding, even for a one-rupiah difference.
+    const difference = actual * BigInt(100) - scaled;
+    const gap = key === "saving" ? -difference : difference;
+    const pct = income > 0 ? Math.round(Number(actual) * 10000 / Number(income)) / 100 : 0;
+    const sign = pct === target && difference !== BigInt(0) ? (difference > 0 ? ">" : "<") : "";
+    const percent = sign + pct.toLocaleString("id-ID") + "%";
+    const tone: "good" | "neutral" | "warning" = gap <= 0 ? "good" : key === "saving" ? "neutral" : "warning";
+    const status = difference === BigInt(0) ? "Tepat sasaran" : difference > 0 ? "Di atas target" : "Di bawah target";
+    return { key, name, actual, pct, percent, gap, tone, status, target,
+      targetAmount: (scaled + BigInt(50)) / BigInt(100) };
   }
 
-  const needsPct = Math.round((needsTotal / input.monthIncomes) * 100);
-  const funPct = Math.round((funTotal / input.monthIncomes) * 100);
-  const overNeeds = needsPct > input.targets.needs;
-  const overFun = funPct > input.targets.fun;
-
-  const tips: string[] = [];
-  if (overFun) {
-    tips.push(
-      `Pengeluaran hiburan bulan ini ${funPct}% dari pemasukan, melebihi target ${input.targets.fun}%.`,
-    );
-  }
-  if (overNeeds) {
-    tips.push(
-      `Pengeluaran kepentingan bulan ini ${needsPct}% dari pemasukan, melebihi target ${input.targets.needs}%.`,
-    );
-  }
-  if (!overFun && !overNeeds && total > 0) {
-    tips.push("Pengeluaran bulan ini masih sesuai target anggaran.");
-  }
+  const needs = compare("needs", "Kebutuhan", BigInt(needsTotal));
+  const fun = compare("fun", "Hiburan", BigInt(funTotal));
+  const rows = income > 0 ? [needs, fun, compare("saving", "Tabungan", saving)] : [];
+  const priorities = rows.filter(row => row.gap > 0).sort((a, b) => Number(b.gap - a.gap));
+  const tips = priorities.map(row => row.key === "saving"
+    ? `Sisa pemasukan ${period} ${row.percent}, di bawah target tabungan ${row.target}%.`
+    : `Pengeluaran ${row.name.toLowerCase()} ${period} ${row.percent} dari pemasukan, melebihi target ${row.target}%.`);
+  if (rows.length && !tips.length) tips.push(`Pengeluaran dan tabungan ${period} sesuai target anggaran.`);
 
   return {
-    needsPct,
-    funPct,
-    savingTargetPct: input.targets.saving,
-    overNeeds,
-    overFun,
-    tips,
+    needsPct: needs.pct, funPct: fun.pct, savingTargetPct: targets.saving,
+    overNeeds: income > 0 && needs.gap > 0, overFun: income > 0 && fun.gap > 0,
+    rows, priorities, tips,
   };
 }

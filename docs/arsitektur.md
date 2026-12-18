@@ -54,7 +54,9 @@ Semua tabel data pengguna punya `user_id` dan selalu difilter dengan itu. Nomina
 | `expenses` | Pengeluaran | `id`, `user_id`, `amount`, `category_id`, `type` (`needs` / `fun`), `spent_on` (tanggal), `note`, `created_at` |
 | `incomes` | Pemasukan | `id`, `user_id`, `amount`, `source` (`allowance` / `salary` / `bonus` / `other`), `received_on`, `note`, `created_at` |
 | `balance_adjustments` | Hasil fitur Sesuaikan saldo | `id`, `user_id`, `adjusted_on`, `app_total`, `actual_total`, `delta` |
-| `settings` | Pengaturan (satu baris per pengguna) | `user_id`, `opening_balance`, `carry_over` (boolean), `pct_needs`, `pct_fun`, `pct_saving` (jumlah 100), `timezone` (contoh `Asia/Jakarta`) |
+| `settings` | Pengaturan (satu baris per pengguna) | `user_id`, `opening_balance`, `carry_over` (boolean), `pct_needs`, `pct_fun`, `pct_saving` (jumlah 100), `timezone` (contoh `Asia/Jakarta`), `last_backup_at` (timestamptz, boleh kosong) |
+| `profile_photos` | Satu foto opsional per pemilik, terpisah dari sesi dan tabel autentikasi | `user_id` (PK, FK ke user dengan ON DELETE CASCADE), `mime_type`, `data` (WebP dalam Base64), `version` (UUID), `updated_at` |
+| `deletion_limits` | Pembatas penghapusan lintas instans server | PK gabungan `user_id` dan `scope`, `started_at`, `attempts`. Migrasi `0002_deletion_limits.sql`. |
  
 Kategori awal (dibuat otomatis saat pengguna mendaftar): Makan, Transport, Tagihan, Belanja Kebutuhan (tipe `needs`); Hiburan (tipe `fun`); Lainnya (tipe `needs`, bisa diubah).
  
@@ -82,17 +84,26 @@ Semua rute di bawah `/api`, membutuhkan sesi login kecuali rute auth. Respons be
 | Rute | Fungsi |
 |---|---|
 | `POST /api/auth/*` | Daftar, kirim dan verifikasi OTP, masuk, keluar, Google, lupa dan reset kata sandi (ditangani Better Auth) |
-| `GET /api/summary/month?ym=2026-12` | Total uang, saldo bulan, pemasukan, pengeluaran, per kategori, per hari, per tipe, hari paling boros, saldo awal bulan (`monthOpeningBalance`), jumlah bersih penyesuaian (`totalAdjustments`), daftar `adjustments` (tanggal, saldo lama, saldo baru, selisih), dan lima `recentTransactions` terbaru termasuk penyesuaian hanya baca. Parameter opsional `history=1` menyertakan `transactions` lengkap bulan tersebut, diurutkan dari yang terbaru. Nominal di luar batas bilangan aman JSON dikirim sebagai string. |
-| `GET /api/summary/year?y=2026` | Total setahun, total per bulan, kategori terbesar, bulan paling hemat dan paling boros |
+| `GET /api/history?period=week&date=2026-12-17` | Transaksi pengguna sesi dari yang terbaru untuk `week` (Senin sampai Minggu), `month`, atau `year`. Tanggal opsional mengikuti hari ini di zona waktu pengguna. Periode yang seluruhnya di masa depan ditolak. |
+| `GET /api/summary/month?ym=2026-12` | Total uang, saldo bulan, pemasukan, pengeluaran, per kategori, per hari, per tipe, hari paling boros, saldo awal bulan (`monthOpeningBalance`), jumlah bersih penyesuaian (`totalAdjustments`), daftar `adjustments` (tanggal, saldo lama, saldo baru, selisih), dan lima `recentTransactions` terbaru termasuk penyesuaian. Parameter opsional `history=1` menyertakan `transactions` lengkap bulan tersebut, diurutkan dari yang terbaru. Nominal di luar batas bilangan aman JSON dikirim sebagai string. |
+| `GET /api/summary/year?y=2026` | Total pengeluaran, 12 bulan, kategori terbesar dan tiga teratas, bulan berjalan lokal, status transaksi, serta selisih bersih penyesuaian (null jika tidak ada). Peringkat membandingkan minimal dua bulan sejak transaksi pertama pengguna sampai bulan berjalan dalam tahun pilihan. |
 | `GET /api/expenses?from=&to=` · `POST` · `PATCH /:id` · `DELETE /:id` | Kelola pengeluaran |
 | `GET /api/incomes?from=&to=` · `POST` · `PATCH /:id` · `DELETE /:id` | Kelola pemasukan |
 | `GET /api/categories` · `POST` · `PATCH /:id` | Kelola kategori (arsipkan, tidak dihapus jika sudah dipakai) |
 | `POST /api/balance/adjust` | Body: `actual_total`; menyimpan penyesuaian saldo |
+| `PATCH /api/balance/adjust/:id` | Ubah `delta` (rupiah bulat bertanda selain nol) atau `adjustedOn` (YYYY-MM-DD) milik pengguna sesi. Saldo dihitung dari selisih terbaru. Saldo lama dan baru saat pencatatan hanya arsip. |
+| `DELETE /api/balance/adjust/:id` | Hapus penyesuaian milik pengguna sesi. |
 | `GET /api/settings` · `PUT /api/settings` | Baca dan simpan pengaturan |
-| `GET /api/backup` | Unduh seluruh data pengguna sebagai file JSON |
-| `POST /api/backup/restore` | Unggah file cadangan; menimpa seluruh data akun setelah konfirmasi [usulan] |
+| `GET /api/data` | Jumlah seluruh pengeluaran, pemasukan dan penyesuaian saldo pengguna sesi untuk konfirmasi. |
+| `DELETE /api/data` | Tanpa isi permintaan. Ketiga jenis catatan dihapus dalam satu transaksi Neon. Saldo awal, akun, kategori, foto dan pengaturan tetap ada. |
+| `DELETE /api/account` | Hanya menerima `email`. Server membandingkannya dengan email sesi setelah membuang spasi tepi dan mengabaikan kapitalisasi. Penghapusan akun, data terkait melalui FK, semua sesi, tautan login dan token verifikasi berlangsung dalam satu transaksi. Cookie autentikasi diakhiri setelah berhasil. |
+| `GET /api/profile/photo` · `PUT /api/profile/photo` · `DELETE /api/profile/photo` | Baca, ganti atau hapus foto milik sesi. PUT menerima biner JPEG, PNG atau WebP maksimal 200.000 byte. Respons JSON memuat photo (mimeType, data, version) atau null dengan Cache-Control private, no-store. |
+| `GET /api/backup` | Unduh JSON Kashflow versi 1 dengan waktu pembuatan, pengaturan, kategori, pengeluaran, pemasukan dan penyesuaian. Nominal berupa string bilangan bulat. Tanpa autentikasi, user_id, foto dan waktu unduhan terakhir. Unduhan berhasil memperbarui last_backup_at (migrasi 0003_last_backup_at.sql). Maksimal 5 permintaan per menit per akun. |
+| `POST /api/backup/restore` | JSON Kashflow versi 1, maksimal 4 MB dan 20.000 baris, 5 permintaan per menit per akun. Validasi Zod di klien dan server. Setelah pratinjau dan tahan 3 detik, satu transaksi mengganti pengaturan, kategori, pengeluaran, pemasukan dan penyesuaian dengan ID baru sesuai sesi. ID kategori dipetakan ulang. Foto, autentikasi dan last_backup_at tetap. Kegagalan membatalkan semua perubahan. |
  
-Setiap rute: cek sesi → validasi input dengan Zod → query dengan `user_id` dari sesi (jangan pernah dari input) → kembalikan hasil.
+Setiap rute memeriksa sesi dan memvalidasi input dengan Zod. Identitas pemilik hanya berasal dari sesi.
+
+Setiap DELETE dihitung secara atomik di PostgreSQL per pengguna selama 60 detik. Batasnya 20 percobaan bersama untuk penghapusan satuan, 5 untuk data akun dan 5 untuk akun. Permintaan berlebih mendapat HTTP 429. Jika pemeriksaan batas gagal, penghapusan ditolak.
  
 ## 7. Alur Penting
  
@@ -106,7 +117,15 @@ Setiap rute: cek sesi → validasi input dengan Zod → query dengan `user_id` d
  
 **Catat pengeluaran:** pilih kategori → tipe terisi otomatis → nominal, tanggal (default hari ini), catatan → simpan → Beranda diperbarui.
  
-**Pasang aplikasi:** di Chrome Android, tangkap kejadian `beforeinstallprompt` lalu tampilkan tombol Pasang Aplikasi. Di iPhone tampilkan petunjuk Tambah ke Layar Utama.
+### PWA
+
+Manifest di `app/manifest.webmanifest` membuka `/` dalam mode standalone. Pemeriksaan sesi di Beranda mengarahkan pengguna yang belum masuk ke Masuk. Ikon PNG dan favicon berasal dari logo K di `app/icon.svg`.
+
+Service worker `public/sw.js` hanya didaftarkan di produksi. Cache hanya untuk ikon yang terdaftar, satu halaman publik `/offline.html` dan JS, CSS serta font WOFF build yang bertanda immutable. Navigasi membutuhkan jaringan. Saat koneksi terputus, tampilkan halaman offline tanpa data akun. Jangan menyimpan halaman aplikasi, autentikasi, respons RSC, API, unduhan cadangan atau transaksi tertunda. Pencatatan wajib online.
+
+Naikkan versi `kashflow-static-` saat mengganti aset atau strategi cache. Worker baru menunggu tab lama ditutup, lalu membersihkan hanya versi lama Kashflow. Untuk melepasnya, buka Chrome DevTools > Application > Service Workers > Unregister dan hapus cache Kashflow di Cache Storage. Gunakan origin terpisah untuk pengembangan agar worker produksi tidak mengontrolnya.
+
+Penawaran pemasangan `beforeinstallprompt` ditangkap sejak aplikasi dibuka. Di Akun, Chrome Android dan browser desktop yang mendukungnya dapat membuka dialog bawaan. Safari iPhone dan iPad menampilkan petunjuk Tambah ke Layar Utama. Kejadian `appinstalled` atau mode standalone menandai aplikasi terpasang.
  
 ## 8. Keamanan
  
@@ -117,6 +136,7 @@ Setiap rute: cek sesi → validasi input dengan Zod → query dengan `user_id` d
 - OTP dan token reset hanya disimpan sebagai hash, dan tidak pernah muncul di log.
 - Setiap query data wajib memakai `user_id` dari sesi; uji bahwa pengguna A tidak bisa membaca data pengguna B.
 - File cadangan yang diunggah divalidasi dengan skema yang sama dengan API biasa dan dibatasi ukurannya.
+- Foto profil dikecualikan dari cadangan dan pemulihan. Tinjau kembali keputusan ini pada Fase 9. Klien membatasi berkas asli hingga 10 MiB dan memangkasnya menjadi 512 × 512. Server memeriksa isi, mendekode dan menyandikan ulang gambar tanpa EXIF. Migrasi tabel tersedia di `db/migrations/0001_profile_photos.sql`.
 - Jangan mencatat (log) kata sandi, token, atau isi cadangan.
  
 ## 9. Struktur Folder [usulan]
@@ -124,7 +144,7 @@ Setiap rute: cek sesi → validasi input dengan Zod → query dengan `user_id` d
 ```
 /app            halaman dan rute API (App Router)
   /(auth)       login, daftar, verifikasi OTP, lupa kata sandi
-  /(app)        beranda, riwayat, laporan, pengaturan
+  /(app)        beranda, riwayat, laporan, akun, akun/pengaturan (pengaturan lama dialihkan ke akun)
   /api          rute API
 /components     komponen tampilan
 /lib            db, auth, email, rumus perhitungan, format rupiah
@@ -158,4 +178,3 @@ Disetujui pengguna dan boleh diubah nanti jika ada kebutuhan baru:
 ## 12. Di Luar MVP
  
 Mode offline dengan sinkronisasi, notifikasi pengingat, ekspor PDF/Excel, scan struk, dan berbagi data antar pengguna.
- 

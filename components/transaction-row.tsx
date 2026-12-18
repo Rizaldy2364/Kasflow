@@ -1,4 +1,6 @@
-import { formatRupiah, formatTransactionAmount, getDayNameIndo, incomeSources } from "@/lib/format";
+import { useLayoutEffect, useRef } from "react";
+import { duration, stagger } from "./motion";
+import { formatDateIndo, formatTransactionAmount, getDayNameIndo, incomeSources } from "@/lib/format";
 
 export type Money = number | string;
 export type Adjustment = { id: number; date: string; appTotal: Money; actualTotal: Money; delta: Money };
@@ -18,7 +20,18 @@ export function transactionName(item: Transaction) {
   return item.note?.trim() || (item.kind === "income" ? incomeSources[item.source] : item.name ?? "Pengeluaran");
 }
 
-export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (row: Editable) => void }) {
+export function TransactionRow({ item, onEdit, showDate, index = 0 }: { index?: number; showDate?: boolean; item: Transaction; onEdit?: (row: Transaction) => void }) {
+  const element = useRef<HTMLLIElement>(null);
+  const previous = useRef<number>(null);
+  useLayoutEffect(() => {
+    const node = element.current!;
+    const top = node.offsetTop;
+    if (previous.current !== null && previous.current > top && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      node.animate([{ transform: "translateY(" + (previous.current - top) + "px)" }, { transform: "none" }],
+        { duration: duration(node, "--page"), easing: "ease-out" });
+    }
+    previous.current = top;
+  }, [item, index]);
   const income = item.kind === "income";
   const fun = item.kind === "expense" && item.type === "fun";
   const adjustment = item.kind === "adjustment";
@@ -31,8 +44,8 @@ export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (
         <span className="block text-sm font-medium">{transactionName(item)}</span>
         <span className="block text-xs text-text-secondary">
           {adjustment
-            ? `dari ${formatRupiah(BigInt(item.appTotal))} ke ${formatRupiah(BigInt(item.actualTotal))}`
-            : `${label} · ${getDayNameIndo(item.date)}`}
+            ? formatDateIndo(item.date)
+            : `${label} · ${getDayNameIndo(item.date)}${showDate ? ' · ' + formatDateIndo(item.date) : ''}`}
         </span>
       </span>
       <span className={`ml-auto wrap-anywhere font-display text-[15px] font-semibold ${income ? "text-income" : ""}`}>
@@ -40,12 +53,13 @@ export function TransactionRow({ item, onEdit }: { item: Transaction; onEdit?: (
       </span>
     </>
   );
+  const motion = stagger(index);
   const style = "flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 py-1.5";
-  return onEdit && !adjustment ? (
-    <li>
-      <button type="button" className={`${style} w-full cursor-pointer text-left hover:bg-surface`} onClick={() => onEdit(item)}>
+  return onEdit ? (
+    <li ref={element} data-row={item.kind + item.id} {...motion}>
+      <button type="button" className={`${style} w-full cursor-pointer text-left hover:underline focus-visible:outline-offset-0!`} onClick={() => onEdit(item)}>
         {row}
       </button>
     </li>
-  ) : <li className={style}>{row}</li>;
+  ) : <li ref={element} data-row={item.kind + item.id} style={motion.style} className={style + " " + (motion.className ?? "")}>{row}</li>;
 }

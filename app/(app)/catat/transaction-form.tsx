@@ -1,7 +1,9 @@
 "use client";
 
+import { Pending, Skeleton, leave } from "@/components/motion";
+
 import { EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
-import type { Editable } from "@/components/transaction-row";
+import type { Transaction } from "@/components/transaction-row";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { getTodayInTimezone, incomeSources } from "@/lib/format";
@@ -22,7 +24,7 @@ function Segment({ name, value, checked, onChange, children }: {
   return (
     <label className="relative cursor-pointer">
       <input type="radio" className="peer sr-only" name={name} value={value} checked={checked} onChange={onChange} />
-      <span className="flex min-h-11 items-center justify-center gap-2 rounded-full text-[13px] font-medium hover:underline peer-checked:bg-surface peer-checked:font-bold peer-focus-visible:outline-2">
+      <span className="flex min-h-11 items-center justify-center gap-2 rounded-full text-[13px] font-medium hover:underline peer-checked:font-bold peer-focus-visible:outline-2">
         {children}
       </span>
     </label>
@@ -30,7 +32,7 @@ function Segment({ name, value, checked, onChange, children }: {
 }
 
 type EditOptions = {
-  item: Editable;
+  item: Transaction;
   onCancel: () => void;
   onSaved: () => void;
   onDelete: () => void;
@@ -40,10 +42,12 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
   const item = edit?.item;
   const expense = item?.kind === "expense" ? item : undefined;
   const router = useRouter();
-  const field = useRupiah(item?.amount);
+  const adjustment = item?.kind === "adjustment";
+  const [negative, setNegative] = useState(adjustment && BigInt(item.delta) < 0);
+  const field = useRupiah(adjustment ? String(item.delta).replace(/^-/, "") : item?.amount);
   const { amountInput, amountError, setAmountError } = field;
   const submitting = useRef(false);
-  const [kind, setKind] = useState<"income" | "expense">(item?.kind ?? "expense");
+  const [kind, setKind] = useState<Transaction["kind"]>(item?.kind ?? "expense");
   const income = kind === "income";
   const [source, setSource] = useState<keyof typeof incomeSources | undefined>(item?.kind === "income" ? item.source : undefined);
   const [categories, setCategories] = useState<Category[] | "failed">();
@@ -52,14 +56,15 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
   const [type, setType] = useState<ExpenseType>(expense?.type ?? "needs");
   const [date, setDate] = useState(item?.date ?? "");
   const [attempt, setAttempt] = useState(0);
-  const [status, setStatus] = useState<"loading" | "ready" | "failed" | "saving" | "retry">("loading");
+  const [status, setStatus] = useState<"loading" | "ready" | "failed" | "saving" | "retry">(adjustment ? "ready" : "loading");
 
   const options = income ? sources : Array.isArray(categories) ? categories : [];
   const choice = income ? source : categoryId;
-  const ready = (status === "ready" || status === "retry") && options.length > 0;
+  const ready = (status === "ready" || status === "retry") && (adjustment || options.length > 0);
   const failed = status === "failed" || (!income && categories === "failed");
 
   useEffect(() => {
+    if (adjustment) return;
     const controller = new AbortController();
     const { signal } = controller;
     async function read(url: string) {
@@ -86,7 +91,7 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       if (!signal.aborted) setStatus("failed");
     });
     return () => controller.abort();
-  }, [attempt, expense]);
+  }, [attempt, expense, adjustment]);
 
   async function save(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -101,11 +106,12 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       amountInput.current?.focus();
       return;
     }
-    if (!choice) {
+    if (!adjustment && !choice) {
       setChoiceError(true);
       event.currentTarget.querySelector<HTMLInputElement>('input[name="choice"]')?.focus();
       return;
     }
+    const form = event.currentTarget;
     const note = String(new FormData(event.currentTarget).get("note") ?? "").trim();
     submitting.current = true;
     setStatus("saving");
@@ -113,15 +119,18 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
       const details = income ? { source, receivedOn: date } : {
         categoryId: expense?.categoryId === categoryId ? undefined : categoryId, type, spentOn: date,
       };
-      const path = income ? "/api/incomes" : "/api/expenses";
+      const path = adjustment ? "/api/balance/adjust" : income ? "/api/incomes" : "/api/expenses";
       const response = await fetch(item ? path + "/" + item.id : path, {
         method: item ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ amount: value, ...details, note: note || null }),
+        body: JSON.stringify(adjustment ? { delta: negative ? -value : value, adjustedOn: date } : { amount: value, ...details, note: note || null }),
       });
       if (!response.ok) throw new Error();
       if (edit) edit.onSaved();
-      else router.replace("/beranda");
+      else {
+        await leave(form);
+        router.replace("/beranda");
+      }
     } catch {
       submitting.current = false;
       setStatus("retry");
@@ -131,18 +140,18 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
   const saving = status === "saving";
   return (
     <EntryForm onBack={edit?.onCancel} onSubmit={save} disabled={!ready} income={income}
-      submitLabel={saving ? "Menyimpan\u2026" : status === "retry" ? "Coba lagi" : "Simpan"}
-      error={status === "retry" ? (income ? "Pemasukan" : "Pengeluaran") + " gagal disimpan. Periksa koneksi lalu coba lagi." : undefined}
+      submitLabel={saving ? <Pending>Menyimpan</Pending> : status === "retry" ? "Coba lagi" : "Simpan"}
+      error={status === "retry" ? (adjustment ? "Penyesuaian" : income ? "Pemasukan" : "Pengeluaran") + " gagal disimpan. Periksa koneksi lalu coba lagi." : undefined}
       header={edit ? (
         <>
-          <h2 className="flex-1 text-base font-semibold">Ubah {income ? "pemasukan" : "pengeluaran"}</h2>
+          <h2 className="flex-1 text-base font-semibold">Ubah {adjustment ? "penyesuaian" : income ? "pemasukan" : "pengeluaran"}</h2>
           <button className="min-h-11 px-1 font-semibold text-[#bc3039] hover:underline dark:text-danger"
             type="button" onClick={edit.onDelete} disabled={saving}>Hapus</button>
         </>
       ) : (
         <>
           <h1 className="sr-only">Catat transaksi</h1>
-          <fieldset disabled={saving} className="grid flex-1 grid-cols-2 rounded-full bg-border p-1">
+          <fieldset disabled={saving} className="radio-track grid flex-1 grid-cols-2 rounded-full bg-border p-1">
             <legend className="sr-only">Jenis transaksi</legend>
             {(["expense", "income"] as const).map(value => (
               <Segment key={value} name="kind" value={value} checked={kind === value}
@@ -158,67 +167,77 @@ export function TransactionForm({ edit }: { edit?: EditOptions }) {
         </>
       )}
     >
-      <RupiahField field={field} label="Nominal" income={income} disabled={saving} />
+      <RupiahField field={field} label={adjustment ? "Selisih" : "Nominal"} income={income} disabled={saving} />
 
-      {!failed && (status === "loading" || (!income && !categories)) && <p role="status">Memuat data…</p>}
-      {failed && (
-        <div role="alert">
-          <p>{status === "failed" ? "Tanggal gagal dimuat." : "Kategori gagal dimuat."}</p>
-          <button type="button" className="min-h-11 font-semibold underline hover:text-text-secondary"
-            onClick={() => { setCategories(undefined); setStatus("loading"); setAttempt(attempt + 1); }}>Coba lagi</button>
-        </div>
-      )}
-      <fieldset disabled={saving} className="min-w-0">
-        <legend className="mb-2 text-[15px] font-semibold">{income ? "Sumber" : "Kategori"}</legend>
-        <div className={income ? "grid grid-cols-2 gap-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]" : "flex flex-wrap gap-2"}>
-          {options.map(option => (
-            <label key={option.id} className="relative max-w-full cursor-pointer">
-              <input className="peer sr-only" type="radio" name="choice" value={option.id}
-                checked={choice === option.id}
-                onChange={() => {
-                  setChoiceError(false);
-                  if ("defaultType" in option) {
-                    setCategoryId(option.id);
-                    setType(option.defaultType);
-                  } else {
-                    setSource(option.id);
-                  }
-                }} />
-              <span className={`grid min-h-11 place-items-center rounded-full border border-border px-3.5 py-2 text-center text-[13px] font-medium wrap-anywhere hover:border-text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text-primary ${income ? "md:px-2 peer-checked:border-income peer-checked:bg-income peer-checked:text-white dark:peer-checked:text-black" : "peer-checked:border-text-primary peer-checked:bg-text-primary peer-checked:text-bg"}`}>
-                {option.name}
-              </span>
-            </label>
-          ))}
-          {!income && Array.isArray(categories) && !categories.length && <p>Belum ada kategori aktif.</p>}
-        </div>
-        {choiceError && <p role="alert" className="mt-2">{income ? "Pilih sumber pemasukan." : "Pilih kategori pengeluaran."}</p>}
-      </fieldset>
-
-      {!income && (
-        <fieldset disabled={saving}>
-          <legend className="mb-2 text-[15px] font-semibold">Tipe</legend>
-          <div className="grid grid-cols-2 gap-1 rounded-full bg-border p-1">
-            {(["needs", "fun"] as const).map(value => (
-              <Segment key={value} name="type" value={value} checked={type === value} onChange={() => setType(value)}>
-                <span className={`size-2 rounded-[2px] ${value === "fun" ? "bg-accent" : "bg-text-primary"}`} />
-                {value === "fun" ? "Hiburan" : "Kepentingan"}
-              </Segment>
-            ))}
-          </div>
+      {adjustment ? (
+        <fieldset disabled={saving} className="radio-track grid grid-cols-2 rounded-full bg-border p-1">
+          <legend className="sr-only">Arah penyesuaian</legend>
+          <Segment name="sign" value="plus" checked={!negative} onChange={() => setNegative(false)}>+ Bertambah</Segment>
+          <Segment name="sign" value="minus" checked={negative} onChange={() => setNegative(true)}>− Berkurang</Segment>
         </fieldset>
-      )}
+      ) : (
+        <>
+          {failed && (
+            <div role="alert">
+              <p>{status === "failed" ? "Tanggal gagal dimuat." : "Kategori gagal dimuat."}</p>
+              <button type="button" className="min-h-11 font-semibold underline hover:text-text-secondary"
+                onClick={() => { setCategories(undefined); setStatus("loading"); setAttempt(attempt + 1); }}>Coba lagi</button>
+            </div>
+          )}
+          <fieldset disabled={saving} className="min-w-0">
+            <legend className="mb-2 text-[15px] font-semibold">{income ? "Sumber" : "Kategori"}</legend>
+            <div className={income ? "grid grid-cols-2 gap-2 md:grid-cols-[1.3fr_1fr_1fr_1fr]" : "grid grid-cols-2 gap-2 md:grid-cols-3"}>
+              {!income && !categories && !failed && Array.from({ length: 6 }, (_, i) =>
+                <Skeleton key={i} className="h-11 rounded-full" />)}
+              {options.map(option => (
+                <label key={option.id} className="relative max-w-full cursor-pointer">
+                  <input className="peer sr-only" type="radio" name="choice" value={option.id}
+                    checked={choice === option.id}
+                    onChange={() => {
+                      setChoiceError(false);
+                      if ("defaultType" in option) {
+                        setCategoryId(option.id);
+                        setType(option.defaultType);
+                      } else {
+                        setSource(option.id);
+                      }
+                    }} />
+                  <span className={`grid min-h-11 place-items-center rounded-full border border-border px-1 py-1 text-center text-[13px] font-medium wrap-anywhere hover:border-text-primary peer-focus-visible:outline-2 peer-focus-visible:outline-offset-2 peer-focus-visible:outline-text-primary ${income ? "md:px-2 peer-checked:border-income peer-checked:bg-income peer-checked:text-white dark:peer-checked:text-black" : "peer-checked:border-text-primary peer-checked:bg-text-primary peer-checked:text-bg"}`}>
+                    {option.name}
+                  </span>
+                </label>
+              ))}
+              {!income && Array.isArray(categories) && !categories.length && <p>Belum ada kategori aktif.</p>}
+            </div>
+            {choiceError && <p role="alert" className="mt-2">{income ? "Pilih sumber pemasukan." : "Pilih kategori pengeluaran."}</p>}
+          </fieldset>
 
+          {!income && (
+            <fieldset disabled={saving}>
+              <legend className="mb-2 text-[15px] font-semibold">Tipe</legend>
+              <div className="radio-track grid grid-cols-2 rounded-full bg-border p-1">
+                {(["needs", "fun"] as const).map(value => (
+                  <Segment key={value} name="type" value={value} checked={type === value} onChange={() => setType(value)}>
+                    <span className={`size-2 rounded-[2px] ${value === "fun" ? "bg-accent" : "bg-text-primary"}`} />
+                    {value === "fun" ? "Hiburan" : "Kepentingan"}
+                  </Segment>
+                ))}
+              </div>
+            </fieldset>
+          )}
+
+        </>
+      )}
       <label className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2 text-[15px] font-semibold">
         Tanggal
         <input type="date" required value={date} onChange={e => setDate(e.target.value)} disabled={!ready}
-          className="min-h-11 min-w-0 max-w-full cursor-pointer rounded-xl px-2 font-display text-base hover:bg-border dark:scheme-dark" />
+          className="min-h-11 min-w-0 max-w-full cursor-pointer disabled:empty:opacity-60 rounded-xl px-2 font-display text-base hover:bg-border dark:scheme-dark" />
       </label>
-      <label className="text-[15px] font-semibold">
+      {!adjustment && <label className="text-[15px] font-semibold">
         Catatan <span className="text-[13px] font-normal text-text-secondary">(opsional)</span>
         <input defaultValue={item?.note ?? ""} name="note" placeholder="Tulis catatan" disabled={saving}
           className="block min-h-11 w-full border-b border-border text-base font-normal outline-none placeholder:text-text-secondary hover:border-text-secondary focus:border-text-primary focus:ring-1 focus:ring-text-primary" />
-      </label>
-
+      </label>}
     </EntryForm>
   );
 }

@@ -1,12 +1,21 @@
 "use client";
 
+import { Pending } from "@/components/motion";
+
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useRouter, useSearchParams } from "next/navigation";
+import { Suspense, useState } from "react";
 import { PasswordInput } from "@/components/password-input";
 import { AuthShell } from "@/components/auth-shell";
 import { GoogleAuthButton } from "@/components/google-auth-button";
 import { authClient } from "@/lib/auth-client";
+
+function DeletionNotice() {
+  const params = useSearchParams();
+  return params.get("akun") === "dihapus" ? (
+    <p role="status" className="mb-4 text-sm">Akun dan semua datanya sudah dihapus.</p>
+  ) : null;
+}
 
 export default function LoginPage() {
   const router = useRouter();
@@ -53,6 +62,7 @@ export default function LoginPage() {
       title="Masuk"
       subtitle="Catat pengeluaran harian dan pantau anggaran bulan ini."
     >
+      <Suspense fallback={null}><DeletionNotice /></Suspense>
       <form onSubmit={handleSubmit} className="space-y-4">
         <div>
           <label
@@ -107,9 +117,9 @@ export default function LoginPage() {
         <button
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 transition-opacity disabled:opacity-60"
+          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
         >
-          {loading ? "Memproses..." : "Masuk"}
+          {loading ? <Pending>Memproses</Pending> : "Masuk"}
         </button>
       </form>
 
@@ -125,7 +135,7 @@ export default function LoginPage() {
         Belum punya akun?{" "}
         <Link
           href="/daftar"
-          className="font-medium text-text-primary underline underline-offset-4"
+          className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-text-primary underline underline-offset-4"
         >
           Daftar sekarang
         </Link>

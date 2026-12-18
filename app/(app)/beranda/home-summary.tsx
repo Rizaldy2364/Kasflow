@@ -1,15 +1,16 @@
 "use client";
 
 import { useMonthSummary } from "@/lib/use-month-summary";
+import { useState } from "react";
+import type { Transaction } from "@/components/transaction-row";
+import { EditDialog } from "../riwayat/edit-dialog";
+import { DashboardSkeleton } from "@/components/loading";
 import { Dashboard } from "./dashboard";
 
 export function HomeSummary() {
-  const { result, retry } = useMonthSummary();
-  if (!result) return (
-    <div role="status" className="-mx-2 grid h-80 place-items-center rounded-[32px] bg-hero-bg text-sm text-white">
-      Memuat ringkasan bulan ini…
-    </div>
-  );
+  const [editing, setEditing] = useState<Transaction>();
+  const { result, retry, refreshing } = useMonthSummary();
+  if (!result) return <DashboardSkeleton />;
 
   if (result === "error") return (
     <div role="alert" className="py-16 text-center">
@@ -23,5 +24,13 @@ export function HomeSummary() {
     </div>
   );
 
-  return <Dashboard {...result} />;
+  return (
+    <>
+      <div className="fresh" aria-busy={refreshing} inert={refreshing}>
+        <Dashboard {...result} retry={retry} onAdjust={setEditing} />
+      </div>
+      {editing && <EditDialog item={editing} close={() => setEditing(undefined)}
+        saved={() => { setEditing(undefined); retry(); }} />}
+    </>
+  );
 }
