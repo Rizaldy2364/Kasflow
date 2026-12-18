@@ -96,24 +96,49 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
 
 ## Fase 7 – Laporan
  
-- [ ] **T7.1** Laporan bulanan: total akhir bulan, per kategori, per hari, hiburan vs kepentingan, hari paling boros. Selesai jika: angka cocok dengan Riwayat.
-- [ ] **T7.2** Laporan tahunan: total setahun, grafik per bulan, bulan paling hemat dan paling boros, kategori terbesar. Selesai jika: jumlah 12 bulan sama dengan total setahun.
+- [x] **T7.1** Laporan bulanan: total akhir bulan, per kategori, per hari, hiburan vs kepentingan, hari paling boros. Selesai jika: angka cocok dengan Riwayat.
+  - Tata letak diperiksa di Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam dua tema. Grafik mendahului kategori di HP dan tablet. Hari paling boros berada di dalam grafik, catatan penyesuaian terpisah dan bisa digulir hingga bebas dari tombol Catat.
+  - Chrome dan Neon khusus uji, 17 Desember 2026. Pengeluaran Rp 250.000 dan penyesuaian negatif Rp 10.000 cocok dengan Riwayat. Kenaikan 25%, penurunan 50%, kategori, komposisi, puncak tanggal dan total per hari dalam seminggu diperiksa. Uji integrasi membandingkan data laporan dengan Riwayat di zona Jakarta dan Makassar.
+  - Diuji pada 360, 390, 768, 1024, 1440 dan 1920 px dalam dua tema tanpa luapan horizontal. Kontrol laporan minimal 44 px. Skeleton, data lama saat berganti bulan, bulan kosong, batas bulan berjalan, coba lagi, kurangi gerakan dan tab Tahunan sementara diperiksa.
+- [x] **T7.2** Laporan tahunan: total setahun, grafik per bulan, bulan paling hemat dan paling boros, kategori terbesar. Selesai jika: jumlah 12 bulan sama dengan total setahun.
+  - Neon khusus uji, 17 Desember 2026. Nilai tiap bulan cocok dengan 12 laporan bulanan dan jumlahnya sama dengan total setahun serta pengeluaran Riwayat. Batas 31 Desember dan 1 Januari diuji untuk Jakarta dan Makassar. Peringkat mengecualikan bulan sebelum transaksi pertama dan sesudah bulan berjalan, serta tidak muncul untuk satu bulan.
+  - Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px, kedua tema. Tidak ada luapan horizontal halaman dan tombol laporan minimal 44 px. Total Rp 850.000 cocok dengan Riwayat. Grafik berlabel, tiga kategori, selisih penyesuaian, pemilihan bulan dengan keyboard, tahun kosong, skeleton, data lama saat memuat, coba lagi dan kurangi gerakan diperiksa.
  
 ## Fase 8 – Pengaturan dan Tips
  
-- [ ] **T8.1** Layar Pengaturan: saldo awal, bawa sisa saldo (ya/tidak), target persentase, zona waktu. Selesai jika: perubahan tersimpan dan memengaruhi hitungan.
-- [ ] **T8.2** Tips anggaran otomatis (target vs realisasi) di Beranda atau Laporan. Selesai jika: tips berubah sesuai data uji yang melewati dan tidak melewati target.
+- [x] **T8.1** Layar Pengaturan: saldo awal, bawa sisa saldo (ya/tidak), target persentase, zona waktu. Selesai jika: perubahan tersimpan dan memengaruhi hitungan.
+  - Chrome dan Neon khusus uji. Menonaktifkan bawa sisa saldo mengubah saldo bulan dari Rp 1.050.000 ke Rp 50.000 dengan total uang tetap Rp 1.050.000. Setelah saldo awal naik Rp 50.000, Beranda menampilkan Rp 1.100.000 tanpa muat ulang manual. Data mencakup penyesuaian negatif Rp 50.000.
+  - Uji integrasi memeriksa rumus Fase 3, penolakan input tidak valid, isolasi akun serta batas Desember dan Januari di Jakarta dan Makassar tanpa mengubah transaksi lama.
+  - Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam dua tema tanpa luapan horizontal. Diuji juga peringatan saat meninggalkan halaman, konfirmasi saldo dan keluar, gagal simpan dan coba lagi, klik ganda, toast, serta mode kurangi gerakan.
+- [x] **T8.1b** Tugas tambahan Akun dan profil. Selesai jika navigasi dan alihan bekerja, kedua formulir tersimpan mandiri, foto dapat dipangkas, diganti dan dihapus hanya oleh pemilik, serta tampilan responsif teruji.
+  - 18 Desember 2026. Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam kedua tema. Akun dan Pengaturan tidak meluap horizontal. Kontrol minimal 44 px. Diuji juga alihan, navigasi bawah dan sidebar, roda gigi, peringatan perubahan, penyimpanan kedua halaman, saldo di Beranda dan keluar.
+  - Neon khusus uji dan Chrome. Inisial, pangkas, geser, zoom, unggah, ganti, gagal unggah tanpa kehilangan foto, hapus dan penolakan file tidak valid teruji. Tes API memeriksa isolasi akun, ukuran dan ketiadaan EXIF. Sentuhan disimulasikan di Chrome. Kamera HP fisik belum diuji.
+  - Migrasi tabel foto hanya dijalankan di Neon uji. Database asli menunggu persetujuan pengguna.
+- [x] **T8.1c** Tugas tambahan Zona bahaya di Pengaturan. Selesai jika Keluar, tombol tahan lima detik, hapus data dan hapus akun dengan konfirmasi email berfungsi, dibatasi lajunya dan terisolasi antar akun.
+  - 18 Desember 2026. Tes dengan waktu simulasi membuktikan pelepasan pada 4,9 detik membatalkan, sedangkan 5 detik diikuti penyelesaian animasi memicu satu penghapusan. Diuji juga pembatalan saat bergeser, Spasi, Enter dan mode kurangi gerakan.
+  - Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam dua tema. Zona bahaya dan kedua dialog tanpa luapan horizontal, kontrol minimal 44 px. Penghapusan di Riwayat, foto, data dan akun, coba lagi setelah gagal, Keluar, cookie dan pesan Masuk teruji. Sentuhan disimulasikan di Chrome. Getaran perangkat fisik belum diuji.
+  - Neon khusus uji. Penghapusan data mempertahankan akun, kategori, foto dan pengaturan. Total kembali ke saldo awal. Penghapusan akun membersihkan data, sesi, tautan Google uji dan verifikasi. Login lama gagal dan pendaftaran baru dengan email yang sama berhasil. Isolasi pengguna, penolakan tanpa sesi dan pembatasan semua rute hapus teruji. Migrasi 0002 hanya diterapkan ke cabang uji.
+- [x] **T8.1d** Tugas tambahan tombol tahan 3 detik. Selesai jika permintaan dikirim pada detik ketiga, animasi mengikuti hasil server, pembatalan, coba lagi, mode kurangi gerakan dan pengumuman aksesibel teruji.
+  - Pengujian waktu simulasi membuktikan pelepasan pada 2,9 detik membatalkan, sedangkan 3 detik mengirim satu permintaan. Urutan animasi, status aksesibel, server lambat, gagal dan coba lagi teruji.
+  - Chrome dengan Neon uji untuk pengeluaran, pemasukan, penyesuaian, foto profil dan data akun pada 360, 390, 768, 1024, 1440 dan 1920 px dalam mode terang dan gelap tanpa luapan horizontal. Hapus akun tetap memakai email. Pembaca layar fisik belum diuji.
+- [x] **T8.2** Tips anggaran otomatis (target vs realisasi) di Beranda atau Laporan. Selesai jika: tips berubah sesuai data uji yang melewati dan tidak melewati target.
  
 ## Fase 9 – Cadangan Data
  
-- [ ] **T9.1** Unduh cadangan (file JSON seluruh data akun). Selesai jika: file berisi semua tabel data milik pengguna saja.
-- [ ] **T9.2** Pulihkan dari file: validasi skema, batasi ukuran, tampilkan konfirmasi bahwa data akun akan **ditimpa**. Selesai jika: unduh lalu pulihkan menghasilkan data yang sama persis, dan file rusak ditolak tanpa mengubah data.
+- [x] **T9.1** Unduh cadangan (file JSON seluruh data akun). Selesai jika: file berisi semua tabel data milik pengguna saja.
+  - Chrome dan Neon uji. File JSON Kashflow versi 1 berisi lima kelompok data pengguna tanpa foto, autentikasi dan user_id. Nama mengikuti zona waktu pengguna dan last_backup_at diperbarui setelah berhasil.
+- [x] **T9.2** Pulihkan dari file: validasi skema, batasi ukuran, tampilkan konfirmasi bahwa data akun akan **ditimpa**. Selesai jika: unduh lalu pulihkan menghasilkan data yang sama persis, dan file rusak ditolak tanpa mengubah data.
+  - Neon uji. Data, hubungan kategori, saldo serta ringkasan bulan dan tahun cocok setelah pemulihan. File tidak valid ditolak. Kegagalan sebelum commit membatalkan seluruh transaksi. Isolasi dua akun, foto, waktu cadangan, sesi dan pembatasan laju teruji.
+  - Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam mode terang dan gelap. Bagian cadangan dan pratinjau tanpa luapan horizontal, tombol minimal 44 px. Alur unduh, pilih file, seret dan lepas, batal, tahan 3 detik dan pembaruan empat layar teruji.
  
 ## Fase 10 – PWA dan Tampilan Akhir
  
-- [ ] **T10.1** Manifest, ikon, dan service worker kecil (hanya cache tampilan; pencatatan tetap wajib online). Selesai jika: Lighthouse atau pemeriksaan PWA di Chrome menyatakan bisa dipasang.
-- [ ] **T10.2** Tombol Pasang Aplikasi di Chrome Android dan petunjuk Tambah ke Layar Utama di iPhone. Selesai jika: keduanya diuji di perangkat atau emulator.
-- [ ] **T10.3** Periksa mode gelap dan terang di semua layar, jarak, kontras, dan area ketuk minimal 44 px. Selesai jika: tidak ada teks yang sulit dibaca.
+- [x] **T10.1** Manifest, ikon, dan service worker kecil (hanya cache tampilan; pencatatan tetap wajib online). Selesai jika: Lighthouse atau pemeriksaan PWA di Chrome menyatakan bisa dipasang.
+  - Build produksi dan Chrome 154 dengan Neon uji. DevTools Protocol melaporkan manifest tanpa galat dan daftar galat pemasangan kosong. Ikon, cakupan, arah masuk, cache statis, penutupan data saat offline dan Coba lagi setelah tersambung teruji. Lighthouse tidak tersedia.
+- [x] **T10.2** Tombol Pasang Aplikasi di Chrome Android dan petunjuk Tambah ke Layar Utama di iPhone. Selesai jika: keduanya diuji di perangkat atau emulator.
+  - Emulasi perangkat di Chrome melalui Playwright untuk Pixel 5, iPhone 13 dan iPad Pro. Dialog dipicu lewat kejadian tiruan, panduan Safari, saran browser lain, mode standalone dan toast sukses teruji. Tombol, panduan dan halaman offline tanpa luapan horizontal pada 360, 390, 768, 1024, 1440 dan 1920 px di kedua tema. Pemasangan nyata di HP dan Safari asli belum diuji.
+- [x] **T10.3** Periksa mode gelap dan terang di semua layar, jarak, kontras, dan area ketuk minimal 44 px. Selesai jika: tidak ada teks yang sulit dibaca.
+  - Diuji di Chrome dengan Neon uji pada lebar 360, 390, 768, 1024, 1440 dan 1920 px dalam dua tema. Pemeriksaan mencakup ukuran teks hingga 200%, orientasi mendatar, area aman simulasi, area ketuk, fokus dialog dan pengurangan gerakan. Pemeriksaan axe pada 390 px dan uji rasio token di `lib/contrast.test.ts`. HP fisik dan Safari asli belum diuji.
  
 ## Fase 11 – Rilis
  

@@ -1,3 +1,4 @@
+import { guardDeletion } from "@/lib/deletion";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { categories, expenses } from "@/db/schema";
@@ -92,10 +93,12 @@ export async function PATCH(request: Request, { params }: ExpenseContext) {
   }
 }
 
-export async function DELETE(_request: Request, { params }: ExpenseContext) {
+export async function DELETE(request: Request, { params }: ExpenseContext) {
   const { session, unauthorizedResponse } = await requireApiSession();
   if (unauthorizedResponse) return unauthorizedResponse;
 
+  const denied = await guardDeletion(request, session.user.id);
+  if (denied) return denied;
   const parsedId = entityIdSchema.safeParse((await params).id);
   if (!parsedId.success) {
     return NextResponse.json(

@@ -1,7 +1,10 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { SettingsSkeleton } from "@/app/(app)/pengaturan/sections";
+import { Monthly } from "@/app/(app)/laporan/report";
 import { AppShell } from "./app-navigation";
+import { BudgetTips } from "@/components/budget-tips";
 import { Skeleton, SkeletonRows } from "./motion";
 
 export function DashboardSkeleton() {
@@ -30,6 +33,7 @@ export function DashboardSkeleton() {
         <Skeleton className="my-3.5 h-4 w-36" />
         <SkeletonRows />
       </div>
+      <BudgetTips />
     </div>
   );
 }
@@ -75,6 +79,18 @@ export function RouteSkeleton() {
     <Skeleton className="mb-7 hidden h-9 w-32 lg:block" />
     <DashboardSkeleton />
   </>;
+  if (path === "/akun/pengaturan") return <SettingsSkeleton preferences />;
+  if (path === "/akun" || path === "/pengaturan") return <SettingsSkeleton />;
+  if (path === "/laporan") return (
+    <>
+      <div className="mb-3 flex flex-col gap-4 md:flex-row md:items-center md:justify-between lg:mb-6">
+        <Skeleton className="h-9 w-32" />
+        <Skeleton className="h-12 rounded-full md:w-48" />
+      </div>
+      <div className="mb-4 grid h-11 place-items-center"><Skeleton className="h-5 w-36" /></div>
+      <Monthly />
+    </>
+  );
   if (path === "/riwayat") return (
     <div className="grid grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_30%] lg:gap-x-6 xl:gap-x-10">
       <Skeleton className="mb-2 h-8 w-28 md:mb-5 md:h-9 lg:col-span-2" />
@@ -84,7 +100,6 @@ export function RouteSkeleton() {
   );
   return <div role="status" aria-label="Memuat halaman">
     <Skeleton className="h-9 w-44" />
-    {path === "/pengaturan" && <Skeleton className="mt-12 h-12 w-28 rounded-full" />}
   </div>;
 }
 

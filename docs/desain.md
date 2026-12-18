@@ -20,9 +20,12 @@ Versi 0.1 · Mengikuti PRD v0.1 · Status: Beranda sudah dibuat sebagai mockup, 
 | Teks utama | `#111111` | `#FFFFFF` |
 | Teks sekunder | `#6B6B70` | `#A8A8B0` |
 | Garis pemisah | `#E4E4E8` | `#2A2A2F` |
-| Aksen utama (oranye) | `#F26B3A` | `#F26B3A` |
+| Aksen utama (oranye) | `#EF6032` | `#F26B3A` |
 | Pemasukan / naik | `#1B7F55` | `#3DDC97` |
-| Peringatan / turun | `#E5484D` | `#FF6B6B` |
+| Peringatan / turun | `#CE363D` | `#FF6B6B` |
+| Batas kontrol dan kurva kosong | `#808087` | `#777780` |
+| Penanda hiburan pada latar abu-abu | `#E05323` | `#F26B3A` |
+| Latar tombol bahaya dengan teks hitam | `#E5484D` | `#FF6B6B` |
  
 Nilai hex adalah perkiraan dari foto referensi dan boleh disesuaikan.
  
@@ -64,7 +67,7 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
 - **Grafik per hari:** batang abu-abu, hanya hari paling boros yang oranye dan diberi label nominal.
 - **Daftar transaksi:** penanda kotak kecil di kiri (oranye hiburan, hitam kepentingan, hijau pemasukan), nama, tipe dan hari, nominal di kanan.
 - **Tombol Catat:** pil oranye melayang di kanan bawah, teks hitam.
-- **Navigasi bawah:** Beranda, Riwayat, Laporan, Pengaturan. Item aktif memakai teks tebal dan titik oranye di bawahnya.
+- Navigasi bawah dan sidebar memuat Beranda, Riwayat, Laporan, dan Akun. Ikon Akun berupa siluet orang dalam lingkaran. Teks tebal dan titik oranye menandai Akun juga saat membuka Pengaturan.
  
 ## 6. Daftar Layar
  
@@ -81,7 +84,8 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
 | Riwayat | Daftar semua transaksi, bisa difilter | Belum |
 | Laporan bulanan | Total, per kategori, per hari, hiburan vs kepentingan | Belum |
 | Laporan tahunan | Total setahun, grafik per bulan | Belum |
-| Pengaturan | Target persentase, bawa sisa saldo, saldo awal, cadangan data, pasang aplikasi | Belum |
+| Akun | Profil, target anggaran, saldo awal, cadangan data dan pasang aplikasi (segera hadir), keluar | T8.1b |
+| Akun → Pengaturan | Zona waktu, jam setempat dan bawa sisa saldo | T8.1b |
  
 ## 7. Aturan Supaya Tidak Terlihat Generik
  
@@ -92,6 +96,8 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
 - Warna selalu punya arti (bagian 2), bukan sekadar hiasan.
  
 ## 8. Aksesibilitas
+
+- Batas kontrol, grafik, progres dan penanda fokus minimal 3 : 1 terhadap latarnya. Gunakan batas kontrol gelap pada kartu anggaran di kedua tema. Garis pemisah dekoratif tetap memakai warna pemisah.
  
 - Kontras teks minimal 4,5 : 1, termasuk teks kecil abu-abu.
 - Warna tidak jadi satu-satunya pembeda: penanda tipe selalu disertai teks (Hiburan, Kepentingan, Pemasukan).
@@ -103,4 +109,3 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
 2. Mockup Laporan bulanan dan tahunan.
 3. Mockup Login, Daftar, dan Lupa kata sandi.
 4. Versi mode gelap dari Beranda.
- 

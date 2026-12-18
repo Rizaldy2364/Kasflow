@@ -1,3 +1,5 @@
+import { BudgetTips } from "@/components/budget-tips";
+import type { BudgetTargets } from "@/lib/finance";
 import Link from "next/link";
 import { formatDateIndo, formatRupiah, formatTransactionAmount } from "@/lib/format";
 import { SpendingChart } from "./spending-chart";
@@ -5,6 +7,7 @@ import { SpendingChart } from "./spending-chart";
 import { TransactionRow, signed, type Adjustment, type Money, type Transaction } from "@/components/transaction-row";
 
 export type MonthSummary = {
+  targets?: BudgetTargets;
   ym: string;
   totalMoney: Money;
   monthBalance: Money;
@@ -13,9 +16,10 @@ export type MonthSummary = {
   adjustments: Adjustment[];
   totalIncomes: Money;
   totalExpenses: Money;
-  byType: { needsPct: number; funPct: number };
+  byCategory: { categoryId: number; name: string | null; amount: Money }[];
+  byType: { needsPct: number; funPct: number; needsTotal: Money; funTotal: Money };
   byDay: { date: string; amount: Money }[];
-  mostExpensiveWeekday: { day: string } | null;
+  mostExpensiveWeekday: { day: string; amount: Money } | null;
   recentTransactions: Transaction[];
   transactions?: Transaction[];
 };
@@ -80,7 +84,7 @@ function Hero({ data }: { data: MonthSummary }) {
   );
 }
 
-export function Dashboard({ summary, today, onAdjust }: { onAdjust?: (item: Transaction) => void; summary: MonthSummary; today: string }) {
+export function Dashboard({ summary, today, onAdjust, retry }: { retry?: () => void; onAdjust?: (item: Transaction) => void; summary: MonthSummary; today: string }) {
   const month = new Intl.DateTimeFormat("id-ID", {
     month: "long", year: "numeric", timeZone: "UTC",
   }).format(new Date(summary.ym + "-01T00:00:00Z"));
@@ -115,6 +119,7 @@ export function Dashboard({ summary, today, onAdjust }: { onAdjust?: (item: Tran
             </div>
           )}
         </section>
+        <BudgetTips summary={summary} retry={retry} />
       </div>
     </>
   );

@@ -15,7 +15,8 @@ async function AuthGate({ children }: { children: React.ReactNode }) {
     redirect(`/verifikasi-otp?email=${encodeURIComponent(session.user.email)}`);
   }
 
-  return <AppShell>{children}</AppShell>;
+  const { name, email } = session.user;
+  return <AppShell account={{ name, email }}>{children}</AppShell>;
 }
 
 export default function AppLayout({

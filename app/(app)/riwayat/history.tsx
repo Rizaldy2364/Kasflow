@@ -84,8 +84,8 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
     <div className="grid min-w-0 grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_30%] lg:gap-x-6 xl:gap-x-10">
       <h1 className="mb-2 text-2xl md:mb-5 md:text-3xl lg:col-span-2 font-bold tracking-tight">Riwayat</h1>
       <div className="@container min-w-0">
-        <div className="md:flex md:items-center md:justify-between md:gap-1">
-          <Segments value={period} label="Periode" className="grid grid-cols-3 rounded-full bg-border p-0.5 md:shrink-0 md:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
+        <div className="md:flex md:flex-wrap md:items-center md:justify-between md:gap-1">
+          <Segments value={period} label="Periode" className="grid grid-cols-3 rounded-full bg-border p-0.5 md:max-w-full md:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
             {periods.map(([value, label]) => (
               <button key={value} className={control} aria-pressed={value === period}
                 onClick={() => {
@@ -93,7 +93,7 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
                 }}>{label}</button>
             ))}
           </Segments>
-          <div className="flex min-w-0 items-center justify-between md:flex-1 md:justify-center">
+          <div className="flex min-w-0 items-center justify-between md:flex-[1_1_11rem] md:justify-center">
             <button aria-label="Periode sebelumnya" disabled={loading || !range || range.previous < "0001"} onClick={() => reload(range?.previous)} className={arrow}>
               <svg width="20" height="20" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
             </button>
@@ -149,7 +149,7 @@ function Summary({ rows, kind, busy }: { busy: boolean; rows: Transaction[]; kin
   return (
     <aside aria-busy={busy} aria-label="Ringkasan periode" className="fresh py-3 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:rounded-[28px] lg:border lg:border-border lg:bg-surface lg:p-5 xl:p-7">
       <h2 className="mb-5 hidden text-base font-semibold lg:block">Ringkasan {kind === "all" ? "periode" : filters.find(([key]) => key === kind)?.[1].toLowerCase()}</h2>
-      <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-4">
+      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-4">
         {[["Pemasukan", formatRupiah(income)], ["Pengeluaran", formatRupiah(expense)],
           ["Penyesuaian", signed(adjustment)], ["Bersih", signed(net)]].map(([label, amount]) => (
           <div key={label} className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-1 lg:last:border-t lg:last:border-border lg:last:pt-4">

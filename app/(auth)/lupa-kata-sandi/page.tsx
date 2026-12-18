@@ -156,7 +156,7 @@ function LupaKataSandiForm() {
       <p className="mt-6 text-center text-[13px] text-text-secondary">
         <Link
           href="/login"
-          className="font-medium text-text-primary underline underline-offset-4"
+          className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-text-primary underline underline-offset-4"
         >
           Kembali ke halaman masuk
         </Link>

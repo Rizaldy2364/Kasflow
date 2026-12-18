@@ -103,7 +103,9 @@ Pengguna dapat masuk dengan dua cara:
 ## 6. Kebutuhan Data
 - **Pengeluaran:** `id`, `nominal`, `kategori`, `tipe`, `tanggal`, `catatan`
 - **Kategori:** `id`, `nama`, `tipe_bawaan`, `ikon`
-- **Pengaturan:** `target_persentase_per_pos`, `bawa_sisa_saldo` (ya/tidak), `saldo_awal`
+- **Akun** menampilkan profil dengan foto atau inisial, nama dan email. Pengguna dapat memangkas, mengganti dan menghapus fotonya, mengatur target anggaran dan saldo awal. Cadangan data dan Pasang aplikasi ditandai “Segera hadir”.
+- **Zona bahaya** di bagian bawah Pengaturan memuat Keluar, Hapus data akun dan Hapus akun. Hapus data akun hanya membersihkan seluruh pengeluaran, pemasukan dan penyesuaian saldo. Konfirmasi menampilkan jumlah masing-masing. Hapus akun menghapus seluruh data dan akses akun secara permanen.
+- **Akun → Pengaturan** dibuka lewat roda gigi di profil. Zona waktu dan pilihan bawa sisa saldo disimpan terpisah dari formulir Akun. Tanggal transaksi lama tetap sama.
 - **Pemasukan:** `id`, `nominal`, `sumber` (uang jajan, gaji, bonus, lainnya), `tanggal`, `catatan`
 - **Penyesuaian saldo:** `id`, `tanggal`, `jumlah_di_aplikasi`, `jumlah_sebenarnya`, `selisih`
 - **Pengguna:** `id`, `nama`, `email`, `metode_login` (email atau Google), `kata_sandi` (disimpan terenkripsi / hash, bukan teks asli)
@@ -117,6 +119,8 @@ Pengguna dapat masuk dengan dua cara:
 - Data pribadi tidak dikirim ke pihak lain.
 
 ### Aturan Motion
+
+Tahan 3 detik untuk menghapus pengeluaran, pemasukan, penyesuaian, foto profil atau data akun. Gunakan komponen yang sama untuk Pulihkan cadangan saat tersedia. Isian bergerak linear ke kanan. Melepas, keluar dari tombol atau kehilangan fokus membatalkan tindakan. Spasi dan Enter mengikuti aturan yang sama. Kirim permintaan tepat pada detik ketiga. Gunakan token bersama untuk penyusutan tombol menjadi tempat sampah (200 ms), ringkasan masuk (250 ms), pengisian cincin (350 ms) dan hasil sukses (600 ms). Pertahankan ukuran dialog. Animasikan hanya transform dan opacity. Cincin berputar bila server masih memproses. Centang hijau muncul hanya setelah sukses, lalu dialog menutup dan baris keluar. Jika gagal, kembalikan ringkasan dan tampilkan tanda gagal, pesan serta Coba lagi. Umumkan progres, proses dan hasil melalui status aksesibel. Mode kurangi gerakan mempertahankan 3 detik dengan isian bertahap, pergantian lembut dan tanpa cincin. Keluar memakai konfirmasi biasa. Hapus akun memakai satu klik setelah email cocok.
 
 Gerakan membantu pengguna memahami perubahan. Jaga agar halus, cepat dan tenang sehingga angka uang tetap menjadi pusat perhatian. Semua layar baru wajib menyediakan skeleton sesuai bentuk konten, efek tekan dan animasi masuk daftar.
 

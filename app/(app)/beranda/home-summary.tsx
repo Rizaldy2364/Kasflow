@@ -27,7 +27,7 @@ export function HomeSummary() {
   return (
     <>
       <div className="fresh" aria-busy={refreshing} inert={refreshing}>
-        <Dashboard {...result} onAdjust={setEditing} />
+        <Dashboard {...result} retry={retry} onAdjust={setEditing} />
       </div>
       {editing && <EditDialog item={editing} close={() => setEditing(undefined)}
         saved={() => { setEditing(undefined); retry(); }} />}

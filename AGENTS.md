@@ -73,6 +73,8 @@ Jika terjadi keraguan, ikuti isi dokumen di atas. Jangan mengarang fitur atau as
 
 ### Aturan Motion
 
+Tahan 3 detik untuk menghapus pengeluaran, pemasukan, penyesuaian, foto profil atau data akun. Gunakan komponen yang sama untuk Pulihkan cadangan saat tersedia. Isian bergerak linear ke kanan. Melepas, keluar dari tombol atau kehilangan fokus membatalkan tindakan. Spasi dan Enter mengikuti aturan yang sama. Kirim permintaan tepat pada detik ketiga. Gunakan token bersama untuk penyusutan tombol menjadi tempat sampah (200 ms), ringkasan masuk (250 ms), pengisian cincin (350 ms) dan hasil sukses (600 ms). Pertahankan ukuran dialog. Animasikan hanya transform dan opacity. Cincin berputar bila server masih memproses. Centang hijau muncul hanya setelah sukses, lalu dialog menutup dan baris keluar. Jika gagal, kembalikan ringkasan dan tampilkan tanda gagal, pesan serta Coba lagi. Umumkan progres, proses dan hasil melalui status aksesibel. Mode kurangi gerakan mempertahankan 3 detik dengan isian bertahap, pergantian lembut dan tanpa cincin. Keluar memakai konfirmasi biasa. Hapus akun memakai satu klik setelah email cocok.
+
 Ikuti PRD bagian 7 dan token di `app/globals.css` untuk setiap layar. Wajib ada skeleton sesuai ukuran konten tanpa pergeseran, efek tekan dan animasi masuk delapan baris pertama. Gerakan memperjelas perubahan dengan angka sebagai fokus. Hanya animasikan transform dan opacity. Matikan gerakan dan kilau saat pengguna memilih kurangi gerakan. Utamakan CSS dan Next.js bawaan. Motion hanya bila perlu untuk pegas atau overscroll lewat LazyMotion dan laporkan ukuran tambahannya.
 
 ## 6. Keamanan & Privasi (`arsitektur.md` Bagian 8)

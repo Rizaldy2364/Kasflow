@@ -1,5 +1,6 @@
 "use client";
 
+import { keepDialogFocus } from "@/components/dialog-focus";
 import { Pending, Skeleton, leave } from "@/components/motion";
 
 import { useRouter } from "next/navigation";
@@ -94,7 +95,7 @@ export function BalanceForm() {
         </p>
       </EntryForm>
 
-      <dialog ref={dialog} aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!saving) void dismiss(); }}
+      <dialog onKeyDown={keepDialogFocus} ref={dialog} aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!saving) void dismiss(); }}
         className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
         <h2 id="confirm-title" className="text-lg font-semibold tracking-tight">Sesuaikan saldo?</h2>
         {current !== null && actual !== null && delta !== null && !tooLarge && (

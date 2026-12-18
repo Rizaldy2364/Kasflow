@@ -6,7 +6,11 @@ import Link from "next/link";
 import { useLayoutEffect, useRef, useState } from "react";
 import { formatDots } from "@/lib/format";
 
-export function formatInput(text: string) {
+export function formatInput(text: string, signed = false): string | null {
+  if (signed && text.startsWith("-")) {
+    const magnitude = formatInput(text.slice(1));
+    return magnitude === null ? null : "-" + magnitude;
+  }
   const digits = text.replaceAll(".", "");
   if (!digits) return "";
   if (!/^\d{1,16}$/.test(digits)) return null;
@@ -15,13 +19,14 @@ export function formatInput(text: string) {
 
 export function useRupiah(initial?: number | string) {
   const amountInput = useRef<HTMLInputElement>(null);
-  const [amount, setAmount] = useState(() => initial == null ? "" : formatDots(BigInt(initial)));
+  const [amount, setAmount] = useState(() => initial == null ? "" : (BigInt(initial) < 0 ? "-" : "") + formatDots(BigInt(initial)));
   const [amountError, setAmountError] = useState("");
-  const value = amount === "" || amountError ? null : Number(amount.replaceAll(".", ""));
+  const value = amount === "" || amount === "-" || amountError ? null : Number(amount.replaceAll(".", ""));
   return { amountInput, amount, setAmount, amountError, setAmountError, value };
 }
 
-export function RupiahField({ field, label, income = false, disabled }: {
+export function RupiahField({ field, label, income = false, disabled, opening = false }: {
+  opening?: boolean;
   field: ReturnType<typeof useRupiah>;
   label: string;
   income?: boolean;
@@ -29,7 +34,7 @@ export function RupiahField({ field, label, income = false, disabled }: {
 }) {
   const { amountInput, amount, setAmount, amountError, setAmountError } = field;
   function editAmount(input: HTMLInputElement) {
-    const next = formatInput(input.value);
+    const next = formatInput(input.value, opening);
     if (next === null) {
       setAmountError("Masukkan rupiah bulat, maksimal 16 digit.");
       return;
@@ -46,17 +51,18 @@ export function RupiahField({ field, label, income = false, disabled }: {
     input.setSelectionRange(caret, caret);
   }
 
-  const fontSize = `min(44px, ${Math.min(14, 155 / (amount.length + 3))}cqw)`;
+  const fontSize = `min(${opening ? 26 : 44}px, ${Math.min(14, 155 / (amount.length + 3))}cqw)`;
 
   return (
     <div>
-      <label className="@container -mx-2 block cursor-text rounded-[32px] border border-hero-border bg-hero-bg px-6 py-5 text-[13px] text-[#a8a8b0] focus-within:ring-2 focus-within:ring-text-secondary focus-within:ring-offset-2 focus-within:ring-offset-bg md:mx-0">
+      <label className={opening ? "@container block rounded-2xl border border-border px-4 py-3 text-[13px] text-text-secondary focus-within:ring-2 focus-within:ring-text-primary" : "@container -mx-2 block cursor-text rounded-[32px] border border-hero-border bg-hero-bg px-6 py-5 text-[13px] text-[#a8a8b0] focus-within:ring-2 focus-within:ring-text-secondary focus-within:ring-offset-2 focus-within:ring-offset-bg md:mx-0"}>
         {label}
-        <span style={{ fontSize }} className={`mt-1 flex min-h-14 items-center gap-2 font-display leading-tight font-bold tracking-tight ${income ? "text-[#3ddc97]" : "text-white"}`}>
-          <span aria-hidden="true">Rp</span>
-          <input ref={amountInput} autoFocus inputMode="numeric" autoComplete="off" aria-required="true"
+        <span style={{ fontSize }} className={`mt-1 flex min-h-14 items-center gap-2 font-display leading-tight font-bold tracking-tight ${opening ? "text-text-primary" : income ? "text-[#3ddc97]" : "text-white"}`}>
+          <span className="shrink-0" aria-hidden="true">Rp</span>
+          <input ref={amountInput} autoFocus={!opening} inputMode={opening ? "text" : "numeric"} autoComplete="off" aria-required="true"
             onPaste={event => {
-              const text = event.clipboardData.getData("text");
+              const pasted = event.clipboardData.getData("text");
+              const text = opening ? pasted.replace(/^-/, "") : pasted;
               if (!/^(?:\d+|\d{1,3}(?:\.\d{3})+)$/.test(text)) {
                 event.preventDefault();
                 setAmountError("Tempel nominal bulat seperti 15000 atau 15.000.");
@@ -65,7 +71,7 @@ export function RupiahField({ field, label, income = false, disabled }: {
             value={amount} onChange={e => editAmount(e.currentTarget)}
             placeholder="0" disabled={disabled}
             aria-invalid={!!amountError} aria-describedby={amountError ? "amount-error" : undefined}
-            className="min-h-11 w-full min-w-0 tracking-tight outline-none placeholder:text-[#a8a8b0]" />
+            className={"min-h-11 w-full min-w-0 tracking-tight outline-none " + (opening ? "placeholder:text-text-secondary" : "placeholder:text-[#a8a8b0]")} />
         </span>
       </label>
       {amountError && <p id="amount-error" role="alert" className="mt-2 text-sm font-medium">{amountError}</p>}
@@ -73,7 +79,7 @@ export function RupiahField({ field, label, income = false, disabled }: {
   );
 }
 
-const backStyle = "-ml-2 grid size-11 place-items-center rounded-full hover:bg-border";
+const backStyle = "-ml-2 grid size-11 shrink-0 place-items-center rounded-full hover:bg-border";
 const arrow = (
   <svg aria-hidden="true" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
     <path d="M20 12H4m7-7-7 7 7 7" />

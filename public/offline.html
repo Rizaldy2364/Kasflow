@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="id">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0d">
+  <title>Kamu sedang offline | Kashflow</title>
+  <style>
+    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#f5f5f7; color:#111; font:1rem/1.55 system-ui,sans-serif }
+    main { max-width:23rem; padding:1.5rem; text-align:center }
+    img { display:block; margin:auto }
+    h1 { margin:1.5rem 0 .5rem; font-size:clamp(1.45rem,6vw,1.875rem); letter-spacing:-.045em }
+    p { margin:0 auto 1.75rem; color:#626268 }
+    button { min-height:48px; border:0; border-radius:99px; padding:0 2rem; background:#111; color:white; font:600 .94rem system-ui; cursor:pointer }
+    button:hover { opacity:.86 }
+    button:focus-visible { outline:3px solid currentColor; outline-offset:-6px }
+    @media(prefers-color-scheme:dark) {
+      body { background:#0b0b0d; color:white }
+      p { color:#a8a8b0 }
+      img,button { filter:invert(1) }
+    }
+    @media(prefers-reduced-motion:no-preference) {
+      button { transition:transform 120ms,opacity 120ms }
+      button:active { transform:scale(.97) }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <img src="/kashflow-192.png" width="56" height="56" alt="Kashflow">
+    <h1>Kamu sedang offline</h1>
+    <p>Kashflow butuh koneksi internet untuk mencatat dan menampilkan transaksi. Periksa koneksimu, lalu coba lagi.</p>
+    <button type="button" onclick="window.top.location.reload()">Coba lagi</button>
+  </main>
+</body>
+</html>

@@ -57,7 +57,7 @@ export function TransactionRow({ item, onEdit, showDate, index = 0 }: { index?: 
   const style = "flex min-h-[52px] flex-wrap items-center gap-x-3 gap-y-1 py-1.5";
   return onEdit ? (
     <li ref={element} data-row={item.kind + item.id} {...motion}>
-      <button type="button" className={`${style} w-full cursor-pointer text-left hover:bg-border/60 focus-visible:outline-offset-0!`} onClick={() => onEdit(item)}>
+      <button type="button" className={`${style} w-full cursor-pointer text-left hover:underline focus-visible:outline-offset-0!`} onClick={() => onEdit(item)}>
         {row}
       </button>
     </li>

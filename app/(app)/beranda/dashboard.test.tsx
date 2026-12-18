@@ -10,11 +10,11 @@ const summary = {
   monthBalance: 640000, monthOpeningBalance: 0, totalAdjustments: 0, adjustments: [],
   totalIncomes: 1500000,
   totalExpenses: 860000,
-  byType: { needsPct: 62, funPct: 38 },
+  byCategory: [], byType: { needsPct: 62, funPct: 38, needsTotal: 533200, funTotal: 326800 },
   byDay: Array.from({ length: 31 }, (_, i) => ({
     date: "2026-12-" + String(i + 1).padStart(2, "0"), amount: (amounts[i] ?? 0) * 1000,
   })),
-  mostExpensiveWeekday: { day: "Sabtu" },
+  mostExpensiveWeekday: { day: "Sabtu", amount: 210000 },
   recentTransactions: [
     { id: 1, date: today, kind: "expense", categoryId: 1, type: "needs", name: "Makan", note: "Makan siang", amount: 60000 },
     { id: 2, date: "2026-12-15", kind: "expense", categoryId: 1, type: "needs", name: "Transport", note: null, amount: 15000 },
@@ -26,7 +26,7 @@ const summary = {
 
 const empty = {
   ...summary, totalMoney: 0, monthBalance: 0, totalIncomes: 0, totalExpenses: 0,
-  byType: { needsPct: 0, funPct: 0 }, byDay: summary.byDay.map(day => ({ ...day, amount: 0 })),
+  byType: { needsPct: 0, funPct: 0, needsTotal: 0, funTotal: 0 }, byDay: summary.byDay.map(day => ({ ...day, amount: 0 })),
   mostExpensiveWeekday: null, recentTransactions: [],
 };
 

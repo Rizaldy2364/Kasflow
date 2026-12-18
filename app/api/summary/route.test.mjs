@@ -138,9 +138,20 @@ it("returns twelve months and excludes future months from rankings", async () =>
 
 it("uses the user's local calendar at New Year", async () => {
   vi.setSystemTime(new Date("2024-12-31T16:00:00Z"));
-  expect((await report("year?y=2025")).cheapestMonth.ym).toBe("2025-01");
+  expect(await report("year?y=2025")).toMatchObject({ eligibleMonths: 1, cheapestMonth: null, mostExpensiveMonth: null });
   database.exec("UPDATE settings SET timezone='Asia/Jakarta' WHERE user_id='A'");
-  expect((await report("year?y=2025")).cheapestMonth).toBeNull();
+  expect(await report("year?y=2025")).toMatchObject({ eligibleMonths: 0, cheapestMonth: null });
+});
+
+it("ranks only months since the first transaction, including inactive months", async () => {
+  userId = "B";
+  expect(await report("year?y=2024")).toMatchObject({
+    totalAdjustments: 50000, eligibleMonths: 2,
+    cheapestMonth: { ym: "2024-03", amount: 0 },
+    mostExpensiveMonth: { ym: "2024-02", amount: 800000 },
+  });
+  database.exec("INSERT INTO incomes (user_id,amount,received_on) VALUES ('B',10,'2024-01-31')");
+  expect((await report("year?y=2024")).cheapestMonth.ym).toBe("2024-01");
 });
 
 it("handles empty periods", async () => {
@@ -150,7 +161,7 @@ it("handles empty periods", async () => {
     byType: { needsPct: 0, funPct: 0 },
   });
   expect(await report("year?y=2022")).toMatchObject({
-    totalExpenses: 0, cheapestMonth: null, mostExpensiveMonth: null, largestCategory: null,
+    hasTransactions: false, totalAdjustments: null, topCategories: [], totalExpenses: 0, cheapestMonth: null, mostExpensiveMonth: null, largestCategory: null,
   });
 });
 

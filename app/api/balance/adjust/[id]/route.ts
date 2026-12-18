@@ -1,3 +1,4 @@
+import { guardDeletion } from "@/lib/deletion";
 import { and, eq } from "drizzle-orm";
 import { z } from "zod";
 import { balanceAdjustments } from "@/db/schema";
@@ -15,6 +16,10 @@ type Context = { params: Promise<{ id: string }> };
 async function mutate(request: Request, { params }: Context) {
   const { session, unauthorizedResponse } = await requireApiSession();
   if (unauthorizedResponse) return unauthorizedResponse;
+  if (request.method === "DELETE") {
+    const denied = await guardDeletion(request, session.user.id);
+    if (denied) return denied;
+  }
   const id = entityIdSchema.safeParse((await params).id);
   if (!id.success) return Response.json({ error: "ID tidak valid" }, { status: 400 });
 

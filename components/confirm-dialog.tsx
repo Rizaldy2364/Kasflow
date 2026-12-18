@@ -1,0 +1,44 @@
+"use client";
+
+import { keepDialogFocus, useModal } from "@/components/dialog-focus";
+import { useState } from "react";
+import { HoldDelete, type Deletion } from "./hold-delete";
+import { leave, Pending } from "./motion";
+
+export function ConfirmDialog({ title, children, action, confirm, cancel, pending, hold, disabled, danger }: {
+  hold?: Deletion;
+  disabled?: boolean;
+  danger?: boolean;
+  title: string;
+  children: React.ReactNode;
+  action: string;
+  confirm?: () => void;
+  cancel: () => void;
+  pending?: string;
+}) {
+  const [locked, setLocked] = useState(false);
+  const dialog = useModal();
+
+  async function dismiss() {
+    if (pending || locked) return;
+    await leave(dialog.current);
+    cancel();
+  }
+
+  return (
+    <dialog onKeyDown={keepDialogFocus} ref={dialog} aria-label={title} onCancel={e => { e.preventDefault(); void dismiss(); }}
+      className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
+      <h2 className="text-lg font-semibold">{title}</h2>
+      <div data-delete-summary={hold ? "" : undefined} className="my-5 text-sm leading-relaxed">{children}</div>
+      <div className={"flex gap-3 text-sm font-semibold " + (hold ? "flex-col-reverse" : "")}>
+        <button type="button" disabled={!!pending || locked} onClick={dismiss}
+          className="min-h-12 flex-1 rounded-full border border-border hover:bg-bg">Batal</button>
+        {hold ? <HoldDelete {...hold} lock={setLocked} /> : (
+        <button type="button" disabled={!!pending || disabled} onClick={confirm}
+          className={"min-h-12 flex-1 rounded-full px-2 hover:opacity-80 disabled:opacity-60 " + (danger ? "bg-danger-fill text-black" : "bg-text-primary text-bg")}>
+          {pending ? <Pending>{pending}</Pending> : action}
+        </button>)}
+      </div>
+    </dialog>
+  );
+}

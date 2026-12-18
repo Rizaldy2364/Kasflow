@@ -13,6 +13,8 @@ const mockState = vi.hoisted(() => ({
   delete: vi.fn(),
 }));
 
+vi.mock("@/lib/deletion", () => ({ guardDeletion: async () => null }));
+
 vi.mock("@/lib/db", () => ({
   db: {
     select: mockState.select,

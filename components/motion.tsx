@@ -41,7 +41,9 @@ export function Toast({ children, dismiss }: { children: ReactNode; dismiss: () 
 }
 
 export function duration(node: Element, token: string) {
-  return parseFloat(getComputedStyle(node).getPropertyValue(token));
+  // CSS minification can rewrite 3500ms as 3.5s. Timers and Web Animations need milliseconds.
+  const value = getComputedStyle(node).getPropertyValue(token).trim();
+  return parseFloat(value) * (value.endsWith("ms") ? 1 : 1000);
 }
 
 export function stagger(index: number) {
@@ -56,6 +58,7 @@ export function Segments({ value, label, children, className }: {
     const bar = marker.current!;
     const group = bar.parentElement!;
     const selected = group.querySelector<HTMLElement>('[aria-pressed="true"],label:has(:checked)');
+    bar.hidden = !selected;
     if (!selected) return;
     const place = () => {
       bar.style.width = selected.offsetWidth + "px";
