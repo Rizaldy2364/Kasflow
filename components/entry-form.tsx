@@ -25,7 +25,8 @@ export function useRupiah(initial?: number | string) {
   return { amountInput, amount, setAmount, amountError, setAmountError, value };
 }
 
-export function RupiahField({ field, label, income = false, disabled, opening = false }: {
+export function RupiahField({ field, label, income = false, disabled, opening = false, prominent = false }: {
+  prominent?: boolean;
   opening?: boolean;
   field: ReturnType<typeof useRupiah>;
   label: string;
@@ -51,14 +52,16 @@ export function RupiahField({ field, label, income = false, disabled, opening = 
     input.setSelectionRange(caret, caret);
   }
 
-  const fontSize = `min(${opening ? 26 : 44}px, ${Math.min(14, 155 / (amount.length + 3))}cqw)`;
+  const fontSize = prominent
+    ? `min(52px, ${Math.min(16, 150 / (amount.length + 1))}cqw)`
+    : `min(${opening ? 26 : 44}px, ${Math.min(14, 155 / (amount.length + 3))}cqw)`;
 
   return (
     <div>
-      <label className={opening ? "@container block rounded-2xl border border-border px-4 py-3 text-[13px] text-text-secondary focus-within:ring-2 focus-within:ring-text-primary" : "@container -mx-2 block cursor-text rounded-[32px] border border-hero-border bg-hero-bg px-6 py-5 text-[13px] text-[#a8a8b0] focus-within:ring-2 focus-within:ring-text-secondary focus-within:ring-offset-2 focus-within:ring-offset-bg md:mx-0"}>
+      <label className={prominent ? "@container block cursor-text border-b border-border pb-2 text-xs font-medium text-text-secondary focus-within:border-(--entry-accent)" : opening ? "@container block rounded-2xl border border-border px-4 py-3 text-[13px] text-text-secondary focus-within:ring-2 focus-within:ring-text-primary" : "@container -mx-2 block cursor-text rounded-[32px] border border-hero-border bg-hero-bg px-6 py-5 text-[13px] text-hero-muted focus-within:ring-2 focus-within:ring-text-secondary focus-within:ring-offset-2 focus-within:ring-offset-bg md:mx-0"}>
         {label}
-        <span style={{ fontSize }} className={`mt-1 flex min-h-14 items-center gap-2 font-display leading-tight font-bold tracking-tight ${opening ? "text-text-primary" : income ? "text-[#3ddc97]" : "text-white"}`}>
-          <span className="shrink-0" aria-hidden="true">Rp</span>
+        <span style={{ fontSize }} className={prominent ? "large-number mt-1 flex min-h-[60px] items-baseline gap-2 leading-[1.1] tracking-tight text-text-primary" : `mt-1 flex min-h-14 items-center gap-2 large-number leading-tight font-bold tracking-tight ${opening ? "text-text-primary" : income ? "text-hero-income" : "text-white"}`}>
+          <span className={prominent ? "shrink-0 text-[22px] tracking-normal text-text-secondary" : "shrink-0"} aria-hidden="true">Rp</span>
           <input ref={amountInput} autoFocus={!opening} inputMode={opening ? "text" : "numeric"} autoComplete="off" aria-required="true"
             onPaste={event => {
               const pasted = event.clipboardData.getData("text");
@@ -71,7 +74,7 @@ export function RupiahField({ field, label, income = false, disabled, opening = 
             value={amount} onChange={e => editAmount(e.currentTarget)}
             placeholder="0" disabled={disabled}
             aria-invalid={!!amountError} aria-describedby={amountError ? "amount-error" : undefined}
-            className={"min-h-11 w-full min-w-0 tracking-tight outline-none " + (opening ? "placeholder:text-text-secondary" : "placeholder:text-[#a8a8b0]")} />
+            className={"min-h-11 w-full min-w-0 tracking-tight outline-none " + (opening || prominent ? "placeholder:text-text-secondary" : "placeholder:text-hero-muted")} />
         </span>
       </label>
       {amountError && <p id="amount-error" role="alert" className="mt-2 text-sm font-medium">{amountError}</p>}
@@ -85,6 +88,16 @@ const arrow = (
     <path d="M20 12H4m7-7-7 7 7 7" />
   </svg>
 );
+
+export function DeleteEntryButton({ onClick, disabled }: { onClick: () => void; disabled: boolean }) {
+  return <button type="button" onClick={onClick} disabled={disabled}
+    className="ml-auto flex min-h-11 shrink-0 items-center justify-center gap-1.5 rounded-full px-2 font-semibold text-danger hover:bg-danger/10 disabled:opacity-50">
+    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round">
+      <path d="M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7" />
+    </svg>
+    Hapus
+  </button>;
+}
 
 export function EntryForm({ onBack, header, children, onSubmit, disabled, submitLabel, income = false, error }: {
   onBack?: () => void;
@@ -100,11 +113,14 @@ export function EntryForm({ onBack, header, children, onSubmit, disabled, submit
   const form = useRef<HTMLFormElement>(null);
   useLayoutEffect(() => {
     const node = form.current!;
+    if (node.hasAttribute("data-create") && document.activeElement === document.body) {
+      node.querySelector<HTMLInputElement>('input[inputmode="numeric"]')?.focus({ preventScroll: true });
+    }
     return () => node.getAnimations().forEach(animation => animation.cancel());
   }, []);
   return (
     <div className="grid min-h-dvh grid-cols-1 md:place-items-center md:py-8">
-      <form ref={form} onSubmit={onSubmit}
+      <form ref={form} onSubmit={onSubmit} data-create={onBack ? undefined : income ? "income" : "expense"}
         className="entry-panel mx-auto flex w-full min-w-0 flex-col gap-5 px-5 pt-3 text-sm md:max-w-[480px] md:rounded-[32px] md:border md:border-border md:bg-surface md:px-7 md:pt-5">
         <header className="flex items-center gap-2">
           {onBack ? (
@@ -121,7 +137,7 @@ export function EntryForm({ onBack, header, children, onSubmit, disabled, submit
         <div className="sticky bottom-0 mt-auto bg-bg pt-2 pb-[calc(1rem+env(safe-area-inset-bottom))] md:static md:bg-surface md:pb-6">
           {error && <p role="alert" className="mb-2">{error}</p>}
           <button type="submit" disabled={disabled}
-            className={`min-h-13 w-full rounded-full text-[15px] font-bold hover:brightness-110 disabled:opacity-60 ${income ? "bg-income text-white dark:text-black" : "bg-accent text-black"}`}>
+            className={`min-h-13 w-full rounded-full text-[15px] font-bold hover:brightness-110 disabled:opacity-60 ${income && onBack ? "bg-income text-white dark:text-black" : "bg-accent text-black"}`}>
             {submitLabel}
           </button>
         </div>

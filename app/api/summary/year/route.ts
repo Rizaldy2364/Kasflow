@@ -4,7 +4,7 @@ import { balanceAdjustments, categories, expenses, incomes } from "@/db/schema";
 import { db } from "@/lib/db";
 import { getTodayInTimezone } from "@/lib/format";
 import { requireApiSession } from "@/lib/session";
-import { byCategory, ownedCategory, summaryResponse, summarySettings } from "@/lib/summary";
+import { byCategory, categoryStyles, ownedCategory, summaryResponse, summarySettings } from "@/lib/summary";
 
 const query = z.strictObject({ y: z.string().regex(/^(?!0000)\d{4}$/) });
 
@@ -28,12 +28,12 @@ export async function GET(request: Request) {
       db.select({
         spentOn: expenses.spentOn,
         categoryId: expenses.categoryId,
-        name: categories.name,
+        name: categories.name, icon: categories.icon, defaultType: categories.defaultType,
         amount: sql`cast(sum(${expenses.amount}) as text)`.mapWith(BigInt),
       }).from(expenses).leftJoin(categories, ownedCategory(userId))
         .where(and(eq(expenses.userId, userId),
           between(expenses.spentOn, start, end)))
-        .groupBy(expenses.spentOn, expenses.categoryId, categories.name),
+        .groupBy(expenses.spentOn, expenses.categoryId, categories.name, categories.icon, categories.defaultType),
       db.select({
         first: sql<string | null>`min(${expenses.spentOn})`,
       }).from(expenses).where(eq(expenses.userId, userId)),
@@ -66,6 +66,7 @@ export async function GET(request: Request) {
     }
     const topCategories = byCategory(rows).slice(0, 3);
     return summaryResponse({
+      categoryStyles: categoryStyles(rows),
       y, totalExpenses, months, largestCategory: topCategories[0] ?? null, topCategories,
       eligibleMonths: eligible.length, currentMonth: current,
       hasTransactions: rows.length > 0 || income.count > 0 || adjustment.total !== null,

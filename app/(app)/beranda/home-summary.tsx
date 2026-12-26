@@ -1,14 +1,10 @@
 "use client";
 
 import { useMonthSummary } from "@/lib/use-month-summary";
-import { useState } from "react";
-import type { Transaction } from "@/components/transaction-row";
-import { EditDialog } from "../riwayat/edit-dialog";
 import { DashboardSkeleton } from "@/components/loading";
 import { Dashboard } from "./dashboard";
 
 export function HomeSummary() {
-  const [editing, setEditing] = useState<Transaction>();
   const { result, retry, refreshing } = useMonthSummary();
   if (!result) return <DashboardSkeleton />;
 
@@ -25,12 +21,8 @@ export function HomeSummary() {
   );
 
   return (
-    <>
-      <div className="fresh" aria-busy={refreshing} inert={refreshing}>
-        <Dashboard {...result} retry={retry} onAdjust={setEditing} />
-      </div>
-      {editing && <EditDialog item={editing} close={() => setEditing(undefined)}
-        saved={() => { setEditing(undefined); retry(); }} />}
-    </>
+    <div className="fresh" aria-busy={refreshing} inert={refreshing}>
+      <Dashboard {...result} retry={retry} />
+    </div>
   );
 }

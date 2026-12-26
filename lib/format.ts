@@ -104,3 +104,11 @@ export function getTodayInTimezone(timezone: string): string {
     day: "2-digit",
   }).format(new Date());
 }
+
+export function greeting(timezone: string, now: Date) {
+  const hour = Number(new Intl.DateTimeFormat("en-GB", {
+    timeZone: timezone, hour: "2-digit", hourCycle: "h23",
+  }).format(now));
+  const period = hour < 4 || hour >= 18 ? "malam" : hour < 11 ? "pagi" : hour < 15 ? "siang" : "sore";
+  return "Selamat " + period + ",";
+}

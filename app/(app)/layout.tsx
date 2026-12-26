@@ -25,8 +25,13 @@ export default function AppLayout({
   children: React.ReactNode;
 }) {
   return (
-    <Suspense fallback={<GateSkeleton />}>
-      <AuthGate>{children}</AuthGate>
-    </Suspense>
+    <>
+      <div className="splash" aria-hidden="true">
+        <div className="text-center large-number"><span className="k-logo">K</span>Kashflow</div>
+      </div>
+      <Suspense fallback={<GateSkeleton />}>
+        <AuthGate>{children}</AuthGate>
+      </Suspense>
+    </>
   );
 }

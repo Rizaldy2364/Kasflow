@@ -42,7 +42,7 @@ export function InstallApp({ loading }: { loading: boolean }) {
     return () => window.removeEventListener("appinstalled", installed);
   }, []);
 
-  return <div className="mt-5 border-t border-border pt-4 text-sm">
+  return <div className="text-sm">
     {loading || !state ? <Skeleton className="h-12 rounded-full" /> : (
       <div key={state} {...stagger(0)}>
         {state === "installed" ? (

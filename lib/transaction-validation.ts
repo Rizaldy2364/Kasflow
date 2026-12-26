@@ -1,8 +1,9 @@
+import { expenseTypes } from "./expense-types";
 import { z } from "zod";
 
 export const rupiahAmountSchema = z.number().int().positive().safe();
 export const categoryIdSchema = z.number().int().positive().safe();
-export const expenseTypeSchema = z.enum(["needs", "fun"]);
+export const expenseTypeSchema = z.enum(expenseTypes);
 export const isoDateSchema = z.iso.date();
 export const noteSchema = z.string().nullable();
 
@@ -63,3 +64,12 @@ export const updateIncomeSchema = z
   .refine((income) => Object.keys(income).length > 0, {
     message: "Isi setidaknya satu perubahan",
   });
+
+export const transferFields = z.strictObject({
+  note: noteSchema.optional(),
+  from: expenseTypeSchema,
+  to: expenseTypeSchema,
+  amount: rupiahAmountSchema,
+  date: isoDateSchema.refine(date => !date.startsWith("0000")),
+});
+export const transferSchema = transferFields.refine(row => row.from !== row.to, "Kategori asal dan tujuan harus berbeda.");

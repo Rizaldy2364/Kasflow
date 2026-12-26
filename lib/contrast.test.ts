@@ -2,9 +2,8 @@ import { readFileSync } from "node:fs";
 import { expect, it } from "vitest";
 
 const css = readFileSync("app/globals.css", "utf8");
-const [light, dark] = [...css.matchAll(/:root\s*\{([^}]+)\}/g)].map(match =>
-  Object.fromEntries([...match[1].matchAll(/--([\w-]+):\s*(#[\da-f]{6})\s*;/gi)]
-    .map(([, key, color]) => [key, color])));
+const colors = [...css.matchAll(/--([\w-]+): light-dark\((#[\da-f]{6}), (#[\da-f]{6})\)/gi)];
+const [light, dark] = [2, 3].map(index => Object.fromEntries(colors.map(match => [match[1], match[index]])));
 
 function luminance(hex: string) {
   const [r, g, b] = hex.slice(1).match(/../g)!.map(pair => {
@@ -27,17 +26,20 @@ it.each(["light", "dark"])("keeps %s text, controls and graphics legible", mode 
     for (const token of ["text-primary", "text-secondary", "income", "danger"]) {
       check(palette[token], background, 4.5);
     }
-    for (const token of ["accent", "control"]) check(palette[token], background, 3);
+    for (const token of ["accent", "control", "saving"]) check(palette[token], background, 3);
   }
   for (const token of ["text-primary", "text-secondary", "income", "danger"]) {
     check(palette[token], palette.border, 3);
   }
   check(palette.control, palette.border, 3);
-  check(palette.marker ?? palette.accent, palette.border, 3);
+  check(palette.marker, palette.border, 3);
   check(palette.accent, "#111111", 4.5);
-  check(palette["danger-fill"] ?? palette.danger, "#000000", 4.5);
+  check(palette["danger-fill"], "#000000", 4.5);
   check(palette.income, mode === "light" ? "#ffffff" : "#000000", 4.5);
   check(dark["text-secondary"], palette["hero-bg"], 4.5);
   check(dark.control, palette["hero-bg"], 3);
-  check(palette.accent, "#ffffff", 3);
+  check(palette["text-primary"], palette.warm, 4.5);
+  check(palette.danger, palette.warm, 4.5);
+  check(palette["text-primary"], palette["accent-soft"], 4.5);
+  check(palette["text-primary"], palette["income-soft"], 4.5);
 });

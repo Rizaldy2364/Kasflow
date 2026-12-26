@@ -1,6 +1,11 @@
+import { sql } from "drizzle-orm";
+import { expenseTypes } from "../lib/expense-types";
+import type { Allocation } from "../lib/settings";
 import {
   bigint,
   boolean,
+  check,
+  jsonb,
   date,
   index,
   integer,
@@ -112,7 +117,7 @@ export const categories = pgTable(
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
     name: text("name").notNull(),
-    defaultType: text("default_type", { enum: ["needs", "fun"] })
+    defaultType: text("default_type", { enum: expenseTypes })
       .notNull()
       .default("needs"),
     icon: text("icon").notNull().default("tag"),
@@ -132,7 +137,7 @@ export const expenses = pgTable(
     categoryId: integer("category_id")
       .notNull()
       .references(() => categories.id),
-    type: text("type", { enum: ["needs", "fun"] }).notNull(),
+    type: text("type", { enum: expenseTypes }).notNull(),
     spentOn: date("spent_on", { mode: "string" }).notNull(),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -141,6 +146,9 @@ export const expenses = pgTable(
   },
   (table) => [index("expenses_user_spent_on_idx").on(table.userId, table.spentOn)],
 );
+
+const allocation = (name: string) => jsonb(name).$type<Allocation>().notNull()
+  .default({ pctNeeds: 50, pctFun: 30, pctSaving: 20 });
 
 export const incomes = pgTable(
   "incomes",
@@ -153,6 +161,7 @@ export const incomes = pgTable(
     source: text("source", {
       enum: ["allowance", "salary", "bonus", "other"],
     }).notNull(),
+    allocation: allocation("allocation"),
     receivedOn: date("received_on", { mode: "string" }).notNull(),
     note: text("note"),
     createdAt: timestamp("created_at", { withTimezone: true })
@@ -171,6 +180,7 @@ export const balanceAdjustments = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    allocation: allocation("allocation"),
     adjustedOn: date("adjusted_on", { mode: "string" }).notNull(),
     appTotal: bigint("app_total", { mode: "number" }).notNull(),
     actualTotal: bigint("actual_total", { mode: "number" }).notNull(),
@@ -192,6 +202,7 @@ export const settings = pgTable("settings", {
     .primaryKey()
     .references(() => user.id, { onDelete: "cascade" }),
   lastBackupAt: timestamp("last_backup_at", { withTimezone: true }),
+  openingAllocation: allocation("opening_allocation"),
   openingBalance: bigint("opening_balance", { mode: "number" })
     .notNull()
     .default(0),
@@ -201,3 +212,18 @@ export const settings = pgTable("settings", {
   pctSaving: integer("pct_saving").notNull().default(20),
   timezone: text("timezone").notNull().default("Asia/Jakarta"),
 });
+
+export const fundTransfers = pgTable("fund_transfers", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  from: text("from_type", { enum: expenseTypes }).notNull(),
+  to: text("to_type", { enum: expenseTypes }).notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  note: text("note"),
+  date: date("transferred_on", { mode: "string" }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  index("fund_transfers_user_date_idx").on(table.userId, table.date),
+  check("fund_transfers_valid", sql`${table.amount} > 0 AND ${table.from} <> ${table.to}
+    AND ${table.from} IN ('needs','fun','savings') AND ${table.to} IN ('needs','fun','savings')`),
+]);

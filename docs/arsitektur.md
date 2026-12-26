@@ -50,32 +50,40 @@ Semua tabel data pengguna punya `user_id` dan selalu difilter dengan itu. Nomina
 | Tabel | Isi | Kolom utama |
 |---|---|---|
 | `users`, `accounts`, `sessions`, `verifications` | Akun, tautan login Google, sesi, token reset | Dikelola Better Auth |
-| `categories` | Kategori pengeluaran per pengguna | `id`, `user_id`, `name`, `default_type` (`needs` / `fun`), `icon`, `is_archived` |
-| `expenses` | Pengeluaran | `id`, `user_id`, `amount`, `category_id`, `type` (`needs` / `fun`), `spent_on` (tanggal), `note`, `created_at` |
-| `incomes` | Pemasukan | `id`, `user_id`, `amount`, `source` (`allowance` / `salary` / `bonus` / `other`), `received_on`, `note`, `created_at` |
-| `balance_adjustments` | Hasil fitur Sesuaikan saldo | `id`, `user_id`, `adjusted_on`, `app_total`, `actual_total`, `delta` |
-| `settings` | Pengaturan (satu baris per pengguna) | `user_id`, `opening_balance`, `carry_over` (boolean), `pct_needs`, `pct_fun`, `pct_saving` (jumlah 100), `timezone` (contoh `Asia/Jakarta`), `last_backup_at` (timestamptz, boleh kosong) |
+| `categories` | Kategori pengeluaran per pengguna | `id`, `user_id`, `name`, `default_type` (`needs` / `fun` / `savings`), `icon`, `is_archived` |
+| `expenses` | Pengeluaran | `id`, `user_id`, `amount`, `category_id`, `type` (`needs` / `fun` / `savings`), `spent_on` (tanggal), `note`, `created_at` |
+| `incomes` | Pemasukan | `id`, `user_id`, `amount`, `source` (`allowance` / `salary` / `bonus` / `other`), `received_on`, `note`, `created_at`, `allocation` (JSONB) |
+| `balance_adjustments` | Hasil fitur Sesuaikan saldo | `id`, `user_id`, `adjusted_on`, `app_total`, `actual_total`, `delta`, `allocation` (JSONB) |
+| `fund_transfers` | Pindah dana antar tipe yang berbeda | `id`, `user_id`, `from_type`, `to_type`, `amount` positif, `transferred_on`, `note` opsional (migrasi 0005), `created_at` |
+| `settings` | Pengaturan (satu baris per pengguna) | `user_id`, `opening_balance`, `opening_allocation` (JSONB), `carry_over` (aktif untuk akun baru), `pct_needs`, `pct_fun`, `pct_saving` (jumlah 100), `timezone` (contoh `Asia/Jakarta`), `last_backup_at` (timestamptz, boleh kosong) |
 | `profile_photos` | Satu foto opsional per pemilik, terpisah dari sesi dan tabel autentikasi | `user_id` (PK, FK ke user dengan ON DELETE CASCADE), `mime_type`, `data` (WebP dalam Base64), `version` (UUID), `updated_at` |
 | `deletion_limits` | Pembatas penghapusan lintas instans server | PK gabungan `user_id` dan `scope`, `started_at`, `attempts`. Migrasi `0002_deletion_limits.sql`. |
  
-Kategori awal (dibuat otomatis saat pengguna mendaftar): Makan, Transport, Tagihan, Belanja Kebutuhan (tipe `needs`); Hiburan (tipe `fun`); Lainnya (tipe `needs`, bisa diubah).
+Kategori awal (dibuat otomatis saat pengguna mendaftar): Makan, Transport, Tagihan, Belanja Kebutuhan (tipe `needs`); Hiburan (tipe `fun`); Tabungan (tipe `savings`), Lainnya (tipe `needs`, bisa diubah).
  
 Aturan data:
  
 - `type` pada `expenses` terisi dari `categories.default_type` saat entri dibuat, lalu boleh diubah per entri.
 - `spent_on` dan `received_on` bertipe `date` dan diisi dari tanggal lokal pengguna. Hari dalam seminggu dihitung dari kolom ini, tidak disimpan.
 - **Zona waktu mengikuti pengguna.** Saat registrasi, aplikasi membaca zona waktu perangkat (`Intl.DateTimeFormat().resolvedOptions().timeZone`) dan menyimpannya di `settings.timezone`. Pengguna bisa mengubahnya di Pengaturan [usulan]. Server memakai zona ini untuk menentukan "hari ini" dan batas awal-akhir bulan; tanggal transaksi yang sudah tersimpan tidak berubah jika zona diganti.
-- Indeks: `(user_id, spent_on)` dan `(user_id, received_on)`.
+- Indeks: `(user_id, spent_on)`, `(user_id, received_on)` dan `(user_id, transferred_on)`.
  
 ## 5. Rumus Perhitungan
  
 - **Total uang yang dimiliki** = `opening_balance` + Σ pemasukan − Σ pengeluaran + Σ `delta` penyesuaian (semua sejak awal).
 - **Sesuaikan saldo:** pengguna mengetik `actual_total`. Server menghitung `app_total` saat itu, menyimpan `delta = actual_total − app_total`, sehingga total uang menjadi sama dengan `actual_total`.
 - **Saldo awal bulan:** jika `carry_over` aktif, sama dengan total uang di akhir bulan sebelumnya; jika tidak, 0.
-- **Saldo bulan ini** = saldo awal bulan + pemasukan bulan − pengeluaran bulan + `delta` bulan itu. Pengaturan `carry_over` hanya memengaruhi angka ini, tidak memengaruhi total uang.
-- **Hiburan vs kepentingan:** Σ pengeluaran per `type` dibagi total pengeluaran bulan.
+- **Saldo bulan ini** = saldo awal bulan + pemasukan bulan − pengeluaran bulan + `delta` bulan itu. Pengaturan `carry_over` juga menentukan rentang dana per kategori. Total uang tidak berubah.
+- **Komposisi** membagi pengeluaran Kepentingan, Hiburan dan Tabungan dengan total pengeluaran bulan. Jika total nol, semua rasio nol.
+- **Pembagian dana** memakai salinan persentase (`pctNeeds`, `pctFun`, `pctSaving`) saat pemasukan atau penyesuaian dibuat. Perubahan nominal tetap memakai salinan itu. Perubahan saldo awal menyimpan salinan baru. Migrasi 0004 mengisi kolom baru dari pengaturan tiap akun atau 50/30/20 bila kosong.
+- **Pembulatan** dilakukan per entri di `lib/funds.ts`. Bagian Hiburan dan Tabungan dipotong menuju nol dalam rupiah bulat. Kepentingan menerima sisanya.
+- **Semua bulan** menghitung sejak awal sampai akhir bulan yang dilihat. **Per bulan** hanya menghitung bulan pilihan. Saldo awal dalam mode ini masuk pada bulan transaksi pertama termasuk pindah dana, atau bulan pembuatan akun menurut zona waktu pengguna jika belum ada transaksi.
+- **Dana masuk per tipe** adalah bagian saldo awal, pemasukan dan penyesuaian dalam rentang, ditambah pindahan masuk dan dikurangi pindahan keluar. Sisa adalah dana masuk dikurangi pengeluaran bertipe sama. Sisa negatif tetap masuk total, tetapi tidak mendapat segmen donat. Persentase pemakaian tidak ditampilkan bila dana masuk nol atau negatif.
+- **Total semua dana** di Akun memakai semua transaksi sampai hari ini menurut zona waktu pengguna. Daftar bulanan memuat bulan yang memiliki catatan serta bulan saldo awal, terbaru dahulu. Kedua kartu menyimpan pilihan yang sama melalui `carry_over`.
+- **Pindah dana** dibatasi sisa asal sampai dengan tanggal pilihan menurut mode aktif. Saat mengubah, keluarkan pindahan lama sebelum menghitung batas dan pratinjau. Server mengunci pengaturan akun dalam transaksi selama pemeriksaan dan penyimpanan. Pindahan hanya mengubah kedua kategori. Total uang, pemasukan, pengeluaran, subtotal harian dan Laporan mengabaikannya.
+- **Pemeriksaan total** memakai `fundsMatchTotal` untuk membandingkan jumlah tiga sisa dalam mode Semua bulan dengan `calcTotalMoney` pada batas tanggal yang sama. Total uang Beranda tetap mencakup seluruh catatan, termasuk tanggal mendatang.
 - **Hari paling boros:** jumlah pengeluaran dikelompokkan per hari dalam seminggu (Senin–Minggu); ambil yang terbesar.
-- **Persentase anggaran:** dihitung terhadap total pemasukan bulan itu; dibandingkan dengan `pct_*` di pengaturan untuk membuat tips otomatis. Pos tabungan dihitung dari target, karena tabungan tidak dicatat sebagai pengeluaran.
+- **Persentase anggaran:** dihitung terhadap total pemasukan bulan itu; dibandingkan dengan `pct_*` di pengaturan untuk membuat tips otomatis. Perhitungan Tips anggaran T8.2 tetap terpisah dari dana per kategori.
  
 ## 6. API
  
@@ -84,8 +92,8 @@ Semua rute di bawah `/api`, membutuhkan sesi login kecuali rute auth. Respons be
 | Rute | Fungsi |
 |---|---|
 | `POST /api/auth/*` | Daftar, kirim dan verifikasi OTP, masuk, keluar, Google, lupa dan reset kata sandi (ditangani Better Auth) |
-| `GET /api/history?period=week&date=2026-12-17` | Transaksi pengguna sesi dari yang terbaru untuk `week` (Senin sampai Minggu), `month`, atau `year`. Tanggal opsional mengikuti hari ini di zona waktu pengguna. Periode yang seluruhnya di masa depan ditolak. |
-| `GET /api/summary/month?ym=2026-12` | Total uang, saldo bulan, pemasukan, pengeluaran, per kategori, per hari, per tipe, hari paling boros, saldo awal bulan (`monthOpeningBalance`), jumlah bersih penyesuaian (`totalAdjustments`), daftar `adjustments` (tanggal, saldo lama, saldo baru, selisih), dan lima `recentTransactions` terbaru termasuk penyesuaian. Parameter opsional `history=1` menyertakan `transactions` lengkap bulan tersebut, diurutkan dari yang terbaru. Nominal di luar batas bilangan aman JSON dikirim sebagai string. |
+| `GET /api/history?period=week&date=2026-12-17` | Transaksi pengguna sesi dari yang terbaru untuk `week` (Senin sampai Minggu), `month`, atau `year`. Tanggal opsional mengikuti hari ini di zona waktu pengguna. Periode yang seluruhnya di masa depan ditolak. Baris `transfer` memuat asal, tujuan, nominal, tanggal dan catatan. |
+| `GET /api/summary/month?ym=2026-12` | Total uang, saldo bulan, pemasukan, pengeluaran, per kategori, per hari, per tipe, hari paling boros, saldo awal bulan (`monthOpeningBalance`), jumlah bersih penyesuaian (`totalAdjustments`), daftar `adjustments` (tanggal, saldo lama, saldo baru, selisih), dan maksimal sepuluh `recentTransactions` terbaru termasuk penyesuaian. Parameter opsional `history=1` menyertakan `transactions` lengkap bulan tersebut, diurutkan dari yang terbaru. `funds` memuat `mode` (all atau month), `categories` per tipe dengan `incoming`, `spent`, `remaining`, `percentage` saat ini, dan `totalRemaining`. Nominal di luar batas bilangan aman JSON dikirim sebagai string. |
 | `GET /api/summary/year?y=2026` | Total pengeluaran, 12 bulan, kategori terbesar dan tiga teratas, bulan berjalan lokal, status transaksi, serta selisih bersih penyesuaian (null jika tidak ada). Peringkat membandingkan minimal dua bulan sejak transaksi pertama pengguna sampai bulan berjalan dalam tahun pilihan. |
 | `GET /api/expenses?from=&to=` · `POST` · `PATCH /:id` · `DELETE /:id` | Kelola pengeluaran |
 | `GET /api/incomes?from=&to=` · `POST` · `PATCH /:id` · `DELETE /:id` | Kelola pemasukan |
@@ -93,13 +101,17 @@ Semua rute di bawah `/api`, membutuhkan sesi login kecuali rute auth. Respons be
 | `POST /api/balance/adjust` | Body: `actual_total`; menyimpan penyesuaian saldo |
 | `PATCH /api/balance/adjust/:id` | Ubah `delta` (rupiah bulat bertanda selain nol) atau `adjustedOn` (YYYY-MM-DD) milik pengguna sesi. Saldo dihitung dari selisih terbaru. Saldo lama dan baru saat pencatatan hanya arsip. |
 | `DELETE /api/balance/adjust/:id` | Hapus penyesuaian milik pengguna sesi. |
-| `GET /api/settings` · `PUT /api/settings` | Baca dan simpan pengaturan |
-| `GET /api/data` | Jumlah seluruh pengeluaran, pemasukan dan penyesuaian saldo pengguna sesi untuk konfirmasi. |
+| `GET /api/summary/funds` | Mode aktif, tanggal lokal, dana gabungan dan rincian per bulan. Dengan `preview=1`, kembalikan sisa sesuai mode sampai `date` (bawaan hari ini). Parameter `exclude` mengecualikan ID pindahan yang diubah milik sesi. |
+| `GET /api/funds/transfer?from=&to=` | Daftar pindahan akun sesi, rentang tanggal opsional, terbaru dulu. Batas 20 per menit per akun. |
+| `POST /api/funds/transfer` · `PATCH /api/funds/transfer/:id` | Asal `from` dan tujuan `to` berbeda, `amount` rupiah bulat positif, `date` YYYY-MM-DD, `note` opsional. PATCH menerima sebagian kolom. Batas bersama 20 per menit per akun. Sisa tidak cukup menghasilkan 409. |
+| `DELETE /api/funds/transfer/:id` | Hapus pindahan milik sesi setelah tahan 1 detik. Berbagi batas hapus transaksi 20 per menit per akun. |
+| `GET /api/settings` · `PUT /api/settings` · `PATCH /api/settings` | Baca, simpan lengkap atau ubah sebagian. Total persentase harus 100. Perubahan persentase berlaku untuk dana berikutnya. |
+| `GET /api/data` | Jumlah seluruh pengeluaran, pemasukan, penyesuaian saldo dan pindah dana pengguna sesi untuk konfirmasi. |
 | `DELETE /api/data` | Tanpa isi permintaan. Ketiga jenis catatan dihapus dalam satu transaksi Neon. Saldo awal, akun, kategori, foto dan pengaturan tetap ada. |
 | `DELETE /api/account` | Hanya menerima `email`. Server membandingkannya dengan email sesi setelah membuang spasi tepi dan mengabaikan kapitalisasi. Penghapusan akun, data terkait melalui FK, semua sesi, tautan login dan token verifikasi berlangsung dalam satu transaksi. Cookie autentikasi diakhiri setelah berhasil. |
 | `GET /api/profile/photo` · `PUT /api/profile/photo` · `DELETE /api/profile/photo` | Baca, ganti atau hapus foto milik sesi. PUT menerima biner JPEG, PNG atau WebP maksimal 200.000 byte. Respons JSON memuat photo (mimeType, data, version) atau null dengan Cache-Control private, no-store. |
-| `GET /api/backup` | Unduh JSON Kashflow versi 1 dengan waktu pembuatan, pengaturan, kategori, pengeluaran, pemasukan dan penyesuaian. Nominal berupa string bilangan bulat. Tanpa autentikasi, user_id, foto dan waktu unduhan terakhir. Unduhan berhasil memperbarui last_backup_at (migrasi 0003_last_backup_at.sql). Maksimal 5 permintaan per menit per akun. |
-| `POST /api/backup/restore` | JSON Kashflow versi 1, maksimal 4 MB dan 20.000 baris, 5 permintaan per menit per akun. Validasi Zod di klien dan server. Setelah pratinjau dan tahan 3 detik, satu transaksi mengganti pengaturan, kategori, pengeluaran, pemasukan dan penyesuaian dengan ID baru sesuai sesi. ID kategori dipetakan ulang. Foto, autentikasi dan last_backup_at tetap. Kegagalan membatalkan semua perubahan. |
+| `GET /api/backup` | Unduh JSON Kashflow versi 2 dengan waktu pembuatan, pengaturan, kategori, pengeluaran, pemasukan, penyesuaian, salinan persentase, tipe Tabungan dan pindah dana beserta catatan opsional. File versi 2 tanpa catatan tetap diterima. Nominal berupa string bilangan bulat. Tanpa autentikasi, user_id, foto dan waktu unduhan terakhir. Unduhan berhasil memperbarui last_backup_at (migrasi 0003_last_backup_at.sql). Maksimal 5 permintaan per menit per akun. |
+| `POST /api/backup/restore` | JSON Kashflow versi 1 atau 2. Versi 1 mengambil salinan persentase dari pengaturan dalam file dan daftar pindah dana kosong. Maksimal 4 MB dan 20.000 baris, 5 permintaan per menit per akun. Validasi Zod di klien dan server. Setelah pratinjau dan tahan 3 detik, satu transaksi mengganti pengaturan, kategori, pengeluaran, pemasukan, penyesuaian dan pindah dana dengan ID baru sesuai sesi. ID kategori dipetakan ulang. Foto, autentikasi dan last_backup_at tetap. Kegagalan membatalkan semua perubahan. |
  
 Setiap rute memeriksa sesi dan memvalidasi input dengan Zod. Identitas pemilik hanya berasal dari sesi.
 

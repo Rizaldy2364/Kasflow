@@ -1,3 +1,4 @@
+import { allocationOf } from "@/lib/settings";
 import { desc, eq, sql } from "drizzle-orm";
 import { z } from "zod";
 import { balanceAdjustments, expenses, incomes, settings } from "@/db/schema";
@@ -24,6 +25,7 @@ export async function POST(request: Request) {
       // Lock before reading totals so a waiting request sees the preceding commit.
       const [profile] = await tx.select({
         timezone: settings.timezone,
+        pctNeeds: settings.pctNeeds, pctFun: settings.pctFun, pctSaving: settings.pctSaving,
         openingBalance: settings.openingBalance,
       }).from(settings).where(eq(settings.userId, userId)).for("update");
       if (!profile) throw new Error("Missing settings");
@@ -53,7 +55,7 @@ export async function POST(request: Request) {
       }
 
       const [saved] = await tx.insert(balanceAdjustments)
-        .values({ userId, adjustedOn, appTotal, actualTotal, delta }).returning();
+        .values({ userId, adjustedOn, appTotal, actualTotal, delta, allocation: allocationOf(profile) }).returning();
       return saved;
     });
     return Response.json({ adjustment });

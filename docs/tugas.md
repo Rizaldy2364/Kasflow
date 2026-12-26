@@ -147,6 +147,37 @@ Mockup tersedia untuk Beranda. Layar lain mengikuti `desain.md`; jika perlu, bua
 - [ ] **T11.3** Uji alur lengkap di HP sungguhan: daftar → OTP → catat pemasukan dan pengeluaran → laporan → cadangan → pasang aplikasi. Selesai jika: semua berjalan tanpa galat.
 - [ ] **T11.4** Tinjau keamanan menurut `arsitektur.md` bagian 8: tidak ada rahasia di kode, kata sandi di-hash, cookie aman, isolasi data antar pengguna. Selesai jika: setiap poin dicentang dengan bukti.
  
+## Fase R - Perombakan tampilan v5
+
+- [x] **R1** Perbarui palet dan font seluruh aplikasi, tambahkan tema tersimpan dan lampu di Akun serta Pengaturan, pindahkan cadangan dan rapikan Zona bahaya. Verifikasi alur akun, kontras, gerakan dan enam lebar layar dalam dua tema.
+  - Lint, pemeriksaan TypeScript, 130 tes unit, 18 tes integrasi dan build produksi lulus.
+  - Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam tema terang dan gelap. Perbandingan tampilan sebelum dan sesudah mencakup 12 halaman. Pemeriksaan lebar halaman dan target ketuk 44 px mencakup pratinjau cadangan. Pemeriksaan kontras memakai axe pada 390 px dan uji token di `lib/contrast.test.ts`. Rasio tercatat di `desain.md` bagian 8.
+  - Ketiga pilihan tema, perubahan tema sistem, cookie pada HTML setelah muat ulang, warna PWA, ketuk, tarik, Enter, Spasi, transisi 850 ms, mode kurangi gerakan dan browser tanpa View Transitions teruji. Bagian yang tertutup navigasi menunggu guliran.
+  - Akun sementara di Neon uji dipakai untuk menyimpan anggaran, saldo awal, zona waktu dan bawa sisa saldo, mengunggah dan menghapus foto, mengunduh dan memulihkan cadangan, menyeret file, membatalkan tindakan, menahan 3 detik, keluar, menghapus data dan mengonfirmasi penghapusan akun dengan email.
+
+- [x] **R2** Sesuaikan Beranda dengan mockup v5, navigasi HP dan tablet, lampu serta animasi saat terlihat. Pertahankan kolom dan sidebar desktop.
+  - Lint, pemeriksaan TypeScript, 133 tes unit, 18 tes integrasi dan build produksi lulus. Tes integrasi dan alur Chrome memakai akun sementara di database uji.
+  - Sapaan pada batas jam dan zona waktu berbeda, layar pembuka, grafik kosong, satu hari dan 31 hari, label puncak di kedua tepi, pemilihan titik lewat sentuhan, kursor dan keyboard, serta guliran daftar 10 transaksi sudah diuji.
+  - Chrome memverifikasi fokus dan kedua pilihan menu tambah, arah transisi tab, lokasi lampu, kemunculan bagian Riwayat dan Laporan saat digulir, serta mode kurangi gerakan. Pada pengukuran grafik 390 px dengan CPU diperlambat 4×, tidak ada jeda di atas 50 ms dalam 144 interval antarframe.
+  - Chrome pada 360, 390, 768, 1024, 1440 dan 1920 px dalam tema terang dan gelap tidak menunjukkan guliran horizontal atau tombol dan tautan di bawah 44 × 44 px. Dua kolom desktop tetap 1,25fr dan 1fr. Perbandingan piksel sidebar Beranda termasuk tombol Catat dengan R1 identik pada ketiga lebar desktop di kedua tema.
+
+- [ ] **R3** Sesuaikan tampilan dengan mockup v5 tanpa mengubah tata letak desktop atau perhitungan.
+  - [x] **Bagian 1** Satukan grafik pengeluaran Beranda dan Laporan. Rapikan rincian kategori, komposisi, daftar bulan serta Anggaran vs realisasi.
+    - Lint dan typecheck lulus. Pemeriksaan tampilan dan interaksi dilakukan pengguna.
+  - [x] **Bagian 2** Rapikan Catat pengeluaran, pemasukan dan Sesuaikan saldo.
+    - Lint dan typecheck lulus. Tampilan, interaksi dan penyimpanan belum diperiksa di aplikasi.
+  - [x] **Bagian 3** Rapikan Riwayat, filter dan ringkasan periode.
+    - Animasi menunggu React memasang tiap elemen. Penyesuaian saldo tetap bisa diubah dan dihapus di Riwayat, serta hanya dibaca di Beranda.
+    - Lint dan typecheck lulus. Pemeriksaan konsol, tampilan dan interaksi di aplikasi dilakukan pengguna.
+  - [x] **Bagian 4** Rapikan Laporan Bulanan dan Tahunan serta Tips anggaran.
+    - Lint dan typecheck lulus. Tampilan dan interaksi belum diperiksa di aplikasi.
+
+- [x] **R4a** Fondasi anggaran per kategori, tipe Tabungan, kartu Dana per kategori, API pindah dana dan cadangan versi 2.
+  - Migrasi 0004 diterapkan ke database asli. Empat tes rumus, lint dan typecheck lulus. Tampilan dan alur di aplikasi belum diperiksa.
+
+- [x] **R4b** Donat dan batang dana, Total semua dana di Akun, mode bersama, pratinjau anggaran serta pindah dana dari Beranda dan Akun dengan pengelolaan di Riwayat.
+  - Migrasi 0005 diterapkan ke database asli. Tiga tes rumus, lint dan typecheck lulus. Tampilan dan alur penyimpanan belum diuji di aplikasi.
+
 ## MVP Dianggap Selesai Jika
  
 - Semua tugas di atas tercentang.

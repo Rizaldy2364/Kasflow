@@ -1,23 +1,25 @@
 "use client";
 
+import { reveal } from "@/components/use-reveals";
+import { LampuTema } from "@/components/lampu-tema";
 import { useSearchParams } from "next/navigation";
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { signed, TransactionRow, type Transaction } from "@/components/transaction-row";
+import { signed, TransactionRow, type HistoryItem } from "@/components/transaction-row";
 import { formatDateIndo, formatRupiah, getDayNameIndo } from "@/lib/format";
 import { byCategory } from "@/lib/by-category";
-import { duration, Segments } from "@/components/motion";
+import { duration, Segments, Skeleton, Toast } from "@/components/motion";
 import { HistorySkeleton } from "@/components/loading";
 import { groups, monthLabel, totals, type Period, type periodRange } from "@/lib/history";
 import { EditDialog } from "./edit-dialog";
 
 const filters = [
-  ["all", "Semua"], ["expense", "Pengeluaran"], ["income", "Pemasukan"], ["adjustment", "Penyesuaian"],
+  ["all", "Semua"], ["expense", "Pengeluaran"], ["income", "Pemasukan"], ["adjustment", "Penyesuaian"], ["transfer", "Pindah dana"],
 ] as const;
 const periods = [["week", "Mingguan"], ["month", "Bulanan"], ["year", "Tahunan"]] as const;
 type Kind = typeof filters[number][0];
-type Result = { period: Period; direction: number; today: string; range: ReturnType<typeof periodRange>; transactions: Transaction[] };
+type Result = { period: Period; direction: number; today: string; range: ReturnType<typeof periodRange>; transactions: HistoryItem[] };
 const batch = 30;
-const control = "min-h-11 shrink-0 cursor-pointer rounded-full px-2.5 text-xs font-medium hover:underline aria-pressed:text-bg";
+const control = "min-h-11 shrink-0 cursor-pointer rounded-full text-[13px] font-semibold text-text-secondary aria-pressed:text-bg";
 
 export function History() {
   const params = useSearchParams();
@@ -34,7 +36,8 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   const [status, setStatus] = useState<"loading" | "ready" | "error">("loading");
   const [direction, setDirection] = useState(0);
   const [attempt, setAttempt] = useState(0);
-  const [editing, setEditing] = useState<Transaction>();
+  const [notice, setNotice] = useState("");
+  const [editing, setEditing] = useState<HistoryItem>();
 
   useEffect(() => {
     const controller = new AbortController();
@@ -65,12 +68,15 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   const range = result?.range;
   const transition = result?.direction === 1 ? "forward" : result?.direction === -1 ? "backward" : "fade";
   const list = useRef<HTMLDivElement>(null);
+  const prior = useRef({ label: range?.label, kind });
   const label = range?.label;
   useLayoutEffect(() => {
     const node = list.current;
-    if (!node || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const x = node.dataset.period === label ? 0 : -(result?.direction ?? 0) * 10;
-    node.dataset.period = label;
+    const previous = prior.current;
+    prior.current = { label, kind };
+    if (!node || (previous.label === label && previous.kind === kind) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const order = (value: Kind) => filters.findIndex(([key]) => key === value);
+    const x = 14 * (previous.label === label ? Math.sign(order(kind) - order(previous.kind)) : result?.direction ?? 0);
     const animation = node.animate([
       { opacity: .4, transform: "translateX(" + x + "px)" },
       { opacity: 1, transform: "none" },
@@ -81,33 +87,36 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
   const arrow = "grid size-11 shrink-0 place-items-center rounded-full hover:bg-surface disabled:opacity-35";
   const loading = status === "loading";
   return (
-    <div className="grid min-w-0 grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_30%] lg:gap-x-6 xl:gap-x-10">
-      <h1 className="mb-2 text-2xl md:mb-5 md:text-3xl lg:col-span-2 font-bold tracking-tight">Riwayat</h1>
+    <div className="history grid min-w-0 grid-cols-1 items-start lg:grid-cols-[minmax(0,1fr)_30%] lg:gap-x-6 xl:gap-x-10">
+      <div className="mb-5 flex items-center gap-3 lg:col-span-2">
+        <h1 className="text-[34px] leading-tight tracking-tight">Riwayat</h1>
+        <LampuTema />
+      </div>
       <div className="@container min-w-0">
-        <div className="md:flex md:flex-wrap md:items-center md:justify-between md:gap-1">
-          <Segments value={period} label="Periode" className="grid grid-cols-3 rounded-full bg-border p-0.5 md:max-w-full md:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
+        <div className="grid grid-cols-1 gap-y-2 lg:flex lg:flex-wrap lg:items-center lg:justify-between lg:gap-1">
+          <Segments value={period} label="Periode" className="grid grid-cols-3 rounded-full bg-warm p-[3px] lg:max-w-full lg:[&>button]:px-1.5 @min-[600px]:[&>button]:px-3">
             {periods.map(([value, label]) => (
-              <button key={value} className={control} aria-pressed={value === period}
+              <button key={value} className={control + " px-2"} aria-pressed={value === period}
                 onClick={() => {
                   if (value !== period) reload(result && result.range.to < result.today ? date : "", value);
                 }}>{label}</button>
             ))}
           </Segments>
-          <div className="flex min-w-0 items-center justify-between md:flex-[1_1_11rem] md:justify-center">
+          <div className="flex min-w-0 items-center justify-center gap-1 lg:flex-[1_1_11rem]">
             <button aria-label="Periode sebelumnya" disabled={loading || !range || range.previous < "0001"} onClick={() => reload(range?.previous)} className={arrow}>
               <svg width="20" height="20" aria-hidden="true"><path d="m12 4-6 6 6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
             </button>
-            <h2 key={range?.label} data-motion={transition} className="text-center font-display text-[15px] font-semibold md:text-[13px] @min-[600px]:text-[15px]">{range?.label}</h2>
+            <h2 key={range?.label} data-motion={transition} aria-live="polite" className="min-w-0 text-center text-sm font-medium max-lg:w-44 lg:text-[13px]">{range?.label ?? <Skeleton className="mx-auto h-4 w-28 max-w-full" />}</h2>
             <button aria-label="Periode berikutnya" disabled={loading || !result || result.range.next > result.today} onClick={() => reload(range?.next)} className={arrow}>
               <svg width="20" height="20" aria-hidden="true"><path d="m8 4 6 6-6 6" stroke="currentColor" strokeWidth="2" fill="none" /></svg>
             </button>
           </div>
-          <Segments value={kind} label="Jenis transaksi" className="flex gap-1 overflow-x-auto max-md:[&>button]:flex-1 max-md:[&>button]:px-1 [scrollbar-width:none] md:hidden @min-[780px]:flex">
+          <Segments value={kind} label="Jenis transaksi" className="history-filters flex min-w-0 gap-1 overflow-x-auto overscroll-x-contain [scrollbar-width:none] lg:@max-[780px]:hidden">
             {filters.map(([value, label]) => (
-              <button key={value} aria-pressed={value === kind} onClick={() => setKind(value)} className={control + " border border-border aria-pressed:border-transparent"}>{label}</button>
+              <button key={value} aria-pressed={value === kind} onClick={() => setKind(value)} className={control + " px-3.5 lg:px-2"}>{label}</button>
             ))}
           </Segments>
-          <label className="relative hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-border hover:border-text-primary focus-within:ring-2 md:flex @min-[780px]:hidden">
+          <label className="relative hidden min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border border-border hover:border-text-primary focus-within:ring-2 lg:@max-[780px]:flex">
             <svg aria-hidden="true" className="pointer-events-none absolute @min-[570px]:hidden" width="18" height="18" viewBox="0 0 18 18" stroke="currentColor" strokeWidth="1.7">
               <path d="M1 4h16M4 9h10M7 14h4" />
             </svg>
@@ -127,7 +136,7 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
         <>
           <Summary rows={rows} kind={kind} busy={loading} />
           <div aria-busy={loading} inert={loading} className="fresh min-w-0 overflow-x-clip pb-6 lg:col-start-1">
-            <div ref={list} className="flow-root min-h-[max(18rem,50dvh)]">
+            <div ref={list} className="flow-root min-h-[max(24rem,60dvh)]">
               {!rows.length && <p role="status" className="border-t border-border py-12 text-center text-sm text-text-secondary">
                 Belum ada {kind === "all" ? "transaksi" : filters.find(([key]) => key === kind)?.[1].toLowerCase()} pada {range?.label}.
               </p>}
@@ -136,34 +145,45 @@ function HistoryView({ ym, initial }: { ym: string; initial: Kind }) {
           </div>
         </>
       )}
+      {notice && <Toast dismiss={() => setNotice("")}>{notice}</Toast>}
       {editing && <EditDialog item={editing} close={() => setEditing(undefined)}
-        saved={() => { setEditing(undefined); reload(); }} />}
+        saved={message => { setNotice(message ?? ""); setEditing(undefined); reload(); }} />}
     </div>
   );
 }
 
-function Summary({ rows, kind, busy }: { busy: boolean; rows: Transaction[]; kind: Kind }) {
+function Summary({ rows, kind, busy }: { busy: boolean; rows: HistoryItem[]; kind: Kind }) {
   const { income, expense, adjustment, net } = totals(rows);
   const categories = byCategory(rows.filter(row => row.kind === "expense")
     .map(row => ({ categoryId: row.categoryId, name: row.name, amount: BigInt(row.amount) })));
   return (
-    <aside aria-busy={busy} aria-label="Ringkasan periode" className="fresh py-3 lg:sticky lg:top-8 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto lg:rounded-[28px] lg:border lg:border-border lg:bg-surface lg:p-5 xl:p-7">
-      <h2 className="mb-5 hidden text-base font-semibold lg:block">Ringkasan {kind === "all" ? "periode" : filters.find(([key]) => key === kind)?.[1].toLowerCase()}</h2>
-      <dl className="grid grid-cols-[repeat(auto-fit,minmax(min(100%,8rem),1fr))] gap-2 sm:grid-cols-4 lg:grid-cols-1 lg:gap-4">
-        {[["Pemasukan", formatRupiah(income)], ["Pengeluaran", formatRupiah(expense)],
-          ["Penyesuaian", signed(adjustment)], ["Bersih", signed(net)]].map(([label, amount]) => (
-          <div key={label} className="lg:flex lg:flex-wrap lg:items-baseline lg:justify-between lg:gap-1 lg:last:border-t lg:last:border-border lg:last:pt-4">
-            <dt className="text-xs text-text-secondary">{label}</dt>
-            <dd className={"font-display text-sm font-semibold wrap-anywhere xl:text-base " + (label === "Pemasukan" ? "text-income" : "")}>{amount}</dd>
-          </div>
-        ))}
-      </dl>
+    <aside ref={reveal} data-reveal aria-busy={busy} aria-label="Ringkasan periode" className="mt-4 mb-7 min-w-0 motion-safe:transition-opacity lg:sticky lg:my-0 lg:top-8 lg:col-start-2 lg:row-start-2 lg:row-span-2 lg:max-h-[calc(100dvh-4rem)] lg:overflow-y-auto">
+      <div className="history-summary">
+        <h2 className="mb-4 hidden text-[15px] font-semibold lg:block">Ringkasan {kind === "all" ? "periode" : filters.find(([key]) => key === kind)?.[1].toLowerCase()}</h2>
+        <dl>
+          {[
+            ["Pemasukan", formatRupiah(income), "M13 3 3 13m0-8v8h8", "text-hero-income"],
+            ["Pengeluaran", formatRupiah(expense), "M3 13 13 3M5 3h8v8", "text-(--nav-active)"],
+            ["Penyesuaian", signed(adjustment), "M2 5h12l-3-3m3 9H2l3 3", "text-hero-label"],
+            ["Bersih", signed(net), "M2 6h12M2 10h12", "text-white"],
+          ].map(([label, amount, icon, tone]) => (
+            <div key={label} ref={reveal} data-reveal="row">
+              <dt className="flex items-center gap-1.5 text-xs font-medium text-hero-label">
+                <svg className={tone} width="14" height="14" viewBox="0 0 16 16" fill="none" stroke="currentColor"
+                  strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={icon} /></svg>
+                {label}
+              </dt>
+              <dd className={"large-number mt-1 tracking-tight wrap-anywhere " + (label === "Pemasukan" ? "text-hero-income" : "")}>{amount}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
       {categories.length > 0 && (
-        <div className="mt-6 hidden border-t border-border pt-5 lg:block">
+        <div className="mt-4 hidden rounded-[24px] border border-border bg-surface px-5 py-4 lg:block">
           <h3 className="mb-3 text-sm font-semibold">Pengeluaran per kategori</h3>
-          <dl className="space-y-2 text-xs">
+          <dl className="divide-y divide-border text-[13px]">
             {categories.map(({ categoryId, name, amount }) => (
-              <div key={categoryId} className="flex flex-wrap justify-between gap-1 wrap-anywhere">
+              <div ref={reveal} data-reveal="row" key={categoryId} className="flex flex-wrap justify-between gap-1 py-2 wrap-anywhere">
                 <dt className="text-text-secondary">{name}</dt>
                 <dd className="font-display font-medium">{formatRupiah(amount)}</dd>
               </div>
@@ -175,7 +195,7 @@ function Summary({ rows, kind, busy }: { busy: boolean; rows: Transaction[]; kin
   );
 }
 
-type ListProps = { rows: Transaction[]; edit: (item: Transaction) => void };
+type ListProps = { rows: HistoryItem[]; edit: (item: HistoryItem) => void };
 
 function List({ rows, annual, edit }: ListProps & { annual: boolean }) {
   const [limit, setLimit] = useState(batch);
@@ -183,10 +203,10 @@ function List({ rows, annual, edit }: ListProps & { annual: boolean }) {
     <>
       {groups(rows, annual).map(({ date, items, offset, income, expense, net }) => {
         if (annual) return (
-          <details key={date} className="border-b border-border">
-            <summary className="cursor-pointer py-4 text-sm font-semibold hover:underline">
+          <details ref={reveal} data-reveal key={date} className="border-b border-border">
+            <summary className="large-number min-h-11 cursor-pointer py-4 text-xl">
               {monthLabel(date)}
-              <span className="mt-1 flex flex-wrap justify-between gap-1 font-display text-xs font-medium">
+              <span className="mt-1 flex flex-wrap justify-between gap-1 font-display text-xs font-medium text-text-secondary">
                 <span className="text-income">Masuk {formatRupiah(income)}</span>
                 <span>Keluar {formatRupiah(expense)}</span>
               </span>
@@ -197,10 +217,10 @@ function List({ rows, annual, edit }: ListProps & { annual: boolean }) {
         if (offset >= limit) return null;
         const visible = items.slice(0, limit - offset);
         return (
-          <section key={date} className="mt-4 first:mt-1 lg:mt-7 lg:first:mt-7">
-            <header className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-2">
-              <h3 className="text-[15px] font-semibold">{getDayNameIndo(date)}, {formatDateIndo(date)}</h3>
-              <span className="font-display text-[13px] font-medium text-text-secondary"><span className="sr-only">Subtotal </span>{signed(net)}</span>
+          <section ref={reveal} data-reveal key={date} className="mt-8 first:mt-0 lg:first:mt-7">
+            <header className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-3">
+              <h3 className="large-number text-[22px] leading-7">{getDayNameIndo(date)}, {formatDateIndo(date)}</h3>
+              <span className="rounded-full bg-warm px-3 py-1 text-xs font-semibold wrap-anywhere"><span className="sr-only">Subtotal </span>{signed(net)}</span>
             </header>
             <Rows offset={offset} rows={visible} edit={edit} />
           </section>

@@ -1,3 +1,5 @@
+import { and, between, eq } from "drizzle-orm";
+import { fundTransfers as t } from "@/db/schema";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import { getTodayInTimezone } from "@/lib/format";
@@ -28,8 +30,12 @@ export async function GET(request: Request) {
     const date = parsed.data.date ?? today;
     if (date > today) return Response.json({ error: "Tanggal di masa depan" }, { status: 400 });
     const range = periodRange(parsed.data.period, date);
-    const rows = await db.batch([...transactionQueries(userId, range.from, range.to, true)]);
-    return summaryResponse({ today, range, transactions: mergeTransactions(...rows, true) });
+    const [expenses, incomes, adjustments, transfers] = await db.batch([
+      ...transactionQueries(userId, range.from, range.to, true),
+      db.select({ id: t.id, date: t.date, createdAt: t.createdAt, amount: t.amount, note: t.note, from: t.from, to: t.to })
+        .from(t).where(and(eq(t.userId, userId), between(t.date, range.from, range.to))),
+    ]);
+    return summaryResponse({ today, range, transactions: mergeTransactions(expenses, incomes, adjustments, true, transfers) });
   } catch {
     return Response.json({ error: "Gagal memuat riwayat" }, { status: 500 });
   }

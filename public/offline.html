@@ -3,23 +3,31 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f5f5f7">
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0b0b0d">
+  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f3efe8">
+  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#0f0e0c">
   <title>Kamu sedang offline | Kashflow</title>
+  <script>
+    const mode = document.cookie.match(/(?:^|; *)tema=(terang|gelap)(?:;|$)/)?.[1];
+    if (mode) {
+      document.documentElement.dataset.tema = mode;
+      document.querySelectorAll('meta[name="theme-color"]').forEach(meta => {
+        meta.content = mode === "gelap" ? "#0f0e0c" : "#f3efe8";
+      });
+    }
+  </script>
   <style>
-    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:#f5f5f7; color:#111; font:1rem/1.55 system-ui,sans-serif }
+    @font-face { font-family:Hanken; src:url(/fonts/hanken-grotesk-latin-wght-normal.woff2); font-weight:100 900 }
+    @font-face { font-family:Instrument; src:url(/fonts/instrument-serif-latin-400-normal.woff2) }
+    html { color-scheme:light dark }
+    html[data-tema=gelap] { color-scheme:dark }
+    html[data-tema=terang] { color-scheme:light }
+    body { margin:0; min-height:100dvh; display:grid; place-items:center; background:light-dark(#f3efe8,#0f0e0c); color:light-dark(#16130f,#f4efe6); font:1rem/1.55 Hanken,system-ui,sans-serif }
     main { max-width:23rem; padding:1.5rem; text-align:center }
-    img { display:block; margin:auto }
-    h1 { margin:1.5rem 0 .5rem; font-size:clamp(1.45rem,6vw,1.875rem); letter-spacing:-.045em }
-    p { margin:0 auto 1.75rem; color:#626268 }
-    button { min-height:48px; border:0; border-radius:99px; padding:0 2rem; background:#111; color:white; font:600 .94rem system-ui; cursor:pointer }
+    h1 { font-family:Instrument,Georgia,serif; font-weight:400; margin:0 0 .5rem; font-size:clamp(1.45rem,6vw,1.875rem); letter-spacing:-.045em }
+    p { margin:0 auto 1.75rem; color:light-dark(#6e675d,#a39b8e) }
+    button { min-height:48px; border:0; border-radius:99px; padding:0 2rem; background:light-dark(#16130f,#f4efe6); color:light-dark(#f3efe8,#0f0e0c); font:600 .94rem Hanken,system-ui; cursor:pointer }
     button:hover { opacity:.86 }
     button:focus-visible { outline:3px solid currentColor; outline-offset:-6px }
-    @media(prefers-color-scheme:dark) {
-      body { background:#0b0b0d; color:white }
-      p { color:#a8a8b0 }
-      img,button { filter:invert(1) }
-    }
     @media(prefers-reduced-motion:no-preference) {
       button { transition:transform 120ms,opacity 120ms }
       button:active { transform:scale(.97) }
@@ -28,7 +36,6 @@
 </head>
 <body>
   <main>
-    <img src="/kashflow-192.png" width="56" height="56" alt="Kashflow">
     <h1>Kamu sedang offline</h1>
     <p>Kashflow butuh koneksi internet untuk mencatat dan menampilkan transaksi. Periksa koneksimu, lalu coba lagi.</p>
     <button type="button" onclick="window.top.location.reload()">Coba lagi</button>

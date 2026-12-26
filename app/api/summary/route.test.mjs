@@ -37,12 +37,12 @@ beforeEach(() => {
       source TEXT DEFAULT 'bonus', note TEXT, created_at TEXT DEFAULT '2024-02-01T00:00:00Z');
     CREATE TABLE expenses (id INTEGER PRIMARY KEY, user_id TEXT, amount INTEGER, spent_on TEXT,
       type TEXT, category_id INTEGER, note TEXT, created_at TEXT DEFAULT '2024-02-01T00:00:00Z');
-    CREATE TABLE categories (id INTEGER PRIMARY KEY, user_id TEXT, name TEXT, is_archived INTEGER);
+    CREATE TABLE categories (id INTEGER PRIMARY KEY, user_id TEXT, name TEXT, is_archived INTEGER, icon TEXT DEFAULT 'tag');
     CREATE TABLE balance_adjustments (user_id TEXT, delta INTEGER, adjusted_on TEXT,
       id INTEGER PRIMARY KEY, app_total INTEGER DEFAULT 100, actual_total INTEGER DEFAULT 90,
       created_at TEXT DEFAULT '2024-02-01T00:00:00Z');
     INSERT INTO settings VALUES ('B','UTC',900000,0), ('A','Asia/Jayapura',1000,1);
-    INSERT INTO categories VALUES (1,'A','Makan',0),(2,'A','Film',1),(3,'B','Privat',0);
+    INSERT INTO categories(id,user_id,name,is_archived) VALUES (1,'A','Makan',0),(2,'A','Film',1),(3,'B','Privat',0);
     INSERT INTO incomes (user_id,amount,received_on) VALUES
       ('B',900000,'2024-02-29'),('A',500,'2023-12-31'),('A',400,'2024-02-29');
     INSERT INTO expenses (user_id,amount,spent_on,type,category_id) VALUES
@@ -92,7 +92,7 @@ it.each([true, false])("matches phase 3 with carryOver=%s", async (carryOver) =>
   });
   expect(result.byDay).toHaveLength(29);
   expect(result.byDay[8].amount).toBe(40);
-  expect(result.recentTransactions.map((row) => row.amount)).toEqual([20, 400, -10, 25, 15]);
+  expect(result.recentTransactions.map((row) => row.amount)).toEqual([20, 400, -10, 25, 15, 30, 10]);
 });
 
 it.each([[], [300], [-300], [500, -300, 20], [70, -70]].map(deltas => [deltas]))(
@@ -109,14 +109,14 @@ it.each([[], [300], [-300], [500, -300, 20], [70, -70]].map(deltas => [deltas]))
   },
 );
 
-it("includes all three kinds beyond the five most recent entries only on request", async () => {
+it("includes all three kinds beyond the ten most recent entries only on request", async () => {
   for (let i = 0; i < 6; i++) {
     database.exec("INSERT INTO incomes(user_id,amount,received_on) VALUES ('A',1,'2024-02-02')");
   }
   const regular = await report("month?ym=2024-02");
   const history = await report("month?ym=2024-02&history=1");
   expect(regular.transactions).toBeUndefined();
-  expect(history.transactions.slice(0, 5)).toEqual(regular.recentTransactions);
+  expect(history.transactions.slice(0, 10)).toEqual(regular.recentTransactions);
   expect(history.transactions).toHaveLength(13);
   expect(history.transactions.filter(t => t.kind === "adjustment")).toMatchObject([
     { appTotal: 100, actualTotal: 90, delta: -10, date: "2024-02-28" },
