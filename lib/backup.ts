@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { createCategorySchema } from "./category-validation";
-import { settingsSchema } from "./settings";
-import { categoryIdSchema, createExpenseSchema, createIncomeSchema, isoDateSchema, rupiahAmountSchema } from "./transaction-validation";
+import { allocationOf, allocationSchema, settingsSchema } from "./settings";
+import { categoryIdSchema, createExpenseSchema, createIncomeSchema, isoDateSchema, rupiahAmountSchema, transferSchema } from "./transaction-validation";
 
 export const maxBackupBytes = 4 * 1024 * 1024;
 export const maxBackupRows = 20000;
@@ -27,7 +27,7 @@ const adjustment = z.strictObject({
   adjustedOn: date, createdAt: timestamp, delta: integer.pipe(z.int()),
   appTotal: integer.pipe(z.int()), actualTotal: integer.pipe(z.int().nonnegative()),
 });
-const schema = z.strictObject({
+const legacy = z.strictObject({
   app: z.literal("Kashflow"), version: z.literal(1), createdAt: timestamp,
   data: z.strictObject({
     settings: z.strictObject({ ...settingsSchema.shape, openingBalance: integer }).pipe(settingsSchema),
@@ -36,7 +36,19 @@ const schema = z.strictObject({
   }),
 });
 
-export type Backup = z.infer<typeof schema>;
+const current = legacy.extend({
+  version: z.literal(2),
+  data: legacy.shape.data.extend({
+    settings: z.strictObject({ ...settingsSchema.shape, openingBalance: integer, openingAllocation: allocationSchema })
+      .pipe(settingsSchema.safeExtend({ openingAllocation: allocationSchema })),
+    incomes: z.array(income.extend({ allocation: allocationSchema })),
+    adjustments: z.array(adjustment.extend({ allocation: allocationSchema })),
+    transfers: z.array(z.strictObject({ ...transferSchema.shape, amount, date, createdAt: timestamp })
+      .refine(row => row.from !== row.to)),
+  }),
+});
+
+export type Backup = z.infer<typeof current>;
 
 export function parseBackup(text: string): { backup: Backup } | { error: string } {
   if (new TextEncoder().encode(text).length > maxBackupBytes) return { error: sizeError };
@@ -47,11 +59,11 @@ export function parseBackup(text: string): { backup: Backup } | { error: string 
     return { error: "File JSON tidak dapat dibaca. Pilih cadangan Kashflow yang utuh." };
   }
   if (input?.app !== "Kashflow") return { error: "Pilih file cadangan Kashflow." };
-  if (input.version !== 1) return { error: "Versi cadangan ini belum didukung." };
+  if (input.version !== 1 && input.version !== 2) return { error: "Versi cadangan ini belum didukung." };
   const data = input.data;
-  const lists = [data?.categories, data?.expenses, data?.incomes, data?.adjustments];
+  const lists = [data?.categories, data?.expenses, data?.incomes, data?.adjustments, data?.transfers];
   if (lists.reduce((n, list) => n + (Array.isArray(list) ? list.length : 0), 0) > maxBackupRows) return { error: rowsError };
-  const parsed = schema.safeParse(input);
+  const parsed = (input.version === 1 ? legacy : current).safeParse(input);
   if (!parsed.success) {
     const field = parsed.error.issues[0].path.at(-1);
     if (field === "amount") return { error: "Nominal transaksi harus berupa rupiah bulat positif." };
@@ -62,5 +74,13 @@ export function parseBackup(text: string): { backup: Backup } | { error: string 
   if (ids.size !== categories.length || expenses.some(e => !ids.has(e.categoryId))) {
     return { error: "Ada kategori yang hilang atau ID kategori ganda di dalam cadangan." };
   }
-  return { backup: parsed.data };
+  if (parsed.data.version === 2) return { backup: parsed.data };
+  const old = parsed.data.data;
+  const allocation = allocationOf(old.settings);
+  return { backup: { ...parsed.data, version: 2, data: {
+    ...old, settings: { ...old.settings, openingAllocation: allocation },
+    incomes: old.incomes.map(row => ({ ...row, allocation })),
+    adjustments: old.adjustments.map(row => ({ ...row, allocation })),
+    transfers: [],
+  } } };
 }

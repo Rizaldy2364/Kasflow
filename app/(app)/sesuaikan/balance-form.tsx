@@ -13,9 +13,9 @@ import { useMonthSummary } from "@/lib/use-month-summary";
 function Difference({ delta }: { delta: number }) {
   if (delta === 0) return <span>Tidak ada selisih</span>;
   return (
-    <span className={delta > 0 ? "text-income" : "text-[#bc3039] dark:text-danger"}>
+    <span className={delta > 0 ? "text-income" : "text-danger"}>
       {delta > 0 ? "Bertambah" : "Berkurang"}{" "}
-      <strong className="font-display text-lg font-semibold">{formatRupiah(Math.abs(delta))}</strong>
+      <strong className="font-display text-lg font-semibold">{delta > 0 ? "+" : "−"}{formatRupiah(Math.abs(delta))}</strong>
     </span>
   );
 }
@@ -29,6 +29,7 @@ export function BalanceForm() {
   const [status, setStatus] = useState<"idle" | "saving" | "error">("idle");
   const saving = status === "saving";
   const current = result && result !== "error" ? Number(result.summary.totalMoney) : null;
+  const total = result && result !== "error" ? formatRupiah(BigInt(result.summary.totalMoney)) : null;
   const actual = field.value;
   const delta = current !== null && actual !== null ? calcBalanceDelta(current, actual) : null;
   const tooLarge = [current, actual, delta].some(n => n !== null && !Number.isSafeInteger(n));
@@ -62,7 +63,7 @@ export function BalanceForm() {
 
   return (
     <>
-      <EntryForm header={<h1 className="text-lg font-semibold tracking-tight">Sesuaikan saldo</h1>}
+      <EntryForm header={<h1 className="text-[30px] leading-tight tracking-tight">Sesuaikan saldo</h1>}
         disabled={!canSave} submitLabel="Simpan"
         onSubmit={event => {
           event.preventDefault();
@@ -70,23 +71,24 @@ export function BalanceForm() {
           setStatus("idle");
           dialog.current?.showModal();
         }}>
-        <div>
-          <p className="text-[13px] text-text-secondary">Total uang di aplikasi</p>
+        <div className="@container border-b border-border pb-4">
+          <p className="text-xs tracking-[.14em] text-text-secondary uppercase">Total uang di aplikasi</p>
           {result === "error" ? (
             <div role="alert">
               Saldo gagal dimuat.{" "}
               <button type="button" onClick={retry} className="min-h-11 font-semibold hover:underline">Coba lagi</button>
             </div>
-          ) : result ? (
-            <p className="fresh mt-1 font-display text-2xl font-semibold wrap-anywhere">
-              {formatRupiah(BigInt(result.summary.totalMoney))}
+          ) : total ? (
+            <p className="fresh large-number mt-2 min-h-[58px] leading-[1.1] tracking-tight wrap-anywhere"
+              style={{ fontSize: `min(52px, ${Math.min(16, 166 / total.length)}cqw)` }}>
+              {total}
             </p>
-          ) : <Skeleton className="mt-1 h-8 w-44" />}
+          ) : <Skeleton className="mt-2 h-[58px] w-3/4" />}
         </div>
-        <RupiahField field={field} label="Jumlah uang sebenarnya" disabled={saving} />
+        <RupiahField prominent field={field} label="Jumlah uang sebenarnya" disabled={saving} />
         <div aria-live="polite" aria-atomic="true" className="flex flex-wrap items-baseline justify-between gap-2 border-b border-border pb-4">
           <span className="font-semibold">Selisih</span>
-          {tooLarge ? <span>Nominal terlalu besar.</span> : delta === null ? (
+          {tooLarge ? <span role="alert">Nominal terlalu besar.</span> : delta === null ? (
             <span className="text-text-secondary">Belum dihitung</span>
           ) : <Difference delta={delta} />}
         </div>
@@ -96,17 +98,17 @@ export function BalanceForm() {
       </EntryForm>
 
       <dialog onKeyDown={keepDialogFocus} ref={dialog} aria-labelledby="confirm-title" onCancel={event => { event.preventDefault(); if (!saving) void dismiss(); }}
-        className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
-        <h2 id="confirm-title" className="text-lg font-semibold tracking-tight">Sesuaikan saldo?</h2>
+        className="balance-confirm m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
+        <h2 id="confirm-title" className="large-number text-[28px] leading-tight">Sesuaikan saldo?</h2>
         {current !== null && actual !== null && delta !== null && !tooLarge && (
           <dl className="my-5 space-y-3 text-sm">
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <dt>Saldo lama</dt>
-              <dd className="font-display text-lg font-semibold">{formatRupiah(current)}</dd>
+              <dt>Total lama</dt>
+              <dd className="large-number text-2xl wrap-anywhere">{formatRupiah(current)}</dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
-              <dt>Saldo baru</dt>
-              <dd className="font-display text-lg font-semibold">{formatRupiah(actual)}</dd>
+              <dt>Total baru</dt>
+              <dd className="large-number text-2xl wrap-anywhere">{formatRupiah(actual)}</dd>
             </div>
             <div className="flex flex-wrap items-baseline justify-between gap-2 border-t border-border pt-3">
               <dt>Selisih</dt>

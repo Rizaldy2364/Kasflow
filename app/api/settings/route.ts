@@ -1,8 +1,8 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { settings } from "@/db/schema";
-import { db } from "@/lib/db";
-import { settingsSchema } from "@/lib/settings";
+import { db, withTransaction } from "@/lib/db";
+import { allocationOf, settingsPatchSchema, settingsSchema } from "@/lib/settings";
 import { requireApiSession } from "@/lib/session";
 
 const noQuery = z.strictObject({});
@@ -36,9 +36,19 @@ async function handleSettings(request: Request, save: boolean) {
     if (save) {
       const body = await request.json().catch(() => undefined);
       if (body === undefined) return error("Format JSON tidak valid.");
-      const parsed = settingsSchema.safeParse(body);
+      const parsed = (request.method === "PATCH" ? settingsPatchSchema : settingsSchema).safeParse(body);
       if (!parsed.success) return error(parsed.error.issues[0].message);
-      [row] = await db.update(settings).set(parsed.data).where(owner).returning(fields);
+      return await withTransaction(async tx => {
+        const [previous] = await tx.select(fields).from(settings).where(owner).for("update");
+        if (!previous) return error("Pengaturan tidak ditemukan.", 404);
+        const next = settingsSchema.safeParse({ ...previous, ...parsed.data });
+        if (!next.success) return error(next.error.issues[0].message);
+        const [saved] = await tx.update(settings).set({
+          ...parsed.data,
+          ...(next.data.openingBalance !== previous.openingBalance && { openingAllocation: allocationOf(next.data) }),
+        }).where(owner).returning(fields);
+        return Response.json({ settings: saved }, { headers: { "Cache-Control": "private, no-store" } });
+      });
     } else {
       const [record] = await db.select({ ...fields, lastBackupAt: settings.lastBackupAt }).from(settings).where(owner);
       if (record) {
@@ -61,3 +71,5 @@ export function GET(request: Request) {
 export function PUT(request: Request) {
   return handleSettings(request, true);
 }
+
+export { PUT as PATCH };

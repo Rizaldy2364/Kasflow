@@ -1,33 +1,40 @@
 # Desain – Aplikasi Pencatat Pengeluaran Harian
  
-Versi 0.1 · Mengikuti PRD v0.1 · Status: Beranda sudah dibuat sebagai mockup, layar lain belum.
+Tampilan v5 - R2
  
 ## 1. Arah Desain
  
 - **Gaya:** Material You, elegan, minimalis, tetap cool.
-- **Referensi warna:** dua foto dashboard dari pengguna. Foto 1 gelap dengan aksen hijau, foto 2 terang dengan aksen oranye dan hitam.
+- **Referensi warna** mengikuti mockup Beranda v5 di `mockup/beranda-v5-mockup.html`.
 - **Ukuran layar acuan:** HP, lebar 390 px.
-- **Mode:** terang sebagai bawaan; mode gelap aktif otomatis mengikuti pengaturan HP.
+- **Mode** mengikuti sistem secara bawaan. Pilihan Terang atau Gelap tersimpan dalam cookie tema yang dibaca server.
 - **Satu kalimat:** angka uang adalah bintangnya, warna oranye hanya muncul untuk hal yang perlu diperhatikan.
  
 ## 2. Warna
  
 | Peran | Mode terang | Mode gelap |
 |---|---|---|
-| Latar | `#F5F5F7` | `#0B0B0D` |
-| Kartu / permukaan | `#FFFFFF` | `#1A1A1D` |
-| Kartu utama (hero) | `#111111` | `#1A1A1D` dengan garis `#2A2A2F` |
-| Teks utama | `#111111` | `#FFFFFF` |
-| Teks sekunder | `#6B6B70` | `#A8A8B0` |
-| Garis pemisah | `#E4E4E8` | `#2A2A2F` |
-| Aksen utama (oranye) | `#EF6032` | `#F26B3A` |
-| Pemasukan / naik | `#1B7F55` | `#3DDC97` |
-| Peringatan / turun | `#CE363D` | `#FF6B6B` |
-| Batas kontrol dan kurva kosong | `#808087` | `#777780` |
-| Penanda hiburan pada latar abu-abu | `#E05323` | `#F26B3A` |
-| Latar tombol bahaya dengan teks hitam | `#E5484D` | `#FF6B6B` |
- 
-Nilai hex adalah perkiraan dari foto referensi dan boleh disesuaikan.
+| Latar (`--bg`) | `#F3EFE8` | `#0F0E0C` |
+| Permukaan (`--surface`) | `#FBF9F5` | `#181613` |
+| Kartu utama (`--hero-bg`) | `#16130F` | `#181613` |
+| Garis kartu utama (`--hero-border`) | `#16130F` | `#2A2723` |
+| Teks utama (`--text-primary`) | `#16130F` | `#F4EFE6` |
+| Teks sekunder (`--text-secondary`) | `#6E675D` | `#A39B8E` |
+| Garis pemisah (`--border`) | `#DDD6CA` | `#2A2723` |
+| Batas kontrol dan kurva kosong (`--control`) | `#777065` | `#91897C` |
+| Penanda di atas garis (`--marker`) | `#D04E1A` | `#FF7440` |
+| Oranye dekoratif (`--orange`) | `#F2602A` | `#FF7440` |
+| Oranye aksi dan grafik (`--accent`) | `#E85923` | `#FF7440` |
+| Oranye lembut (`--accent-soft`) | `#F9DCCD` | `#3A2418` |
+| Pemasukan (`--income`) | `#2E7A57` | `#5FD3A0` |
+| Hijau lembut (`--income-soft`) | `#D8E8DC` | `#17301F` |
+| Abu hangat (`--warm`) | `#E6E0D4` | `#26231F` |
+| Tabungan (`--saving`) | `#668E1D` | `#B4DB4E` |
+| Bohlam (`--bulb`) | `#FFC24A` | `#5A5346` |
+| Peringatan (`--danger`) | `#B52F36` | `#FF6B6B` |
+| Tombol bahaya dengan teks hitam (`--danger-fill`) | `#E5484D` | `#FF6B6B` |
+
+Pada latar terang, oranye acuan hanya mencapai 2,83:1, hijau pemasukan 4,48:1 dan hijau tabungan 2,92:1. Gunakan nilai tabel untuk aksi, angka dan grafik.
  
 ### Arti warna
  
@@ -44,14 +51,17 @@ Oranye dipakai sedikit. Kalau semuanya oranye, tidak ada yang menonjol.
  
 | Elemen | Font | Ukuran / berat |
 |---|---|---|
-| Angka total uang | Space Grotesk | 44 px / 700, letter-spacing −1.5 px |
-| Angka pemasukan, pengeluaran | Space Grotesk | 18 px / 600 |
-| Nominal di daftar | Space Grotesk | 15 px / 600 |
-| Judul bagian | Inter | 15 px / 600 |
-| Isi dan nama transaksi | Inter | 14 px / 500 |
-| Label | Inter | 12–13 px / 400–500 |
-| Keterangan kecil | Inter | 11 px |
- 
+| Angka total uang | Instrument Serif | hingga 52 px di Beranda, 400, letter-spacing −1 px |
+| Angka pemasukan, pengeluaran | Hanken Grotesk | 18 px / 600 |
+| Nominal di daftar | Hanken Grotesk | 15 px / 600 |
+| Judul utama | Instrument Serif | 400, ukuran mengikuti layar |
+| Judul bagian | Hanken Grotesk | 15 px / 600 |
+| Isi dan nama transaksi | Hanken Grotesk | 14 px / 500 |
+| Label | Hanken Grotesk | 12–13 px / 400–500 |
+| Keterangan kecil | Hanken Grotesk | 11 px |
+
+Gunakan angka tabular untuk nominal kecil. Muat font lokal melalui next/font, dengan Georgia dan system-ui sebagai cadangan.
+
 Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, `215rb` untuk label singkat di grafik.
  
 ## 4. Bentuk dan Jarak
@@ -63,11 +73,11 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
  
 ## 5. Komponen Utama
  
-- **Kartu hero (Beranda):** total uang yang dimiliki, saldo bulan ini, bar kepentingan vs hiburan, pemasukan dan pengeluaran. Tombol kecil "Sesuaikan" untuk fitur Sesuaikan saldo.
-- **Grafik per hari:** batang abu-abu, hanya hari paling boros yang oranye dan diberi label nominal.
-- **Daftar transaksi:** penanda kotak kecil di kiri (oranye hiburan, hitam kepentingan, hijau pemasukan), nama, tipe dan hari, nominal di kanan.
-- **Tombol Catat:** pil oranye melayang di kanan bawah, teks hitam.
-- Navigasi bawah dan sidebar memuat Beranda, Riwayat, Laporan, dan Akun. Ikon Akun berupa siluet orang dalam lingkaran. Teks tebal dan titik oranye menandai Akun juga saat membuka Pengaturan.
+- Di Beranda, layar pembuka menampilkan K dan Kashflow selama 1,5 detik sambil data dimuat. Sapaan mengikuti zona waktu pengguna. Lampu tema ada di Beranda, Riwayat, Laporan, Akun dan Pengaturan.
+- Total uang menjadi fokus utama. Bulan dan tahun berada di kanan label. Saldo awal bulan, saldo bulan ini, Sesuaikan, perbandingan jenis pengeluaran dan statistik tampil di bawahnya.
+- Grafik harian berada di kartu terpisah. Kurva mengikuti nilai asli dengan penanda oranye dan nominal pada tanggal tertinggi. Ketuk, arahkan kursor atau gunakan tombol panah untuk membaca titik. Esc menutup keterangan.
+- Transaksi terakhir berisi maksimal sepuluh baris dengan ikon kategori. Area setinggi lima baris dapat digulir sendiri. Penyesuaian hanya dapat diubah lewat Riwayat.
+- Di bawah 1024 px, navigasi pil menampilkan nama tab aktif. Tombol + menawarkan Catat pengeluaran dan Tambah dana. Pada 1024 px ke atas, pertahankan dua kolom, sidebar dan tombol Catat.
  
 ## 6. Daftar Layar
  
@@ -77,15 +87,15 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
 | Daftar | Nama, email, kata sandi | Belum |
 | Verifikasi OTP | Masukkan kode 6 digit dari email, tombol Kirim ulang | Belum |
 | Lupa kata sandi | Isi email, kirim link reset | Belum |
-| **Beranda** | Ringkasan bulan ini | **Mockup v2 selesai** |
+| **Beranda** | Ringkasan bulan ini | R2 |
 | Catat pengeluaran | Nominal, kategori, tipe (otomatis dari kategori, bisa diubah), tanggal, catatan | Belum |
 | Catat pemasukan | Nominal, sumber (uang jajan, gaji, lainnya), tanggal, catatan | Belum |
 | Sesuaikan saldo | Ketik jumlah uang sebenarnya, lihat selisih | Belum |
 | Riwayat | Daftar semua transaksi, bisa difilter | Belum |
 | Laporan bulanan | Total, per kategori, per hari, hiburan vs kepentingan | Belum |
 | Laporan tahunan | Total setahun, grafik per bulan | Belum |
-| Akun | Profil, target anggaran, saldo awal, cadangan data dan pasang aplikasi (segera hadir), keluar | T8.1b |
-| Akun → Pengaturan | Zona waktu, jam setempat dan bawa sisa saldo | T8.1b |
+| Akun | Lampu, profil, target anggaran, saldo awal dan pasang aplikasi | R1 |
+| Akun → Pengaturan | Lampu, tampilan, zona waktu, saldo, cadangan data dan zona bahaya | R1 |
  
 ## 7. Aturan Supaya Tidak Terlihat Generik
  
@@ -103,6 +113,18 @@ Format angka: `Rp 1.050.000` untuk total, `−60.000` dan `+500.000` di daftar, 
 - Warna tidak jadi satu-satunya pembeda: penanda tipe selalu disertai teks (Hiburan, Kepentingan, Pemasukan).
 - Pakai tombol dan input asli dengan label; tombol berisi ikon saja diberi `aria-label`.
  
+Rasio terendah pada latar dan permukaan, diuji di `lib/contrast.test.ts`.
+
+| Elemen | Terang | Gelap |
+|---|---:|---:|
+| Teks utama | 16,16:1 | 15,77:1 |
+| Teks sekunder | 4,87:1 | 6,57:1 |
+| Pemasukan | 4,54:1 | 9,73:1 |
+| Peringatan | 5,35:1 | 6,51:1 |
+| Kontrol | 4,27:1 | 5,22:1 |
+| Oranye aksi | 3,11:1 | 6,73:1 |
+| Tabungan | 3,36:1 | 11,34:1 |
+
 ## 9. Langkah Berikutnya
  
 1. Mockup layar Catat pengeluaran dan Catat pemasukan.

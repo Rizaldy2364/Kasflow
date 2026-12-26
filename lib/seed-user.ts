@@ -11,6 +11,7 @@ export const DEFAULT_CATEGORIES = [
   { name: "Tagihan", defaultType: "needs", icon: "receipt" },
   { name: "Belanja Kebutuhan", defaultType: "needs", icon: "shopping-bag" },
   { name: "Hiburan", defaultType: "fun", icon: "film" },
+  { name: "Tabungan", defaultType: "savings", icon: "saving" },
   { name: "Lainnya", defaultType: "needs", icon: "tag" },
 ] as const;
 
@@ -30,6 +31,7 @@ export async function seedInitialUserData(
     .values({
       userId,
       timezone: validTimezone,
+      carryOver: true,
     })
     .onConflictDoNothing({ target: settings.userId });
 

@@ -3,23 +3,27 @@
 import { useCallback, useEffect, useId, useRef, useState } from "react";
 import { duration } from "./motion";
 
-export const HOLD_MS = 3000;
-const secondsRequired = HOLD_MS / 1000;
+export const HOLD_MS = 1000;
+const LONG_HOLD_MS = 3000;
 
 export type Deletion = {
   request: () => Promise<Response>;
   done: () => void;
   message?: string;
+  account?: boolean;
   restore?: boolean;
 };
 
 type Source = number | " " | "Enter";
 type Phase = "idle" | "holding" | "shrink" | "collect" | "fill" | "waiting" | "success" | "failure";
 
-export function HoldDelete({ request, done, restore, message = "Berhasil dihapus", lock }: Deletion & {
+export function HoldDelete({ request, done, restore, account, disabled, message = "Berhasil dihapus", lock }: Deletion & {
+  disabled?: boolean;
   lock: (busy: boolean) => void;
 }) {
-  const instruction = "Tahan " + secondsRequired + " detik untuk " + (restore ? "memulihkan" : "menghapus");
+  const holdMs = restore || account ? LONG_HOLD_MS : HOLD_MS;
+  const secondsRequired = holdMs / 1000;
+  const instruction = "Tahan " + secondsRequired + " detik untuk " + (restore ? "memulihkan" : account ? "menghapus akun" : "menghapus");
   const description = useId();
   const button = useRef<HTMLButtonElement>(null);
   const active = useRef<Source | null>(null);
@@ -60,9 +64,9 @@ export function HoldDelete({ request, done, restore, message = "Berhasil dihapus
 
   async function submit() {
     clearInterval(interval.current);
-    active.current = null;
     const node = button.current;
-    if (!node || node.closest("dialog")?.open === false) return;
+    if (!node || node.disabled || node.closest("dialog")?.open === false) return cancel();
+    active.current = null;
     lock(true);
     const result = request().then(response => response.ok ? "" :
       response.status === 429 ? "Tunggu satu menit." : restore ? "Pemulihan gagal." : "Gagal menghapus.",
@@ -100,22 +104,22 @@ export function HoldDelete({ request, done, restore, message = "Berhasil dihapus
   }
 
   function start(source: Source) {
-    if (active.current !== null || busy) return;
+    if (disabled || active.current !== null || busy) return;
     active.current = source;
     setPhase("holding");
     setSeconds(0);
-    interval.current = setInterval(() => setSeconds(n => n + 1), 1000);
-    timeout.current = setTimeout(submit, HOLD_MS);
+    if (secondsRequired > 1) interval.current = setInterval(() => setSeconds(n => n + 1), 1000);
+    timeout.current = setTimeout(submit, holdMs);
   }
 
   const status = success ? message : failed ? error + " Coba lagi." : busy ? (restore ? "Sedang memulihkan" : "Sedang menghapus") :
     holding ? (secondsRequired - seconds) + " detik lagi" : "";
 
   return (
-    <div className="relative flex-1" data-delete-phase={phase} data-restore={restore}>
-      <button ref={button} type="button" aria-describedby={description} aria-disabled={busy}
+    <div className="min-w-0" data-delete-phase={phase} data-restore={restore}>
+      <button ref={button} type="button" aria-describedby={description} disabled={disabled} aria-disabled={busy || !!disabled}
         aria-label={failed ? "Coba lagi" : instruction}
-        className="hold-delete relative grid w-full touch-none place-items-center rounded-full px-2 text-sm font-bold select-none hover:brightness-95"
+        className="hold-delete relative grid h-full w-full touch-none place-items-center rounded-full px-2 text-sm font-bold select-none hover:brightness-95 disabled:opacity-50"
         onContextMenu={e => e.preventDefault()}
         onPointerDown={e => {
           if (e.button !== 0 || e.isPrimary === false) return;
@@ -141,7 +145,7 @@ export function HoldDelete({ request, done, restore, message = "Berhasil dihapus
         <span aria-hidden="true" className="hold-track absolute inset-0 overflow-hidden rounded-full border border-danger">
           <span className="block size-full origin-left bg-danger opacity-40" data-holding={holding}
             style={{ transform: holding || busy ? "scaleX(1)" : "scaleX(0)",
-              transitionDuration: holding ? HOLD_MS + "ms" : "var(--exit)",
+              transitionDuration: holding ? holdMs + "ms" : "var(--exit)",
               transitionTimingFunction: holding ? "linear" : "ease-out" }} />
         </span>
         {!busy && <span aria-hidden="true" className="relative flex items-center justify-center gap-2">
@@ -150,9 +154,12 @@ export function HoldDelete({ request, done, restore, message = "Berhasil dihapus
               <circle cx="12" cy="12" r="10" /><path d="M12 6v8m0 2v2" />
             </svg>
             <span>{error} Coba lagi</span>
-          </> : holding ? status : instruction}
+          </> : holding ? status : <span>
+            {restore ? "Pulihkan" : account ? "Hapus akun" : "Hapus"}
+            <span className="block text-xs font-medium">Tahan {secondsRequired} detik</span>
+          </span>}
         </span>}
-        {busy && <span aria-hidden="true" className="invisible">{instruction}</span>}
+        {busy && <span aria-hidden="true" className="invisible">Tahan {secondsRequired} detik</span>}
         {busy && <span aria-hidden="true" className={"delete-icon absolute grid size-10 place-items-center rounded-full " +
           (success ? "bg-income text-bg" : restore ? "bg-text-primary text-bg" : "bg-danger-fill text-black")}>
           {(phase === "fill" || phase === "waiting") && <span className="delete-ring absolute -inset-1">
@@ -163,7 +170,7 @@ export function HoldDelete({ request, done, restore, message = "Berhasil dihapus
           </svg>
         </span>}
       </button>
-      {busy && <span aria-hidden="true" className="absolute top-full mt-3 grid h-12 w-full place-items-center">{status}</span>}
+      {busy && <span aria-hidden="true" className="absolute inset-y-0 left-0 grid w-[calc(50%-6px)] place-items-center text-center text-xs">{status}</span>}
       <span id={description} className="sr-only">{instruction}. Lepaskan untuk membatalkan.</span>
       <span role="status" aria-atomic="true" className="sr-only">{status}</span>
     </div>

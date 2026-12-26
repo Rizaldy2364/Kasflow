@@ -1,6 +1,7 @@
 import { getDayNameIndo } from "@/lib/format";
 
-export type ExpenseType = "needs" | "fun";
+import type { ExpenseType } from "./expense-types";
+export type { ExpenseType } from "./expense-types";
 
 export interface ExpenseEntry {
   amount: number;
@@ -63,21 +64,28 @@ export function calcTypeRatio<T extends Money = number>(
 ) {
   let needs = BigInt(0);
   let fun = BigInt(0);
+  let savings = BigInt(0);
 
   for (const item of expenses) {
     if (item.type === "fun") fun += BigInt(item.amount);
+    else if (item.type === "savings") savings += BigInt(item.amount);
     else needs += BigInt(item.amount);
   }
 
-  const total = needs + fun;
+  const total = needs + fun + savings;
   const sample = expenses[0]?.amount ?? 0;
-  const needsPct = total ? Math.round((Number(needs) / Number(total)) * 100) : 0;
+  // Round cumulative boundaries so the three widths sum to exactly 100%.
+  const percent = (part: bigint) => total ? Number((part * BigInt(100) + total / BigInt(2)) / total) : 0;
+  const needsPct = percent(needs);
+  const spentPct = percent(needs + fun);
   return {
     needsTotal: moneyLike(sample, needs),
     funTotal: moneyLike(sample, fun),
     total: moneyLike(sample, total),
     needsPct,
-    funPct: total ? 100 - needsPct : 0,
+    funPct: spentPct - needsPct,
+    savingsPct: total ? 100 - spentPct : 0,
+    savingsTotal: moneyLike(sample, savings),
   };
 }
 

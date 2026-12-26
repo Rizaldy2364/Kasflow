@@ -1,0 +1,375 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Kashflow – Mockup Beranda v5</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Hanken+Grotesk:wght@400;500;600;700&family=Instrument+Serif:ital@0;1&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F3EFE8; --surface:#FBF9F5; --ink:#16130F; --ink2:#6E675D; --line:#DDD6CA;
+  --orange:#F2602A; --orange-soft:#F9DCCD; --green:#2E7B57; --green-soft:#D8E8DC; --kep-soft:#E6E0D4;
+  --tab:#6B9A1E; --bulb:#FFC24A; --tips-bg:#16130F; --tips-ink:#F4EFE6; --tips-ink2:#A39B8E;
+  --nav-bg:#16130F; --nav-ink:#F4EFE6; --outer:#E7E2D9; color-scheme:light;
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-tema="terang"]){
+    --paper:#0F0E0C; --surface:#181613; --ink:#F4EFE6; --ink2:#A39B8E; --line:#2A2723;
+    --orange:#FF7440; --orange-soft:#3A2418; --green:#5FD3A0; --green-soft:#17301F; --kep-soft:#26231F;
+    --tab:#B4DB4E; --bulb:#5A5346; --tips-bg:#F4EFE6; --tips-ink:#16130F; --tips-ink2:#6E675D;
+    --nav-bg:#201D19; --outer:#050504; color-scheme:dark;
+  }
+}
+:root[data-tema="gelap"]{
+  --paper:#0F0E0C; --surface:#181613; --ink:#F4EFE6; --ink2:#A39B8E; --line:#2A2723;
+  --orange:#FF7440; --orange-soft:#3A2418; --green:#5FD3A0; --green-soft:#17301F; --kep-soft:#26231F;
+  --tab:#B4DB4E; --bulb:#5A5346; --tips-bg:#F4EFE6; --tips-ink:#16130F; --tips-ink2:#6E675D;
+  --nav-bg:#201D19; --outer:#050504; color-scheme:dark;
+}
+::view-transition-old(root),::view-transition-new(root){animation:none;mix-blend-mode:normal}
+::view-transition-old(root){z-index:1}::view-transition-new(root){z-index:2}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--outer);font-family:"Hanken Grotesk",system-ui,sans-serif;color:var(--ink);-webkit-font-smoothing:antialiased;font-variant-numeric:tabular-nums}
+.phone{position:relative;width:100%;max-width:390px;min-height:900px;margin:0 auto;background:var(--paper);overflow:hidden;padding:0 0 130px}
+.serif{font-family:"Instrument Serif",Georgia,serif;font-weight:400}
+h2{font-size:15px;font-weight:600}
+.rise{opacity:0;transform:translateY(12px)}
+.phone.go .rise{animation:rise .6s cubic-bezier(.2,.7,.2,1) forwards}
+@keyframes rise{to{opacity:1;transform:none}}
+@keyframes mun{to{opacity:1}}
+.reveal{opacity:0;transform:translateY(20px);transition:opacity .6s,transform .7s cubic-bezier(.2,.7,.2,1)}
+.reveal.in{opacity:1;transform:none}
+.rw{opacity:0;transform:translateX(-12px);transition:opacity .45s,transform .5s cubic-bezier(.2,.7,.2,1)}
+.rw.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rise,.reveal,.rw{opacity:1;transform:none;animation:none!important;transition:none}}
+
+/* header */
+header{display:flex;align-items:flex-start;justify-content:space-between;padding:22px 24px 4px;height:84px}
+.who{display:flex;align-items:center;gap:12px;padding-top:2px}
+.logo{position:relative;width:42px;height:42px;border-radius:13px;background:var(--ink);color:var(--paper);display:grid;place-items:center;font:400 28px/1 "Instrument Serif",serif;flex:none}
+.hd{animation:ring 4.2s 2.6s infinite}
+@keyframes ring{0%,70%,100%{box-shadow:0 0 0 0 rgba(242,96,42,0)}80%{box-shadow:0 0 0 7px rgba(242,96,42,.22)}95%{box-shadow:0 0 0 12px rgba(242,96,42,0)}}
+.hd:active{transform:rotate(-8deg) scale(.94);transition:transform .15s}
+.who small{display:block;font-size:12px;color:var(--ink2)}
+.who b{font-size:16px;font-weight:600}
+@media (prefers-reduced-motion:reduce){.hd{animation:none}}
+
+/* lampu tema */
+.lamp{position:relative;width:48px;height:46px;flex:none;touch-action:none;user-select:none;-webkit-user-select:none;outline:none}
+.lamp svg{width:48px;height:46px;overflow:visible}
+.lamp .bulb{fill:var(--bulb);transition:fill .4s}
+:root:not([data-tema="gelap"]) .lamp .bulb{filter:drop-shadow(0 0 5px var(--bulb))}
+@media (prefers-color-scheme:dark){:root:not([data-tema]) .lamp .bulb{filter:none}}
+.lamp .st{fill:none;stroke:var(--ink);stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.lamp .sh{fill:var(--ink)}
+.cord{position:absolute;left:-1px;top:19px;width:28px;height:12px;display:flex;justify-content:center;cursor:grab;transition:height .55s cubic-bezier(.3,1.8,.5,1)}
+.cord::before{content:"";width:2px;height:100%;background:var(--ink2);border-radius:2px}
+.bead{position:absolute;bottom:-9px;left:50%;width:10px;height:10px;margin-left:-5px;border-radius:50%;background:var(--orange)}
+.bead::after{content:"";position:absolute;inset:-14px}
+.lamp:focus-visible{outline:2px solid var(--orange);outline-offset:4px;border-radius:12px}
+
+/* total */
+.total{padding:20px 24px 0}
+.total .lbl{display:flex;justify-content:space-between;align-items:baseline;font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--ink2)}
+.total .lbl em{font-style:normal;font-size:12px;letter-spacing:.02em;text-transform:none}
+.total .angka{display:flex;align-items:baseline;gap:8px;margin:8px 0 6px}
+.total .rp{font-size:22px;color:var(--ink2)}
+.total .nilai{font-size:52px;line-height:1;letter-spacing:-1px}
+.total .sub{display:flex;align-items:center;justify-content:space-between;font-size:13px;color:var(--ink2)}
+.sesuaikan{min-height:44px;padding:0 4px;border:0;background:none;color:var(--ink);font:600 13px "Hanken Grotesk";text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--orange);text-decoration-thickness:2px}
+.pita{margin:18px 24px 0}
+.pita .bar{display:flex;height:6px;gap:3px}
+.pita .bar i{display:block;border-radius:6px}
+.pita .k{width:62%;background:var(--ink)} .pita .h{width:38%;background:var(--orange)}
+.pita .leg{display:flex;justify-content:space-between;margin-top:10px;font-size:12px;color:var(--ink2)}
+.pita .leg b{color:var(--ink);font-weight:600}
+.stat{display:grid;grid-template-columns:repeat(3,1fr);margin:24px 24px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.stat div{padding:14px 0 14px 14px;border-left:1px solid var(--line);font-size:12px;color:var(--ink2)}
+.stat div:first-child{padding-left:0;border-left:0}
+.stat span{display:block;margin-top:4px;font-size:15px;font-weight:600;color:var(--ink)}
+.stat .in span{color:var(--green)}
+
+/* dana per kategori */
+.dana{margin:28px 24px 0;padding:22px;border-radius:28px;background:var(--surface);border:1px solid var(--line)}
+.dana .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.seg{display:flex;padding:3px;border-radius:999px;background:var(--kep-soft)}
+.seg button{min-height:34px;padding:0 12px;border:0;border-radius:999px;background:none;color:var(--ink2);font:600 12px "Hanken Grotesk";cursor:pointer;transition:background .25s,color .25s}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.donut{position:relative;width:176px;height:176px;margin:20px auto 18px}
+.donut svg{width:100%;height:100%;transform:rotate(-90deg)}
+.donut circle{fill:none;stroke-width:15;stroke-linecap:round}
+.donut .s1{transition:stroke-dasharray 1.1s cubic-bezier(.4,0,.2,1)}
+.donut .mid{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.donut .mid small{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+.donut .mid b{font:400 27px "Instrument Serif",serif;margin-top:2px}
+.krow{padding:12px 0;border-top:1px solid var(--line)}
+.krow .a{display:flex;align-items:center;gap:10px;font-size:14px;font-weight:600}
+.krow .a i{width:10px;height:10px;border-radius:50%}
+.krow .a span{margin-left:auto}
+.krow .m{height:4px;margin:9px 0 6px;border-radius:4px;background:var(--kep-soft);overflow:hidden}
+.krow .m u{display:block;height:100%;border-radius:4px;text-decoration:none;transform-origin:left;transform:scaleX(0);transition:transform 1s .3s cubic-bezier(.4,0,.2,1)}
+.dana.in .m u{transform:none}
+.krow small{font-size:12px;color:var(--ink2)}
+
+/* kartu pengeluaran per hari */
+.grafik{margin:20px 24px 0;padding:20px 0 14px;border-radius:28px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.head{display:flex;align-items:baseline;justify-content:space-between}
+.grafik .head{padding:0 20px}
+.head small{font-size:12px;color:var(--ink2)}
+.kurva{position:relative;height:150px;margin-top:14px}
+.kurva svg{display:block;width:100%;height:100%;overflow:visible}
+.kurva .gl{fill:none;stroke:var(--ink);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100 100;stroke-dashoffset:100}
+.kurva.in .gl{animation:gb 1.6s .15s cubic-bezier(.4,0,.2,1) forwards}
+@keyframes gb{to{stroke-dashoffset:0}}
+.kurva .ar{opacity:0}.kurva.in .ar{animation:mun 1s .8s forwards}
+.kurva .pd{stroke:var(--line);stroke-width:1;stroke-dasharray:3 4}
+.titik{position:absolute;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%;background:var(--orange);border:3px solid var(--surface);box-sizing:content-box;opacity:0}
+.gel{position:absolute;transform:translateX(-50%);padding:5px 12px;border-radius:999px;background:var(--orange);color:#16130F;font:700 12px "Hanken Grotesk";white-space:nowrap;opacity:0}
+.kurva.in .titik,.kurva.in .gel{animation:mun .4s forwards}
+.dp{position:absolute;width:28px;height:28px;margin:-14px 0 0 -14px;border:0;background:none;cursor:pointer;opacity:0}
+.kurva.in .dp{animation:mun .3s forwards}
+.dp::after{content:"";position:absolute;left:10px;top:10px;width:8px;height:8px;border-radius:50%;background:var(--ink);transition:transform .15s}
+.dp:hover::after,.dp:focus-visible::after,.dp.on::after{transform:scale(1.7)}
+.dp.pk{pointer-events:none}.dp.pk::after{background:none}
+.tip{position:absolute;transform:translate(-50%,-100%);padding:6px 10px;border-radius:12px;background:var(--ink);color:var(--paper);font:600 12px "Hanken Grotesk";white-space:nowrap;pointer-events:none;opacity:0;transition:opacity .15s;z-index:3}
+.tip.on{opacity:1}
+.sumbu{display:flex;justify-content:space-between;padding:8px 20px 0;font-size:11px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){.kurva .gl{stroke-dashoffset:0}.kurva .ar,.titik,.gel,.dp{opacity:1;animation:none!important}.krow .m u{transform:none;transition:none}}
+
+/* tips */
+.tips{margin:20px 24px 0;padding:22px;border-radius:28px;background:var(--tips-bg);color:var(--tips-ink)}
+.tips .t{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--tips-ink2)}
+.tips p{margin-top:10px;font-size:22px;line-height:1.25}
+.tips p em{color:var(--orange)}
+.meter{position:relative;height:6px;margin:20px 0 8px;border-radius:6px;background:rgba(127,127,127,.28)}
+.meter i{position:absolute;left:0;top:0;bottom:0;width:22%;border-radius:6px;background:var(--orange)}
+.meter u{position:absolute;left:30%;top:-5px;bottom:-5px;width:2px;background:var(--tips-ink);text-decoration:none}
+.tips .leg{display:flex;justify-content:space-between;font-size:12px;color:var(--tips-ink2)}
+.tips .lnk{display:inline-flex;align-items:center;min-height:44px;margin-top:6px;color:var(--tips-ink);font:600 13px "Hanken Grotesk";text-decoration:underline;text-underline-offset:4px}
+
+/* transaksi terakhir */
+.list{margin-top:30px}
+.list .head{padding:0 24px}
+.lihat{min-height:44px;display:inline-flex;align-items:center;font-size:13px;color:var(--ink2);text-decoration:none}
+.scroll{max-height:336px;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:thin;scrollbar-color:var(--line) transparent;margin:0 12px;padding:0 12px}
+.row{display:flex;align-items:center;gap:14px;min-height:64px;border-bottom:1px solid var(--line)}
+.ic{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;flex:none;background:var(--kep-soft);color:var(--ink)}
+.ic.h{background:var(--orange-soft);color:var(--orange)} .ic.m{background:var(--green-soft);color:var(--green)}
+.ic svg,.nav svg,.opt svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.row .isi{flex:1;min-width:0}
+.row .nm{font-size:15px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .ket{font-size:12px;color:var(--ink2);margin-top:2px}
+.row .nom{font-size:15px;font-weight:600}
+.row .nom.in{color:var(--green)}
+.contoh{padding:12px 24px 0;font-size:11px;color:var(--ink2)}
+
+/* navigasi dan menu plus */
+.nav{position:absolute;left:16px;right:16px;bottom:18px;z-index:12;display:flex;align-items:center;justify-content:space-between;padding:8px 10px;border-radius:999px;background:var(--nav-bg);color:var(--nav-ink);box-shadow:0 14px 30px rgba(0,0,0,.22)}
+.nav a{flex:1;min-height:48px;display:flex;align-items:center;justify-content:center;border-radius:999px;color:inherit;opacity:.6;text-decoration:none;font:600 13px "Hanken Grotesk";transition:flex .45s cubic-bezier(.3,1,.4,1),background .35s,color .35s,opacity .3s,transform .12s}
+.nav a span{max-width:0;opacity:0;overflow:hidden;white-space:nowrap;margin-left:0;transition:max-width .4s,opacity .3s,margin .4s}
+.nav a.on{flex:2.4;opacity:1;background:rgba(255,116,64,.2);color:#FF9A6E}
+.nav a.on span{max-width:80px;opacity:1;margin-left:8px}
+.nav a:active,.sesuaikan:active,.opt:active{transform:scale(.95)}
+.plus{flex:none;width:52px;height:52px;margin:-18px 6px;border-radius:50%;border:0;background:var(--orange);color:#16130F;display:grid;place-items:center;box-shadow:0 8px 18px rgba(242,96,42,.4);cursor:pointer;transition:transform .15s}
+.plus:active{transform:scale(.92)}
+.plus svg{width:24px;height:24px;stroke-width:2.2;transition:transform .4s cubic-bezier(.3,1.5,.5,1)}
+.plus.x svg{transform:rotate(135deg)}
+.scrim{position:absolute;inset:0;z-index:10;background:rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .3s}
+.scrim.on{opacity:1;pointer-events:auto}
+.menu{position:absolute;left:50%;bottom:100px;z-index:11;width:268px;margin-left:-134px;display:flex;flex-direction:column;gap:10px;pointer-events:none}
+.menu.on{pointer-events:auto}
+.opt{display:flex;align-items:center;gap:14px;padding:12px 16px;border-radius:22px;border:1px solid var(--line);background:var(--surface);color:var(--ink);text-align:left;cursor:pointer;opacity:0;transform:translateY(26px) scale(.9);transition:opacity .25s,transform .45s cubic-bezier(.3,1.5,.5,1)}
+.opt b{display:block;font-size:15px;font-weight:600}
+.opt small{font-size:12px;color:var(--ink2)}
+.menu.on .opt{opacity:1;transform:none}
+.menu.on .o2{transition-delay:.04s}.menu.on .o1{transition-delay:.11s}
+.opt .ic{width:40px;height:40px}
+.alat{position:fixed;top:12px;right:12px;z-index:50}
+.alat button{min-height:44px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--surface);color:var(--ink);font:600 13px "Hanken Grotesk";cursor:pointer}
+@media (max-width:430px){.alat{display:none}}
+</style>
+</head>
+<body>
+<div class="alat"><button id="ulang" type="button">Ulangi pembukaan</button></div>
+<div class="phone" id="ph">
+  <div class="splash" id="splash" aria-hidden="true" style="position:absolute;inset:0;z-index:40;display:grid;place-items:center;background:var(--paper);transition:opacity .5s .0s,visibility .5s"><div style="text-align:center"><div class="logo" style="width:84px;height:84px;border-radius:26px;font-size:58px;margin:0 auto 18px">K</div><b class="serif" style="font-size:34px;letter-spacing:.5px">Kashflow</b></div></div>
+
+  <header>
+    <div class="who rise"><div class="logo hd" aria-label="Kashflow">K</div><div><small id="sapa">Selamat siang,</small><b>Rizldy</b></div></div>
+    <div class="lamp rise" id="lamp" role="switch" aria-checked="true" aria-label="Ganti tema warna, tarik tali ke bawah" tabindex="0">
+      <svg viewBox="0 0 48 46" aria-hidden="true"><path class="st" d="M24 8 L35 22 L31 40"/><path class="sh" d="M3 17 Q4 4 18 4 L26 14 Z"/><circle class="bulb" cx="12" cy="16" r="3.6"/><path class="st" d="M24 41h14"/></svg>
+      <div class="cord" id="cord"><span class="bead"></span></div>
+    </div>
+  </header>
+
+  <main id="pg">
+  <section class="total rise" style="animation-delay:.08s">
+    <div class="lbl">Total uang <em>Desember 2026</em></div>
+    <div class="angka serif"><span class="rp">Rp</span><span class="nilai" id="nilai">1.050.000</span></div>
+    <div class="sub"><span>Saldo awal bulan Rp 450.000</span><button class="sesuaikan" type="button">Sesuaikan</button></div>
+  </section>
+
+  <div class="pita rise" style="animation-delay:.16s">
+    <div class="bar" role="img" aria-label="Kepentingan 62 persen, hiburan 38 persen"><i class="k"></i><i class="h"></i></div>
+    <div class="leg"><span><b>Kepentingan</b> 62%</span><span><b>Hiburan</b> 38%</span></div>
+  </div>
+
+  <div class="stat rise" style="animation-delay:.22s">
+    <div class="in">Pemasukan<span>+1.500.000</span></div>
+    <div>Pengeluaran<span>−860.000</span></div>
+    <div>Penyesuaian<span>−40.000</span></div>
+  </div>
+
+  <section class="dana reveal" id="dana">
+    <div class="top"><h2>Dana per kategori</h2><div class="seg" id="seg" role="group" aria-label="Rentang dana"><button class="on" type="button">Semua bulan</button><button type="button">Per bulan</button></div></div>
+    <div class="donut" role="img" aria-label="Sisa dana: Kepentingan Rp 421.800, Hiburan Rp 246.200, Tabungan Rp 382.000"><svg viewBox="0 0 140 140" id="dn"></svg><div class="mid"><small>Sisa dana</small><b>Rp 1.050.000</b></div></div>
+    <div class="krow"><div class="a"><i style="background:var(--ink)"></i>Kepentingan<span>Rp 421.800</span></div><div class="m"><u style="width:56%;background:var(--ink)"></u></div><small>Terpakai 56% dari Rp 955.000 (50%)</small></div>
+    <div class="krow"><div class="a"><i style="background:var(--orange)"></i>Hiburan<span>Rp 246.200</span></div><div class="m"><u style="width:57%;background:var(--orange)"></u></div><small>Terpakai 57% dari Rp 573.000 (30%)</small></div>
+    <div class="krow"><div class="a"><i style="background:var(--tab)"></i>Tabungan<span>Rp 382.000</span></div><div class="m"><u style="width:3%;background:var(--tab)"></u></div><small>Belum terpakai dari Rp 382.000 (20%)</small></div>
+  </section>
+
+  <section class="grafik reveal">
+    <div class="head"><h2>Pengeluaran per hari</h2><small>Paling boros: Sabtu</small></div>
+    <div class="kurva" id="kurva" role="img" aria-label="Grafik pengeluaran harian, tertinggi Rp 150 ribu pada hari Sabtu"></div>
+    <div class="sumbu"><span>1</span><span>8</span><span>16</span></div>
+  </section>
+
+  <section class="tips reveal">
+    <div class="t">Tips anggaran</div>
+    <p class="serif">Hiburan baru <em>22%</em> dari pemasukan, masih di bawah target 30%.</p>
+    <div class="meter" aria-hidden="true"><i></i><u></u></div>
+    <div class="leg"><span>Realisasi 22%</span><span>Target 30%</span></div>
+    <a class="lnk" href="#">Lihat rincian</a>
+  </section>
+
+  <section class="list reveal">
+    <div class="head"><h2>Transaksi terakhir</h2><a class="lihat" href="#">Lihat semua</a></div>
+    <div class="scroll" tabindex="0" aria-label="Daftar transaksi terakhir, bisa digulir">
+      <div class="row rw"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8H17v10"/></svg></div><div class="isi"><div class="nm">Makan siang</div><div class="ket">Kepentingan · Rabu</div></div><div class="nom">−60.000</div></div>
+      <div class="row rw"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 11h16M7 19v2M17 19v2"/></svg></div><div class="isi"><div class="nm">Transport kampus</div><div class="ket">Kepentingan · Selasa</div></div><div class="nom">−15.000</div></div>
+      <div class="row rw"><div class="ic m"><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 8v9h9"/></svg></div><div class="isi"><div class="nm">Uang jajan</div><div class="ket">Pemasukan · Senin</div></div><div class="nom in">+500.000</div></div>
+      <div class="row rw"><div class="ic h"><svg viewBox="0 0 24 24"><path d="M3 8a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v2a2 2 0 0 0 0 4v2a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-2a2 2 0 0 0 0-4zM14 6v12"/></svg></div><div class="isi"><div class="nm">Nonton bioskop</div><div class="ket">Hiburan · Sabtu</div></div><div class="nom">−75.000</div></div>
+      <div class="row rw"><div class="ic h"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/></svg></div><div class="isi"><div class="nm">Kopi</div><div class="ket">Hiburan · Jumat</div></div><div class="nom">−28.000</div></div>
+      <div class="row rw"><div class="ic"><svg viewBox="0 0 24 24"><path d="M7 3v8M5 3v5a2 2 0 0 0 4 0V3M7 11v10M17 3c-2 2-2.5 5-2.5 8H17v10"/></svg></div><div class="isi"><div class="nm">Makan malam</div><div class="ket">Kepentingan · Kamis</div></div><div class="nom">−35.000</div></div>
+      <div class="row rw"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 7a3 3 0 0 1 3-3h10a3 3 0 0 1 3 3v8a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2zM4 11h16M7 19v2M17 19v2"/></svg></div><div class="isi"><div class="nm">Fotokopi tugas</div><div class="ket">Kepentingan · Rabu</div></div><div class="nom">−8.000</div></div>
+      <div class="row rw"><div class="ic h"><svg viewBox="0 0 24 24"><path d="M5 9h11v5a4 4 0 0 1-4 4H9a4 4 0 0 1-4-4zM16 10h2a2 2 0 0 1 0 4h-2M8 3v3M12 3v3"/></svg></div><div class="isi"><div class="nm">Es teh</div><div class="ket">Hiburan · Selasa</div></div><div class="nom">−7.000</div></div>
+    </div>
+    <p class="contoh">8 transaksi contoh, geser daftar untuk melihat lainnya. Data contoh untuk mockup.</p>
+  </section>
+  </main>
+
+  <div class="scrim" id="scrim"></div>
+  <div class="menu" id="menu" role="menu" aria-label="Tambah catatan">
+    <button class="opt o1" type="button" role="menuitem"><div class="ic h"><svg viewBox="0 0 24 24"><path d="M7 17 17 7M9 7h8v8"/></svg></div><div><b>Catat pengeluaran</b><small>Uang keluar</small></div></button>
+    <button class="opt o2" type="button" role="menuitem"><div class="ic m"><svg viewBox="0 0 24 24"><path d="M17 7 7 17M7 8v9h9"/></svg></div><div><b>Tambah dana</b><small>Uang masuk</small></div></button>
+  </div>
+
+  <nav class="nav" id="nav" aria-label="Navigasi utama">
+    <a class="on" href="#" aria-current="page"><svg viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v9a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/></svg><span>Beranda</span></a>
+    <a href="#" aria-label="Riwayat"><svg viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 3-6.7M3 4v4h4M12 7v5l3 2"/></svg><span>Riwayat</span></a>
+    <button class="plus" id="plus" type="button" aria-label="Tambah catatan" aria-expanded="false"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+    <a href="#" aria-label="Laporan"><svg viewBox="0 0 24 24"><path d="M5 20V10M12 20V4M19 20v-7"/></svg><span>Laporan</span></a>
+    <a href="#" aria-label="Akun"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg><span>Akun</span></a>
+  </nav>
+</div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},root=document.documentElement,ph=$("ph"),
+      red=matchMedia("(prefers-reduced-motion:reduce)").matches;
+  var q=new URLSearchParams(location.search).get("tema");
+  if(q==="gelap"||q==="terang")root.setAttribute("data-tema",q);
+  function cur(){return root.getAttribute("data-tema")||(matchMedia("(prefers-color-scheme:dark)").matches?"gelap":"terang")}
+  $("ulang").onclick=function(){location.reload()};
+  var h=new Date().getHours();
+  $("sapa").textContent="Selamat "+(h>=4&&h<11?"pagi":h<15?"siang":h<18?"sore":"malam")+",";
+
+  /* lampu tema: tarik tali ke bawah, tema merambat dari lampu */
+  var lamp=$("lamp"),cord=$("cord"),drag=null;
+  lamp.setAttribute("aria-checked",cur()==="terang");
+  function swap(n,x,y){
+    function ap(){root.setAttribute("data-tema",n);lamp.setAttribute("aria-checked",n==="terang")}
+    if(red||!document.startViewTransition){ap();return}
+    var t=document.startViewTransition(ap);
+    t.ready.then(function(){var R=Math.hypot(Math.max(x,innerWidth-x),Math.max(y,innerHeight-y));
+      root.animate({clipPath:["circle(0px at "+x+"px "+y+"px)","circle("+R+"px at "+x+"px "+y+"px)"]},{duration:850,easing:"cubic-bezier(.4,0,.2,1)",pseudoElement:"::view-transition-new(root)"})});
+  }
+  function flip(){var r=lamp.getBoundingClientRect();swap(cur()==="gelap"?"terang":"gelap",r.left+13,r.top+16)}
+  cord.addEventListener("pointerdown",function(e){drag={y:e.clientY,dy:0};cord.setPointerCapture(e.pointerId);cord.style.transition="none";e.preventDefault()});
+  cord.addEventListener("pointermove",function(e){if(!drag)return;drag.dy=Math.max(0,Math.min(26,e.clientY-drag.y));cord.style.height=(12+drag.dy)+"px"});
+  function end(){if(!drag)return;var dy=drag.dy;drag=null;cord.style.transition="";
+    if(dy<3){cord.style.height="32px";setTimeout(function(){cord.style.height=""},140);flip()}
+    else{cord.style.height="";if(dy>12)flip()}}
+  cord.addEventListener("pointerup",end);cord.addEventListener("pointercancel",end);
+  lamp.addEventListener("keydown",function(e){if(e.key==="Enter"||e.key===" "){e.preventDefault();cord.style.height="32px";setTimeout(function(){cord.style.height=""},140);flip()}});
+
+  /* navigasi dan menu plus */
+  var nav=$("nav"),links=nav.querySelectorAll("a"),pg=$("pg");
+  links.forEach(function(a){a.addEventListener("click",function(e){e.preventDefault();
+    links.forEach(function(x){x.classList.remove("on");x.removeAttribute("aria-current")});a.classList.add("on");a.setAttribute("aria-current","page");
+    if(!red)pg.animate([{opacity:0,transform:"translateX(16px)"},{opacity:1,transform:"none"}],{duration:320,easing:"cubic-bezier(.2,.7,.2,1)"})})});
+  var plus=$("plus"),menu=$("menu"),scrim=$("scrim");
+  function mn(o){plus.classList.toggle("x",o);menu.classList.toggle("on",o);scrim.classList.toggle("on",o);plus.setAttribute("aria-expanded",o)}
+  plus.onclick=function(){mn(!menu.classList.contains("on"))};
+  scrim.onclick=function(){mn(false)};
+  menu.querySelectorAll(".opt").forEach(function(b){b.onclick=function(){mn(false)}});
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")mn(false)});
+  document.querySelectorAll("#seg button").forEach(function(b){b.onclick=function(){document.querySelectorAll("#seg button").forEach(function(x){x.classList.remove("on")});b.classList.add("on")}});
+
+  /* donat */
+  var dn=$("dn"),sh=[421800,246200,382000],cl=["var(--ink)","var(--orange)","var(--tab)"],C=2*Math.PI*58,tot=1050000,off=0,sv='<circle cx="70" cy="70" r="58" style="stroke:var(--kep-soft)"/>';
+  sh.forEach(function(v,k){var L=Math.max(0,v/tot*C-8);sv+='<circle class="s1" cx="70" cy="70" r="58" style="stroke:'+cl[k]+';transition-delay:'+(k*.18)+'s" stroke-dasharray="0 '+C+'" stroke-dashoffset="'+(-off)+'" data-l="'+L+'"/>';off+=v/tot*C});
+  dn.innerHTML=sv;
+  function fill(){dn.querySelectorAll(".s1").forEach(function(c){c.setAttribute("stroke-dasharray",c.dataset.l+" "+C)})}
+
+  /* kurva pengeluaran: tergambar kiri ke kanan saat terlihat */
+  var d=[45,30,60,40,25,75,35,55,30,80,45,150,50,35,45,60],W=390,H=150,top=44,base=H-6,n=d.length,max=150,hr=["Min","Sen","Sel","Rab","Kam","Jum","Sab"];
+  var m=d.map(function(v,i){var a=d[Math.max(0,i-1)],c=d[Math.min(n-1,i+1)];return .2*a+.6*v+.2*c});
+  var P=m.map(function(v,i){return [i*W/(n-1),base-(.06+.94*Math.pow(v/max,.65))*(base-top)]});
+  function pt(i){return P[Math.max(0,Math.min(n-1,i))]}
+  var L="M"+P[0][0]+","+P[0][1];
+  for(var i=0;i<n-1;i++){var a=pt(i-1),b=pt(i),c=pt(i+1),e=pt(i+2),y1=Math.min(base,b[1]+(c[1]-a[1])/6),y2=Math.min(base,c[1]-(e[1]-b[1])/6);
+    L+=" C"+(b[0]+(c[0]-a[0])/6)+","+y1+" "+(c[0]-(e[0]-b[0])/6)+","+y2+" "+c[0]+","+c[1]}
+  var k=d.indexOf(max),px=P[k][0],py=P[k][1],kv=$("kurva"),dots="";
+  P.forEach(function(p,j){dots+='<button type="button" class="dp'+(j===k?' pk':'')+'" data-i="'+j+'" style="left:'+(p[0]/W*100)+'%;top:'+(p[1]/H*100)+'%;animation-delay:'+(.2+j/(n-1)*1.5)+'s" aria-label="'+(j+1)+' Desember, Rp '+(d[j]*1000).toLocaleString("id-ID")+'"></button>'});
+  var dl=(.2+k/(n-1)*1.5)+"s";
+  kv.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="isi" x1="0" y1="0" x2="0" y2="1"><stop offset="0" style="stop-color:var(--ink);stop-opacity:.14"/><stop offset="1" style="stop-color:var(--ink);stop-opacity:0"/></linearGradient></defs>'+
+    '<path class="ar" d="'+L+' L'+W+','+base+' L0,'+base+' Z" fill="url(#isi)"/><path class="gl" pathLength="100" d="'+L+'" vector-effect="non-scaling-stroke"/>'+
+    '<line class="pd" x1="'+px+'" y1="'+py+'" x2="'+px+'" y2="'+base+'" vector-effect="non-scaling-stroke"/></svg>'+
+    '<span class="titik" style="left:'+(px/W*100)+'%;top:'+(py/H*100)+'%;animation-delay:'+dl+'"></span>'+
+    '<span class="gel" style="left:'+(px/W*100)+'%;top:'+(py-40)+'px;animation-delay:'+dl+'">150rb</span>'+dots+'<span class="tip" id="tip"></span>';
+  var tip=$("tip"),on=null;
+  function show(b){var j=+b.dataset.i,p=P[j];if(on)on.classList.remove("on");on=b;b.classList.add("on");
+    tip.textContent=hr[(j+2)%7]+", "+(j+1)+" Des · Rp "+(d[j]*1000).toLocaleString("id-ID");
+    tip.style.left=Math.min(84,Math.max(16,p[0]/W*100))+"%";tip.style.top=(p[1]-14)+"px";tip.classList.add("on")}
+  function hide(){if(on)on.classList.remove("on");on=null;tip.classList.remove("on")}
+  kv.querySelectorAll(".dp").forEach(function(b){
+    b.addEventListener("mouseenter",function(){if(matchMedia("(hover:hover)").matches)show(b)});
+    b.addEventListener("mouseleave",function(){if(matchMedia("(hover:hover)").matches)hide()});
+    b.addEventListener("focus",function(){show(b)});b.addEventListener("blur",hide);
+    b.addEventListener("click",function(ev){ev.stopPropagation();on===b?hide():show(b)})});
+  document.addEventListener("click",hide);
+
+  /* animasi saat terlihat (scroll) */
+  function start(){
+    var all=document.querySelectorAll(".reveal,.rw");
+    if(red){all.forEach(function(x){x.classList.add("in")});kv.classList.add("in");fill();return}
+    var io=new IntersectionObserver(function(es){var z=0;es.forEach(function(en){if(!en.isIntersecting)return;var t=en.target;io.unobserve(t);
+      if(t.classList.contains("rw"))t.style.transitionDelay=(z++*80)+"ms";
+      t.classList.add("in");if(t.id==="dana")setTimeout(fill,250)})},{threshold:.25});
+    all.forEach(function(x){io.observe(x)});
+    var ik=new IntersectionObserver(function(es){es.forEach(function(en){if(en.isIntersecting){kv.classList.add("in");ik.disconnect()}})},{threshold:.6});
+    ik.observe(kv);
+  }
+  function go(){
+    ph.classList.add("go");var sp=$("splash");sp.style.opacity=0;sp.style.visibility="hidden";
+    var el=$("nilai");
+    if(!red){var t0=performance.now();(function s(t){var p=Math.min(1,(t-t0)/1100),e=1-Math.pow(1-p,3);el.textContent=Math.round(1050000*e).toLocaleString("id-ID");if(p<1)requestAnimationFrame(s)})(t0)}
+    start();
+  }
+  if(red){$("splash").style.display="none";go()}else setTimeout(go,1500);
+})();
+</script>
+</body>
+</html>

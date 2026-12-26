@@ -1,7 +1,8 @@
 const prefix = "kashflow-static-";
-const version = prefix + "v1";
+const version = prefix + "v4";
 const offline = "/offline.html";
-const files = [offline, "/favicon.ico", "/apple-touch-icon.png", "/kashflow-192.png",
+const files = [offline, "/favicon.ico", "/fonts/hanken-grotesk-latin-wght-normal.woff2",
+    "/fonts/instrument-serif-latin-400-normal.woff2", "/apple-touch-icon.png", "/kashflow-192.png",
   "/kashflow-512.png", "/kashflow-maskable-512.png"];
 
 self.addEventListener("install", event => {

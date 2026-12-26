@@ -19,6 +19,7 @@ export type YearSummary = {
   currentMonth: string;
   months: MonthTotal[];
   totalExpenses: Money;
+  categoryStyles?: MonthSummary["categoryStyles"];
   topCategories: MonthSummary["byCategory"];
   eligibleMonths: number;
   cheapestMonth: MonthTotal | null;
@@ -38,7 +39,7 @@ export function useYearSummary(year: string | null) {
 function useSummary<T extends MonthSummary | YearSummary>(period: "month" | "year", selection?: string | null) {
   const [refreshing, setRefreshing] = useState(false);
   const [attempt, setAttempt] = useState(0);
-  const [result, setResult] = useState<{ summary: T; today: string; previous?: T } | "error">();
+  const [result, setResult] = useState<{ summary: T; today: string; timezone: string; previous?: T } | "error">();
 
   useEffect(() => {
     if (selection === null) return;
@@ -68,7 +69,7 @@ function useSummary<T extends MonthSummary | YearSummary>(period: "month" | "yea
         fetchPeriod(selected),
         compare ? fetchPeriod(periodRange(period, start).previous.slice(0, length)) : undefined,
       ]);
-      if (!signal.aborted) setResult({ summary, today, previous });
+      if (!signal.aborted) setResult({ summary, today, timezone: settings.timezone, previous });
     }
     load().catch(() => {
       if (!signal.aborted) setResult("error");

@@ -17,7 +17,8 @@ const summary: YearSummary = {
 it("menampilkan 12 bulan, tanpa nominal atau titik untuk bulan mendatang", () => {
   const previous = { ...summary, y: "2025", totalExpenses: 100000 };
   const html = renderToStaticMarkup(<Annual data={{ summary, previous }} open={() => {}} />);
-  expect(html.match(/<button/g)).toHaveLength(12);
+  const monthList = html.split("Rincian bulanan")[1].split("</ol>")[0];
+  expect(monthList.match(/<button/g)).toHaveLength(12);
   expect(html.match(/<button disabled/g)).toHaveLength(8);
   expect(html).toContain("Naik Rp 50.000 (50%) dari 2025");
   expect(html).toContain("−Rp 5.000");

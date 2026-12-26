@@ -1,12 +1,14 @@
 "use client";
 
+import { reveal } from "@/components/use-reveals";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { ConfirmDialog } from "@/components/confirm-dialog";
 import { RupiahField, useRupiah } from "@/components/entry-form";
+import { LampuTema, ThemeChoices } from "@/components/lampu-tema";
 import { BackupCard } from "../akun/backup-card";
 import { ProfileCard } from "../akun/profile-card";
-import { Pending, Toast, stagger } from "@/components/motion";
+import { Pending, Toast } from "@/components/motion";
 import { DangerZone } from "../akun/pengaturan/danger-zone";
 import { AccountContext } from "@/components/app-navigation";
 import { calcBalanceDelta } from "@/lib/finance";
@@ -25,12 +27,11 @@ function Failure({ label, retry }: { label: string; retry: () => void }) {
 }
 
 function parts(data: Partial<Settings>) {
-  const { openingBalance, timezone, carryOver } = settingsSchema.shape;
+  const { openingBalance, timezone } = settingsSchema.shape;
   return {
     budget: budgetSchema.safeParse(data).data,
     balance: openingBalance.safeParse(data.openingBalance).data,
     zone: timezone.safeParse(data.timezone).data,
-    carry: carryOver.safeParse(data.carryOver).data,
   };
 }
 
@@ -50,7 +51,6 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
   const [lastBackup, setLastBackup] = useState<string | null>(null);
   const [retrying, setRetrying] = useState(false);
   const [budget, setBudget] = useState<Budget>(["", "", ""]);
-  const [carry, setCarry] = useState(false);
   const [zone, setZone] = useState("");
   const opening = useRupiah();
   const { setAmount, setAmountError } = opening;
@@ -65,7 +65,6 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
   const reset = useCallback((data: Parts) => {
     if (data.budget) setBudget(percentages(data.budget));
     if (data.zone) setZone(data.zone);
-    if (data.carry !== undefined) setCarry(data.carry);
     if (data.balance !== undefined) {
       setAmount((data.balance < 0 ? "-" : "") + formatDots(data.balance));
       setAmountError("");
@@ -116,8 +115,7 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
   const changedBudget = !!saved?.budget && budget.join("/") !== percentages(saved.budget).join("/");
   const changedBalance = saved?.balance !== undefined && opening.value !== saved.balance;
   const changedZone = saved?.zone !== undefined && zone !== saved.zone;
-  const changedCarry = saved?.carry !== undefined && carry !== saved.carry;
-  const dirty = preferences ? changedZone || changedCarry : changedBudget || changedBalance;
+  const dirty = preferences ? changedZone : changedBudget || changedBalance;
   const { destination, stay, onExit, navigate } = useLeaveWarning(dirty, !!busy);
   const canSave = dirty && !busy && !retrying && (!changedBudget || budgetSchema.safeParse(parseBudget(budget)).success)
     && (!changedBalance || settingsSchema.shape.openingBalance.safeParse(opening.value).success)
@@ -136,7 +134,6 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
         ...(changedBudget && parseBudget(budget)),
         ...(changedBalance && { openingBalance: opening.value }),
         ...(changedZone && { timezone: zone }),
-        ...(changedCarry && { carryOver: carry }),
       };
       const payload = settingsSchema.parse({ ...latest, ...changes });
       if (check) {
@@ -170,17 +167,17 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
   }
 
   return (
-    <form data-motion={preferences ? "backward" : "forward"} className={"[&_button]:scroll-mb-44 [&_input]:scroll-mb-44 " + (preferences ? "mx-auto max-w-xl" : "")} onSubmit={e => { e.preventDefault(); void submit(); }}>
-      <header className="mb-6 flex min-h-11 flex-wrap items-center gap-2">
+    <form data-motion={preferences ? "backward" : "forward"} className={"account-screen [&_button]:scroll-mb-44 [&_input]:scroll-mb-44 " + (preferences ? "mx-auto max-w-xl" : "")} onSubmit={e => { e.preventDefault(); void submit(); }}>
+      <header className="mb-6 flex min-h-[46px] items-center gap-2">
         {preferences && <button type="button" aria-label="Kembali ke Akun" onClick={() => navigate("/akun")}
           className="grid size-11 place-items-center rounded-full bg-surface hover:bg-border">
           <svg aria-hidden="true" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M14 4l-7 7 7 7" /></svg>
         </button>}
-        <h1 className="text-[min(1.875rem,11vw)] leading-tight font-bold tracking-tight">{preferences ? "Pengaturan" : "Akun"}</h1>
-        {dirty && <span className="ml-auto text-xs font-medium text-text-secondary">Belum disimpan</span>}
+        <h1 className="min-w-0 text-[min(2.5rem,10vw)] leading-tight tracking-tight">{preferences ? "Pengaturan" : "Akun"}</h1>
+        <LampuTema />
       </header>
       <fieldset disabled={!!busy} className="min-w-0">
-        <Sections preferences={preferences}
+        <Sections revision={saved} preferences={preferences} appearance={<ThemeChoices />}
           backup={saved && (saved.zone
             ? <BackupCard last={lastBackup} timezone={saved.zone} downloaded={setLastBackup}
                 restored={() => { setSaved(undefined); load(); router.refresh(); }} />
@@ -194,20 +191,10 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
               <p role="alert" className={hint}>Masukkan saldo awal berupa rupiah bulat dalam batas aman.</p>
             )}
           </>)}
-          carry={section("carry", "Bawa sisa saldo", <>
-            <button type="button" role="switch" aria-checked={carry} onClick={() => setCarry(!carry)}
-              className="flex min-h-12 w-full items-center justify-between gap-4 rounded-xl text-left text-sm font-medium hover:bg-bg">
-              Bawa sisa saldo ke bulan berikutnya
-              <span aria-hidden="true" className="carry-switch max-lg:order-first flex h-7 w-12 shrink-0 items-center rounded-full bg-border p-1"
-                style={{ backgroundColor: carry ? "var(--income)" : undefined }}>
-                <span className="size-5 rounded-full bg-white shadow-sm" style={{ transform: carry ? "translateX(20px)" : "none" }} />
-              </span>
-            </button>
-            <p className={hint}>Pilihan ini hanya memengaruhi Saldo bulan ini. Total uang yang dimiliki tetap sama.</p>
-          </>)}
           zone={section("zone", "Zona waktu", <Timezone value={zone} change={setZone} />)}
           danger={<DangerZone email={profile?.email ?? ""} dirty={dirty} onExit={onExit} />}
-          actions={<div className="stagger" style={stagger(preferences ? 2 : 3).style}>
+          actions={<div ref={reveal} data-reveal className="account-actions">
+            {dirty && <p className="mb-2 text-right text-xs text-text-secondary">Belum disimpan</p>}
             {error && <p role="alert" className="mb-3 text-sm">{error}</p>}
             <div className="flex gap-3 lg:justify-end">
               <button type="button" disabled={!dirty || !!busy} onClick={() => saved && reset(saved)}

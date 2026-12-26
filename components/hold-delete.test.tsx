@@ -51,11 +51,11 @@ async function wait(ms: number) {
   await act(async () => { await vi.advanceTimersByTimeAsync(ms); });
 }
 
-it("does not delete on click, release at 2.9 seconds, pointer exit or pointer cancellation", async () => {
+it("does not delete on click, release at 0.9 seconds, pointer exit or pointer cancellation", async () => {
   button.click();
   for (const event of ["pointerup", "pointermove", "pointercancel", "lostpointercapture"]) {
     pointer("pointerdown");
-    await wait(2900);
+    await wait(900);
     pointer(event, 181);
     await wait(1000);
     expect(confirm).not.toHaveBeenCalled();
@@ -64,25 +64,23 @@ it("does not delete on click, release at 2.9 seconds, pointer exit or pointer ca
 
 it.each([" ", "Enter"])("requires holding keyboard key %s", async value => {
   key("keydown", value);
-  await wait(2900);
+  await wait(900);
   key("keyup", value);
   await wait(500);
   expect(confirm).not.toHaveBeenCalled();
   key("keydown", value);
-  await wait(3000);
+  await wait(1000);
   expect(confirm).toHaveBeenCalledTimes(1);
 });
 
 const phase = () => host.querySelector("[data-delete-phase]")?.getAttribute("data-delete-phase");
 const status = () => host.querySelector('[role="status"]')?.textContent;
 
-it("sends immediately at 3s and announces progress, collection and success before closing", async () => {
-  expect(button.getAttribute("aria-label")).toBe("Tahan 3 detik untuk menghapus");
+it("sends immediately at 1s and announces progress, collection and success before closing", async () => {
+  expect(button.getAttribute("aria-label")).toBe("Tahan 1 detik untuk menghapus");
   pointer("pointerdown");
-  expect(status()).toBe("3 detik lagi");
-  await wait(1000);
-  expect(status()).toBe("2 detik lagi");
-  await wait(1999);
+  expect(status()).toBe("1 detik lagi");
+  await wait(999);
   expect(status()).toBe("1 detik lagi");
   expect(confirm).not.toHaveBeenCalled();
   await wait(1);
@@ -107,12 +105,12 @@ it("never shows success while the server is still processing", async () => {
   const server = Promise.withResolvers<Response>();
   confirm.mockReturnValueOnce(server.promise);
   pointer("pointerdown");
-  await wait(4600);
+  await wait(2600);
   expect(phase()).toBe("waiting");
   expect(status()).toBe("Sedang menghapus");
   expect(host.querySelector(".delete-ring")).toBeTruthy();
   pointer("pointerdown");
-  await wait(3000);
+  await wait(1000);
   expect(confirm).toHaveBeenCalledOnce();
   expect(done).not.toHaveBeenCalled();
   await act(async () => server.resolve(new Response()));
@@ -122,7 +120,7 @@ it("never shows success while the server is still processing", async () => {
 it("requires the full hold with reduced motion and skips the collection and ring phases", async () => {
   reduced = true;
   pointer("pointerdown");
-  await wait(2999);
+  await wait(999);
   expect(confirm).not.toHaveBeenCalled();
   await wait(1);
   expect(confirm).toHaveBeenCalledOnce();
@@ -134,13 +132,13 @@ it("requires the full hold with reduced motion and skips the collection and ring
 it("announces failure and requires another complete hold to retry", async () => {
   confirm.mockResolvedValueOnce(new Response(null, { status: 500 }));
   pointer("pointerdown");
-  await wait(3800);
+  await wait(1800);
   expect(phase()).toBe("failure");
   expect(status()).toContain("Gagal menghapus");
   expect(button.getAttribute("aria-label")).toBe("Coba lagi");
   expect(done).not.toHaveBeenCalled();
   pointer("pointerdown");
-  await wait(2999);
+  await wait(999);
   expect(confirm).toHaveBeenCalledOnce();
   await wait(1401);
   expect(confirm).toHaveBeenCalledTimes(2);

@@ -1,4 +1,4 @@
-import type { Transaction } from "@/components/transaction-row";
+import type { HistoryItem } from "@/components/transaction-row";
 import { calcTotalMoney } from "./finance";
 import { formatDateIndo } from "./format";
 
@@ -33,8 +33,8 @@ export function periodRange(period: Period, date: string) {
   return { from, to, label, previous: iso(shift(-1)), next: iso(next) };
 }
 
-export function totals(rows: Transaction[], includeAdjustments = true) {
-  const sum = (kind: Transaction["kind"]) => rows.reduce((acc, item) =>
+export function totals(rows: HistoryItem[], includeAdjustments = true) {
+  const sum = (kind: HistoryItem["kind"]) => rows.reduce((acc, item) =>
     item.kind === kind ? acc + BigInt(item.amount) : acc, BigInt(0));
   const income = sum("income");
   const expense = sum("expense");
@@ -45,8 +45,8 @@ export function totals(rows: Transaction[], includeAdjustments = true) {
   return { income, expense, adjustment, net };
 }
 
-export function groups(rows: Transaction[], annual: boolean) {
-  const grouped = new Map<string, Transaction[]>();
+export function groups(rows: HistoryItem[], annual: boolean) {
+  const grouped = new Map<string, HistoryItem[]>();
   for (const row of rows) {
     const key = annual ? row.date.slice(0, 7) : row.date;
     if (!grouped.has(key)) grouped.set(key, []);

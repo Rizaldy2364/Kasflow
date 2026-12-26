@@ -10,8 +10,8 @@ export function SkeletonRows({ count = 5 }: { count?: number }) {
   return (
     <div role="status" aria-label="Memuat transaksi" className="divide-y divide-border">
       {Array.from({ length: count }, (_, i) => (
-        <div key={i} className="flex h-[52px] items-center gap-3">
-          <Skeleton className="size-3" />
+        <div key={i} className="flex h-[52px] items-center gap-3.5 box-content py-1.5">
+          <Skeleton className="size-[42px]" />
           <div className="flex-1">
             <Skeleton className="mb-2 h-3 w-1/2" />
             <Skeleton className="h-2 w-1/3" />
@@ -63,6 +63,14 @@ export function Segments({ value, label, children, className }: {
     const place = () => {
       bar.style.width = selected.offsetWidth + "px";
       bar.style.transform = "translateX(" + selected.offsetLeft + "px)";
+      if (group.classList.contains("history-filters") && group.clientWidth) {
+        const start = selected.offsetLeft;
+        const end = start + selected.offsetWidth;
+        if (start < group.scrollLeft || end > group.scrollLeft + group.clientWidth) {
+          group.scrollTo({ left: start - (group.clientWidth - selected.offsetWidth) / 2,
+            behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "instant" : "smooth" });
+        }
+      }
     };
     place();
     const observer = new ResizeObserver(place);

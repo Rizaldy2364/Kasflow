@@ -71,11 +71,17 @@ export function BackupCard({ last, timezone, downloaded, restored }: {
   }
 
   return <>
-    <h2 className="text-lg font-semibold tracking-tight">Cadangan data</h2>
-    <p className="mt-1 text-[13px] leading-5 text-text-secondary">Cadangan terakhir: {last ? backupDate(last, timezone) : "Belum pernah"}</p>
-    <p className="mt-3 text-sm leading-relaxed">Simpan salinan catatan dan pengaturan Anda di tempat pribadi. Foto profil tidak disertakan.</p>
+    <div className="flex items-center gap-3">
+      <svg aria-hidden="true" viewBox="0 0 24 24" className="size-11 shrink-0 rounded-full bg-warm p-2.5" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round" strokeLinecap="round">
+        <path d="M3 4h18v5H3zM5 9v11h14V9m-10 4h6" />
+      </svg>
+      <div>
+        <h2 className="text-lg font-semibold tracking-tight">Cadangan data</h2>
+        <p className="mt-1 text-[13px] leading-5 text-text-secondary">Cadangan terakhir: {last ? backupDate(last, timezone) : "Belum ada"}</p>
+      </div>
+    </div>
     {error && <p role="alert" className="mt-3 text-sm">{error}</p>}
-    <div className="mt-5 grid gap-3">
+    <div className="mt-5 grid items-center gap-3 sm:grid-cols-2">
       <button type="button" disabled={busy} onClick={download} className={button + " bg-text-primary text-bg"}>
         {busy ? <Pending>Mengunduh</Pending> : error ? "Coba lagi" : "Unduh cadangan"}
       </button>
@@ -87,7 +93,7 @@ export function BackupCard({ last, timezone, downloaded, restored }: {
         }} />
       <button ref={opener} type="button" aria-disabled={busy || reading} onClick={() => !busy && !reading && picker.current?.click()}
         className={"grid min-h-20 place-content-center rounded-2xl border border-dashed px-3 text-sm font-semibold hover:border-text-primary hover:bg-bg " +
-          (dragging ? "border-text-primary bg-bg" : "border-border")}
+          (dragging ? "border-text-primary bg-warm ring-2 ring-text-primary" : "border-border")}
         onDragOver={event => { event.preventDefault(); setDragging(true); }}
         onDragLeave={() => setDragging(false)}
         onDrop={event => {
@@ -101,8 +107,9 @@ export function BackupCard({ last, timezone, downloaded, restored }: {
           <span className="hidden lg:inline">Seret file ke sini atau pilih </span>JSON hingga 4 MB
         </span>
       </button>
-      {fileError && <p role="alert" className="text-sm">{fileError}</p>}
+      {fileError && <p role="alert" className="col-span-full text-sm">{fileError}</p>}
     </div>
+    <p className="mt-3 text-xs text-text-secondary">Foto profil tidak disertakan</p>
     {preview && <ConfirmDialog title="Pulihkan cadangan?" action="Pulihkan" cancel={() => setPreview(undefined)}
       hold={{
         restore: true, message: "Berhasil dipulihkan",
@@ -114,7 +121,7 @@ export function BackupCard({ last, timezone, downloaded, restored }: {
       <div {...stagger(0)}>
         <p className="text-text-secondary">{backupDate(preview.backup.createdAt, timezone)}</p>
         <dl className="my-4 divide-y divide-border rounded-2xl bg-bg px-4 py-1">
-          {([["Pengeluaran", "expenses"], ["Pemasukan", "incomes"], ["Penyesuaian", "adjustments"], ["Kategori", "categories"]] as const)
+          {([["Pengeluaran", "expenses"], ["Pemasukan", "incomes"], ["Penyesuaian", "adjustments"], ["Pindah dana", "transfers"], ["Kategori", "categories"]] as const)
             .map(([label, key]) => <div key={key} className="flex justify-between gap-2 py-2">
               <dt>{label}</dt><dd className="font-display font-bold">{preview.backup.data[key].length}</dd>
             </div>)}

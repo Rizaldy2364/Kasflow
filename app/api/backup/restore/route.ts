@@ -1,5 +1,5 @@
 import { eq, sql } from "drizzle-orm";
-import { balanceAdjustments, categories, expenses, incomes, settings, user } from "@/db/schema";
+import { balanceAdjustments, categories, expenses, fundTransfers, incomes, settings, user } from "@/db/schema";
 import { maxBackupBytes, parseBackup, sizeError, type Backup } from "@/lib/backup";
 import { limitOperation, noQuery } from "@/lib/deletion";
 import { withTransaction } from "@/lib/db";
@@ -29,7 +29,7 @@ async function replaceData(id: string, data: Backup["data"]) {
     await tx.select({ id: user.id }).from(user).where(eq(user.id, id)).for("update");
     const [current] = await tx.select({ last: sql<string | null>`last_backup_at::text` })
       .from(settings).where(eq(settings.userId, id)).for("update");
-    for (const table of [expenses, incomes, balanceAdjustments, categories, settings]) {
+    for (const table of [fundTransfers, expenses, incomes, balanceAdjustments, categories, settings]) {
       await tx.delete(table).where(eq(table.userId, id));
     }
     await tx.insert(settings).values({
@@ -56,15 +56,20 @@ async function replaceData(id: string, data: Backup["data"]) {
       FROM json_to_recordset(${JSON.stringify(spending)}::json)
         AS e(amount bigint,"categoryId" int,type text,"spentOn" date,note text,"createdAt" timestamptz)`);
     await tx.execute(sql`
-      INSERT INTO incomes (user_id,amount,source,received_on,note,created_at)
-      SELECT ${id},amount,source,"receivedOn",note,"createdAt"
+      INSERT INTO incomes (user_id,amount,source,received_on,note,created_at,allocation)
+      SELECT ${id},amount,source,"receivedOn",note,"createdAt",allocation
       FROM json_to_recordset(${JSON.stringify(data.incomes)}::json)
-        AS i(amount bigint,source text,"receivedOn" date,note text,"createdAt" timestamptz)`);
+        AS i(amount bigint,source text,"receivedOn" date,note text,"createdAt" timestamptz,allocation jsonb)`);
     await tx.execute(sql`
-      INSERT INTO balance_adjustments (user_id,app_total,actual_total,delta,adjusted_on,created_at)
-      SELECT ${id},"appTotal","actualTotal",delta,"adjustedOn","createdAt"
+      INSERT INTO balance_adjustments (user_id,app_total,actual_total,delta,adjusted_on,created_at,allocation)
+      SELECT ${id},"appTotal","actualTotal",delta,"adjustedOn","createdAt",allocation
       FROM json_to_recordset(${JSON.stringify(data.adjustments)}::json)
-        AS a("appTotal" bigint,"actualTotal" bigint,delta bigint,"adjustedOn" date,"createdAt" timestamptz)`);
+        AS a("appTotal" bigint,"actualTotal" bigint,delta bigint,"adjustedOn" date,"createdAt" timestamptz,allocation jsonb)`);
+    await tx.execute(sql`
+      INSERT INTO fund_transfers (user_id,from_type,to_type,note,amount,transferred_on,created_at)
+      SELECT ${id},"from","to",note,amount,"date","createdAt"
+      FROM json_to_recordset(${JSON.stringify(data.transfers)}::json)
+        AS t("from" text,"to" text,note text,amount bigint,"date" date,"createdAt" timestamptz)`);
   });
 }
 

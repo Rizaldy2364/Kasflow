@@ -41,3 +41,14 @@ export const settingsSchema = z.strictObject({
 );
 
 export type Settings = z.infer<typeof settingsSchema>;
+
+export const allocationSchema = budgetFields.strict().refine(validTotal);
+export type Allocation = z.infer<typeof allocationSchema>;
+
+export const settingsPatchSchema = z.strictObject(settingsSchema.shape).partial().refine(
+  changes => Object.keys(changes).length > 0, "Kirim setidaknya satu perubahan.",
+);
+
+export function allocationOf({ pctNeeds, pctFun, pctSaving }: Allocation): Allocation {
+  return { pctNeeds, pctFun, pctSaving };
+}

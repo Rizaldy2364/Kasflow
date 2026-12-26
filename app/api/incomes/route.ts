@@ -1,6 +1,6 @@
-import { and, desc, eq, gte, lte } from "drizzle-orm";
+import { and, desc, eq, gte, lte, sql } from "drizzle-orm";
 import { NextResponse } from "next/server";
-import { incomes } from "@/db/schema";
+import { incomes, settings } from "@/db/schema";
 import { db } from "@/lib/db";
 import {
   createIncomeSchema,
@@ -68,7 +68,11 @@ export async function POST(request: Request) {
   try {
     const [income] = await db
       .insert(incomes)
-      .values({ ...parsed.data, userId: session.user.id })
+      .values({
+        ...parsed.data, userId: session.user.id,
+        allocation: sql`(SELECT jsonb_build_object('pctNeeds', pct_needs, 'pctFun', pct_fun, 'pctSaving', pct_saving)
+          FROM ${settings} WHERE user_id = ${session.user.id} FOR SHARE)`,
+      })
       .returning();
 
     return NextResponse.json({ income }, { status: 201 });

@@ -24,6 +24,8 @@ beforeEach(() => {
 afterEach(async () => {
   await act(async () => root.unmount());
   host.remove();
+  delete document.documentElement.dataset.tema;
+  document.cookie = "tema=; Path=/; Max-Age=0";
   vi.unstubAllGlobals();
 });
 
@@ -53,6 +55,7 @@ it("keeps account settings and initials when the photo fails, retrying only the 
   await show();
   expect(host.textContent).toContain("Foto belum bisa dimuat.");
   expect(host.textContent).toContain("RU");
+  expect(host.textContent).not.toContain("Cadangan data");
   expect(host.textContent).toContain("Total 100%");
   expect(host.querySelector<HTMLInputElement>("input[aria-required]")?.value).toBe("125.000");
   await click("60 / 20 / 20");
@@ -71,7 +74,8 @@ it("loads preferences without depending on the photo or a second session request
   vi.stubGlobal("fetch", request);
   await show(true);
   expect(host.querySelector<HTMLInputElement>('[role="combobox"]')?.value).toBe(settings.timezone);
-  expect(host.querySelector('[role="switch"]')?.getAttribute("aria-checked")).toBe("true");
+  expect(host.querySelector('[role="switch"]:not(.lampu)')?.getAttribute("aria-checked")).toBe("true");
+  expect(host.textContent).toContain("Cadangan data");
   expect(request).toHaveBeenCalledTimes(1);
 });
 
@@ -93,7 +97,7 @@ it("keeps the carry switch available if the timezone is invalid", async () => {
   vi.stubGlobal("fetch", async () => Response.json({ settings: { ...settings, timezone: "Unknown" } }));
   await show(true);
   expect(host.textContent).toContain("Zona waktu gagal dimuat.");
-  expect(host.querySelector('[role="switch"]')).not.toBeNull();
+  expect(host.querySelector('[role="switch"]:not(.lampu)')).not.toBeNull();
 });
 
 it("keeps the profile visible when the settings request fails", async () => {
@@ -103,4 +107,47 @@ it("keeps the profile visible when the settings request fails", async () => {
   expect(host.textContent).toContain("Raka Uji");
   expect(host.textContent).toContain("Anggaran gagal dimuat.");
   expect(host.textContent).toContain("Saldo awal gagal dimuat.");
+});
+
+it("keeps the lamp and theme choices in sync without View Transitions", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ settings }));
+  const root = document.documentElement;
+  root.dataset.tema = "sistem";
+  await show(true);
+  const lamp = host.querySelector<HTMLButtonElement>('[aria-label="Ganti tema warna, tarik tali ke bawah"]')!;
+  const selected = () => host.querySelector('[aria-label="Tema warna"] [aria-pressed=true]')?.textContent;
+  expect(selected()).toBe("Ikuti sistem");
+  await click("Gelap");
+  expect(lamp.getAttribute("aria-checked")).toBe("false");
+  expect(root.dataset.tema).toBe("gelap");
+  await click("Terang");
+  expect(lamp.getAttribute("aria-checked")).toBe("true");
+  expect(selected()).toBe("Terang");
+  await click("Ikuti sistem");
+  expect(root.dataset.tema).toBe("sistem");
+});
+
+it("changes theme only on release after a sufficient pull and resets a cancelled pull", async () => {
+  vi.stubGlobal("fetch", async () => Response.json({ settings }));
+  document.documentElement.dataset.tema = "terang";
+  await show(true);
+  const lamp = host.querySelector<HTMLButtonElement>(".lampu")!;
+  lamp.setPointerCapture = vi.fn();
+  const cord = lamp.querySelector<HTMLElement>(".cord")!;
+  function pointer(type: string, clientY = 0) {
+    lamp.dispatchEvent(new PointerEvent(type, { bubbles: true, pointerId: 1, isPrimary: true, clientY }));
+  }
+  for (const [distance, end] of [[12, "pointerup"], [40, "pointercancel"], [26, "pointerup"]] as const) {
+    await act(async () => {
+      pointer("pointerdown");
+      pointer("pointermove", distance);
+      expect(cord.style.getPropertyValue("--pull")).toBe(Math.min(distance, 26) + "px");
+      expect(document.documentElement.dataset.tema).toBe("terang");
+      pointer(end, distance);
+    });
+    expect(cord.style.getPropertyValue("--pull")).toBe("");
+  }
+  expect(document.documentElement.dataset.tema).toBe("gelap");
+  expect(document.cookie).toContain("tema=gelap");
+  expect(lamp.getAttribute("aria-checked")).toBe("false");
 });

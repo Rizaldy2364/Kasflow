@@ -20,9 +20,9 @@ export async function GET(request: Request) {
       // PostgreSQL serializes timestamps directly to retain microseconds.
       const { rows: [data] } = await tx.execute<{
         settings: { timezone: string }; categories: unknown[]; expenses: unknown[];
-        incomes: unknown[]; adjustments: unknown[];
+        incomes: unknown[]; adjustments: unknown[]; transfers: unknown[];
       }>(sql`
-        SELECT json_build_object('openingBalance',opening_balance::text,'carryOver',carry_over,
+        SELECT json_build_object('openingBalance',opening_balance::text,'carryOver',carry_over,'openingAllocation',opening_allocation,
           'pctNeeds',pct_needs,'pctFun',pct_fun,'pctSaving',pct_saving,'timezone',timezone) AS settings,
           (SELECT coalesce(json_agg(json_build_object('id',id,'name',name,'icon',icon,
             'defaultType',default_type,'isArchived',is_archived) ORDER BY id),'[]')
@@ -31,17 +31,20 @@ export async function GET(request: Request) {
             'type',type,'spentOn',spent_on,'note',note,'createdAt',created_at) ORDER BY id),'[]')
             FROM expenses WHERE user_id = s.user_id) AS expenses,
           (SELECT coalesce(json_agg(json_build_object('amount',amount::text,'source',source,
-            'receivedOn',received_on,'note',note,'createdAt',created_at) ORDER BY id),'[]')
+            'receivedOn',received_on,'allocation',allocation,'note',note,'createdAt',created_at) ORDER BY id),'[]')
             FROM incomes WHERE user_id = s.user_id) AS incomes,
           (SELECT coalesce(json_agg(json_build_object('appTotal',app_total::text,'actualTotal',actual_total::text,
-            'delta',delta::text,'adjustedOn',adjusted_on,'createdAt',created_at) ORDER BY id),'[]')
-            FROM balance_adjustments WHERE user_id = s.user_id) AS adjustments
+            'delta',delta::text,'allocation',allocation,'adjustedOn',adjusted_on,'createdAt',created_at) ORDER BY id),'[]')
+            FROM balance_adjustments WHERE user_id = s.user_id) AS adjustments,
+          (SELECT coalesce(json_agg(json_build_object('from',from_type,'to',to_type,'note',note,'amount',amount::text,
+            'date',transferred_on,'createdAt',created_at) ORDER BY id),'[]')
+            FROM fund_transfers WHERE user_id = s.user_id) AS transfers
         FROM settings s WHERE s.user_id = ${id} FOR UPDATE`);
       if (!data) throw new Error();
-      const count = data.categories.length + data.expenses.length + data.incomes.length + data.adjustments.length;
+      const count = data.categories.length + data.expenses.length + data.incomes.length + data.adjustments.length + data.transfers.length;
       if (count > maxBackupRows) return Response.json({ error: rowsError }, { status: 413 });
       const createdAt = new Date();
-      const body = JSON.stringify({ app: "Kashflow", version: 1, createdAt, data });
+      const body = JSON.stringify({ app: "Kashflow", version: 2, createdAt, data });
       if (Buffer.byteLength(body) > maxBackupBytes) return Response.json({ error: sizeError }, { status: 413 });
       const day = getTodayInTimezone(data.settings.timezone);
       await tx.update(settings).set({ lastBackupAt: createdAt }).where(eq(settings.userId, id));

@@ -29,13 +29,13 @@ export function ConfirmDialog({ title, children, action, confirm, cancel, pendin
     <dialog onKeyDown={keepDialogFocus} ref={dialog} aria-label={title} onCancel={e => { e.preventDefault(); void dismiss(); }}
       className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
       <h2 className="text-lg font-semibold">{title}</h2>
-      <div data-delete-summary={hold ? "" : undefined} className="my-5 text-sm leading-relaxed">{children}</div>
-      <div className={"flex gap-3 text-sm font-semibold " + (hold ? "flex-col-reverse" : "")}>
+      <div inert={locked} data-delete-summary={hold ? "" : undefined} className="my-5 text-sm leading-relaxed">{children}</div>
+      <div className="relative grid grid-cols-2 items-stretch gap-3 text-sm font-semibold">
         <button type="button" disabled={!!pending || locked} onClick={dismiss}
-          className="min-h-12 flex-1 rounded-full border border-border hover:bg-bg">Batal</button>
-        {hold ? <HoldDelete {...hold} lock={setLocked} /> : (
+          className="min-h-12 min-w-0 rounded-full border border-border hover:bg-bg">Batal</button>
+        {hold ? <HoldDelete {...hold} disabled={disabled} lock={setLocked} /> : (
         <button type="button" disabled={!!pending || disabled} onClick={confirm}
-          className={"min-h-12 flex-1 rounded-full px-2 hover:opacity-80 disabled:opacity-60 " + (danger ? "bg-danger-fill text-black" : "bg-text-primary text-bg")}>
+          className={"min-h-12 min-w-0 rounded-full px-2 hover:opacity-80 disabled:opacity-60 " + (danger ? "bg-danger-fill text-black" : "bg-text-primary text-bg")}>
           {pending ? <Pending>{pending}</Pending> : action}
         </button>)}
       </div>

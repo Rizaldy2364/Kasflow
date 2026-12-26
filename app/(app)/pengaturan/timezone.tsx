@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { stagger } from "@/components/motion";
 import { isValidTimezone } from "@/lib/settings";
 
 function LocalTime({ zone }: { zone: string }) {
@@ -64,7 +65,7 @@ export function Timezone({ value, change }: { value: string; change: (zone: stri
             {matches.map((zone, i) => (
               <li role="option" key={zone} id={"zone-" + i} aria-selected={i === index}
                 onClick={() => choose(zone)}
-                className="flex min-h-11 cursor-pointer items-center rounded-xl px-3 wrap-anywhere hover:bg-bg aria-selected:bg-border">
+                style={stagger(i).style} className={(i < 8 ? "stagger " : "") + "flex min-h-11 cursor-pointer items-center rounded-xl px-3 wrap-anywhere hover:bg-bg aria-selected:bg-border"}>
                 {zone}
               </li>
             ))}

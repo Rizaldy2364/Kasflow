@@ -79,10 +79,10 @@ export function ProfileCard({ name, email, openSettings }: {
 
   return (
     <>
-      <div className="relative h-32 overflow-hidden rounded-t-[27px] bg-[#e4e5e9] dark:bg-[#29292e]">
+      <div className="relative h-32 overflow-hidden rounded-t-[27px] bg-warm">
         <svg aria-hidden="true" viewBox="0 0 360 128" preserveAspectRatio="none" className="size-full">
           <path d="M-8 52 C58 2 84 122 158 83 S218 8 262 47 S315 111 370 75" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" />
-          <circle cx="158" cy="83" r="4" fill="var(--accent)" />
+          <circle cx="158" cy="83" r="4" fill="var(--orange)" />
         </svg>
         <button type="button" aria-label="Buka Pengaturan" onClick={async e => {
             const icon = e.currentTarget.querySelector("svg")!;
