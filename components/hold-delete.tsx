@@ -17,6 +17,31 @@ export type Deletion = {
 type Source = number | " " | "Enter";
 type Phase = "idle" | "holding" | "shrink" | "collect" | "fill" | "waiting" | "success" | "failure";
 
+// Adapted from Gulp by Code and Chill. The letters and bin share one coordinate system.
+function Gulp() {
+  const clip = useId();
+  const bin = "M14.5 17H33.5L31.6 38.2A3 3 0 0 1 28.6 41H19.4A3 3 0 0 1 16.4 38.2Z";
+  return <svg className="gulp absolute h-10 w-full overflow-visible" viewBox="0 0 120 48" fill="currentColor">
+    <defs><clipPath id={clip}><path d={bin} /></clipPath></defs>
+    <g className="gulp-seat">
+      <g className="gulp-can" fill="none" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round">
+        <g clipPath={`url(#${clip})`}>
+          <path className="gulp-level" stroke="none" fill="currentColor" d="M-14 0Q-2 -4 10 0T34 0T58 0V64H-14Z" />
+        </g>
+        <path d={bin} />
+        <path className="gulp-lid" d="M11.5 13H36.5M19.5 13a4.5 4.5 0 0 1 9 0" />
+      </g>
+    </g>
+    {"Hapus".split("").map((letter, i) => (
+      <g key={letter} transform={`translate(${50 + i * 13} 30)`}>
+        <text textAnchor="middle" fontSize="19" style={{ "--flight": -(20 + i * 13) + "px", animationDelay: 380 + i * 100 + "ms" } as React.CSSProperties}>
+          {letter}
+        </text>
+      </g>
+    ))}
+  </svg>;
+}
+
 export function HoldDelete({ request, done, restore, account, disabled, message = "Berhasil dihapus", lock }: Deletion & {
   disabled?: boolean;
   lock: (busy: boolean) => void;
@@ -161,13 +186,14 @@ export function HoldDelete({ request, done, restore, account, disabled, message 
         </span>}
         {busy && <span aria-hidden="true" className="invisible">Tahan {secondsRequired} detik</span>}
         {busy && <span aria-hidden="true" className={"delete-icon absolute grid size-10 place-items-center rounded-full " +
-          (success ? "bg-income text-bg" : restore ? "bg-text-primary text-bg" : "bg-danger-fill text-black")}>
+          (restore ? success ? "bg-income text-bg" : "bg-text-primary text-bg" : "gulp-motion")}>
+          {!restore && <Gulp />}
           {(phase === "fill" || phase === "waiting") && <span className="delete-ring absolute -inset-1">
             <span /><span />
           </span>}
-          <svg key={String(success)} width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
-            <path d={success ? "M5 12l5 5L20 7" : restore ? "M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2" : "M3 6h18M9 6V3h6v3M6 6l1 15h10l1-15M10 10v7m4-7v7"} />
-          </svg>
+          {(restore || success) && <svg key={String(success)} width="22" height="22" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="2" fill="none" strokeLinecap="round" strokeLinejoin="round">
+            <path d={success ? "M5 12l5 5L20 7" : "M3 4v6h6M3 10a9 9 0 1 1 1 7M12 7v5l3 2"} />
+          </svg>}
         </span>}
       </button>
       {busy && <span aria-hidden="true" className="absolute inset-y-0 left-0 grid w-[calc(50%-6px)] place-items-center text-center text-xs">{status}</span>}

@@ -4,13 +4,19 @@ import { ConfirmDialog } from "@/components/confirm-dialog";
 import { duration, leave, Skeleton } from "@/components/motion";
 import { imageType, originalLimit } from "@/lib/photo";
 import { Crop } from "./crop";
+import { EntryIcon, expenseTone, TypeBar } from "@/components/spending";
+import { expenseLabels, expenseTypes } from "@/lib/expense-types";
+import type { Allocation } from "@/lib/settings";
 
 type Photo = { version: string; mimeType: string; data: string };
 const endpoint = "/api/profile/photo";
 
-export function ProfileCard({ name, email, openSettings }: {
-  name: string; email: string; openSettings: () => void;
+const icons = { needs: "shopping-bag", fun: "film", savings: "saving" };
+
+export function ProfileCard({ name, email, allocation, openSettings }: {
+  name: string; email: string; allocation?: Allocation | null; openSettings: () => void;
 }) {
+  const targets = allocation && { needs: allocation.pctNeeds, fun: allocation.pctFun, savings: allocation.pctSaving };
   const [photo, setPhoto] = useState<Photo | null>();
   const [failed, setFailed] = useState(false);
   const [attempt, setAttempt] = useState(0);
@@ -79,29 +85,36 @@ export function ProfileCard({ name, email, openSettings }: {
 
   return (
     <>
-      <div className="relative h-32 overflow-hidden rounded-t-[27px] bg-warm">
-        <svg aria-hidden="true" viewBox="0 0 360 128" preserveAspectRatio="none" className="size-full">
-          <path d="M-8 52 C58 2 84 122 158 83 S218 8 262 47 S315 111 370 75" fill="none" stroke="currentColor" strokeOpacity=".25" strokeWidth="1.5" />
-          <circle cx="158" cy="83" r="4" fill="var(--orange)" />
+      <div className="relative m-2 mb-0 h-[clamp(148px,46cqw,220px)] overflow-hidden rounded-[26px]">
+        <svg aria-hidden="true" className="profile-contours size-full" fill="none"
+          viewBox="0 0 420 128" preserveAspectRatio="none" stroke="currentColor" strokeWidth=".75">
+          {Array.from({ length: 15 }, (_, i) => (
+            <path key={i} vectorEffect="non-scaling-stroke"
+              d={`M-10 ${29 + i * 7} C74 ${12 + i * 6} 123 ${109 + i * 2} 208 ${80 + i * 3}
+                 S337 ${-22 + i * 7} 430 ${20 + i * 6}`} />
+          ))}
         </svg>
         <button type="button" aria-label="Buka Pengaturan" onClick={async e => {
             const icon = e.currentTarget.querySelector("svg")!;
+            if (icon.getAnimations().length) return;
             if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
-              await icon.animate([{ transform: "rotate(0)" }, { transform: "rotate(90deg)" }], {
-                composite: "add", duration: duration(icon, "--page"), easing: "cubic-bezier(.2,1.5,.4,1)",
+              await icon.animate([{ transform: "rotate(0deg)" }, { transform: "rotate(360deg)" }], {
+                duration: duration(icon, "--gear-turn"), easing: getComputedStyle(icon).getPropertyValue("--ease-slide").trim(),
               }).finished.catch(() => {});
+              if (!icon.isConnected) return;
             }
             openSettings();
           }}
-          className="account-gear absolute top-3 right-3 grid size-11 place-items-center rounded-full bg-surface hover:bg-bg">
-          <svg aria-hidden="true" width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
+          className="account-gear absolute top-2.5 right-2.5 flex min-h-11 items-center gap-2 rounded-full bg-surface px-4 text-[13px] font-semibold shadow-sm hover:bg-bg">
+          Pengaturan
+          <svg aria-hidden="true" width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinejoin="round">
             <path d="M10 2h4l.6 2.6 2 .9L19 4.2 21.8 8 20 10l.1 3 2 2-2.6 4-2.8-.8-2.1 1.2L14 22h-4l-.6-2.6-2.1-1.2-2.8.8-2.6-4 2-2 .1-3-1.8-2L5 4.2l2.4 1.3 2-.9Z" />
             <circle cx="12" cy="12" r="3.5" />
           </svg>
         </button>
       </div>
-      <div className="relative -mt-12 px-5 pb-6 md:px-6">
-        <div className="relative size-24 rounded-full bg-surface ring-4 ring-surface">
+      <div className="relative flow-root px-6 pb-7 @min-[380px]:px-8">
+        <div className="relative -mt-12 size-24 rounded-full bg-surface ring-4 ring-surface @min-[380px]:-mt-14 @min-[380px]:size-28">
           {(busy && !remove) || (photo === undefined && !failed) ? <Skeleton className="size-full rounded-full" /> : photo && !failed ? (
             <Image ref={avatar} key={photo.version} src={"data:" + photo.mimeType + ";base64," + photo.data} unoptimized
               onError={() => setFailed(true)} alt="Foto profil" width={96} height={96} className="size-full rounded-full object-cover" />
@@ -132,7 +145,15 @@ export function ProfileCard({ name, email, openSettings }: {
           e.target.value = "";
           if (file) void choose(file);
         }} />
-        <h2 className="mt-4 text-xl font-bold tracking-tight wrap-anywhere">{name}</h2>
+        {allocation !== null && <div className="absolute top-3 right-6 left-36 @min-[380px]:top-4 @min-[380px]:right-8 @min-[380px]:left-43">
+          {targets ? <>
+            <p className="mb-1.5 text-xs font-medium text-text-secondary">Target anggaran</p>
+            <div className="profile-allocation">
+              <TypeBar needsPct={targets.needs} funPct={targets.fun} savingsPct={targets.savings} />
+            </div>
+          </> : <Skeleton className="h-8" />}
+        </div>}
+        <h2 className="mt-5 text-2xl font-bold tracking-tight wrap-anywhere">{name}</h2>
         <p className="mt-1 text-sm text-text-secondary wrap-anywhere">{email}</p>
         {failed && <div role="alert" className="mt-2 flex flex-wrap items-center gap-x-3 text-sm">
           Foto belum bisa dimuat.
@@ -144,6 +165,19 @@ export function ProfileCard({ name, email, openSettings }: {
         </div>}
         {error && !remove && <p role="alert" className="mt-2 text-sm">{error}</p>}
       </div>
+      {targets ? (
+        <dl aria-label="Target anggaran tersimpan" className="grid grid-cols-3 divide-x divide-border overflow-hidden rounded-b-[33px] border-t border-border text-center">
+          {expenseTypes.map(key => (
+            <div key={key} className="flex min-w-0 flex-col">
+              <dt className="mt-1 mb-4 text-xs text-text-secondary wrap-anywhere @min-[380px]:text-sm">{expenseLabels[key]}</dt>
+              <dd className="order-first mt-4 font-display text-xl font-semibold @min-[380px]:text-2xl">{targets[key]}%</dd>
+              <dd aria-hidden="true" className="mt-auto grid h-12 place-items-center bg-warm/45">
+                <EntryIcon icon={icons[key]} tone={expenseTone(key)} />
+              </dd>
+            </div>
+          ))}
+        </dl>
+      ) : allocation === undefined ? <Skeleton className="h-32 rounded-b-[34px]" /> : null}
       {image && <Crop image={image} upload={change} close={() => setImage(undefined)} />}
       {remove && <ConfirmDialog title="Hapus foto profil?" action="Hapus" cancel={() => setRemove(false)}
         hold={{

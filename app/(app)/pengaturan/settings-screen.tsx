@@ -182,7 +182,8 @@ export function SettingsScreen({ preferences = false }: { preferences?: boolean 
             ? <BackupCard last={lastBackup} timezone={saved.zone} downloaded={setLastBackup}
                 restored={() => { setSaved(undefined); load(); router.refresh(); }} />
             : <Failure label="Cadangan" retry={() => load(saved)} />)}
-          profile={profile ? <ProfileCard name={profile.name} email={profile.email} openSettings={() => navigate("/akun/pengaturan")} />
+          profile={profile ? <ProfileCard name={profile.name} email={profile.email}
+            allocation={saved ? saved.budget ?? null : undefined} openSettings={() => navigate("/akun/pengaturan")} />
             : <Failure label="Profil" retry={() => router.refresh()} />}
           budget={section("budget", "Anggaran", <BudgetFields values={budget} change={setBudget} />)}
           balance={section("balance", "Saldo awal", <>

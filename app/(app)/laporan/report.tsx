@@ -17,28 +17,28 @@ import { SpendingChart } from "../beranda/spending-chart";
 function Breakdown({ summary }: { summary?: MonthSummary }) {
   const types = summary?.byType;
   return (
-    <section className="-mt-5 lg:mt-0 lg:h-full lg:border-l lg:border-border lg:pl-6 xl:pl-8">
-      <h2 className="sr-only text-[15px] font-semibold lg:not-sr-only">Komposisi pengeluaran</h2>
+    <section className="@container min-w-0 border-border max-lg:border-t max-lg:pt-4 lg:border-l lg:pl-6 xl:pl-8">
+      <h2 className="text-sm font-semibold">Komposisi pengeluaran</h2>
       {types ? (
         <>
-          <div className="mb-4 lg:mt-5"><TypeBar {...types} /></div>
-          <dl className="grid grid-cols-3 gap-2">
+          <div className="mt-3 mb-4"><TypeBar {...types} /></div>
+          <dl className="grid gap-2 @min-[360px]:grid-cols-3">
             {([["Kepentingan", types.needsPct, types.needsTotal], ["Hiburan", types.funPct, types.funTotal], ["Tabungan", types.savingsPct ?? 0, types.savingsTotal ?? 0]] as const)
               .map(([label, share, amount]) => (
-                <div key={label} ref={reveal} data-reveal="row">
+                <div key={label} ref={reveal} data-reveal="row" className="flex min-w-0 items-baseline justify-between gap-2 @min-[360px]:block">
                   <dt className="flex flex-wrap items-center gap-x-1.5 text-xs text-text-secondary">
                     <span className={"size-2 rounded-full " + (label === "Tabungan" ? "bg-(--saving)" : label === "Hiburan" ? "bg-accent" : "bg-text-primary")} />
                     {label} <span className="font-display">{share}%</span>
                   </dt>
-                  <dd className="mt-1 font-display text-base font-semibold wrap-anywhere md:text-lg">{formatRupiah(BigInt(amount))}</dd>
+                  <dd className="text-right font-display text-sm font-semibold wrap-anywhere @min-[360px]:mt-1 @min-[360px]:text-left @min-[360px]:text-base">{formatRupiah(BigInt(amount))}</dd>
                 </div>
               ))}
           </dl>
         </>
       ) : (
         <>
-          <Skeleton className="mb-4 lg:mt-5 h-1.5" />
-          <div className="grid grid-cols-3 gap-2"><Skeleton className="h-11 md:h-12" /><Skeleton className="h-11 md:h-12" /><Skeleton className="h-11 md:h-12" /></div>
+          <Skeleton className="mt-3 mb-4 h-1.5" />
+          <div className="grid gap-2 @min-[360px]:grid-cols-3">{[0, 1, 2].map(i => <Skeleton key={i} className="h-5 @min-[360px]:h-11" />)}</div>
         </>
       )}
     </section>
@@ -52,8 +52,10 @@ export function Monthly({ data, retry }: { retry?: () => void; data?: ReportData
   return (
     <div role={data ? undefined : "status"} aria-label={data ? undefined : "Memuat laporan bulanan"}
       className="grid grid-cols-1 content-start gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] xl:gap-8">
-      <div {...(data && revealCard)}><Spending summary={data?.summary} previous={data?.previous} /></div>
-      <div {...(data && revealCard)}><Breakdown summary={data?.summary} /></div>
+      <div {...(data && revealCard)} className="spending-panel grid gap-4 lg:col-span-2 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-6 xl:gap-8">
+        <Spending summary={data?.summary} previous={data?.previous} />
+        <Breakdown summary={data?.summary} />
+      </div>
       <div {...(data && revealCard)}>
         {data ? (
           <SpendingChart summary={data.summary} today={data.today} report />

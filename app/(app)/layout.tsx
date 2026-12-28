@@ -27,7 +27,13 @@ export default function AppLayout({
   return (
     <>
       <div className="splash" aria-hidden="true">
-        <div className="text-center large-number"><span className="k-logo">K</span>Kashflow</div>
+        <div className="px-5 text-center">
+          <div className="large-number">
+            <span className="k-logo">K</span>
+            <span className="splash-name block">Kashflow</span>
+          </div>
+          <p className="splash-tagline relative mt-1 overflow-hidden text-sm text-text-secondary">Kenali ke mana uangmu pergi.</p>
+        </div>
       </div>
       <Suspense fallback={<GateSkeleton />}>
         <AuthGate>{children}</AuthGate>
