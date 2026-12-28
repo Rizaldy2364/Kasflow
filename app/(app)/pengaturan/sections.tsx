@@ -42,13 +42,14 @@ export function Sections({ preferences, appearance, profile, backup, budget, bal
   );
   return (
     <div className="grid items-start gap-5 lg:grid-cols-[minmax(0,4fr)_minmax(0,5fr)] lg:gap-6 xl:gap-8">
-      <section {...motion} aria-label="Profil" className="relative z-10 min-w-0 rounded-[28px] border border-border bg-surface lg:sticky lg:top-10">
+      <section {...motion} aria-label="Profil" className="profile-card @container relative z-10 min-w-0 rounded-[34px] border border-border bg-surface shadow-sm lg:sticky lg:top-10">
         {profile ?? <>
-          <Skeleton className="h-32 rounded-t-[28px]" />
-          <div className="relative -mt-12 px-5 pb-6 md:px-6">
-            <Skeleton className="size-24 rounded-full" />
-            <Skeleton className="mt-4 h-7 w-36" /><Skeleton className="mt-1 h-5 w-3/4" />
+          <div className="m-2 mb-0"><Skeleton className="h-[clamp(148px,46cqw,220px)] rounded-[26px]" /></div>
+          <div className="relative -mt-12 px-6 pb-7 @min-[380px]:-mt-14">
+            <Skeleton className="size-24 rounded-full @min-[380px]:size-28" />
+            <Skeleton className="mt-5 h-8 w-36" /><Skeleton className="mt-1 h-5 w-3/4" />
           </div>
+          <Skeleton className="h-32 rounded-b-[34px]" />
         </>}
       </section>
       <div className="grid min-w-0 gap-5 lg:gap-6">

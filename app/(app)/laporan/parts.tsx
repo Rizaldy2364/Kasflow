@@ -35,7 +35,7 @@ function comparison(summary: Summary, previous?: Summary) {
 export function Spending({ summary, previous, annual }: { summary?: Summary; previous?: Summary; annual?: boolean }) {
   const digits = summary && formatDots(BigInt(summary.totalExpenses));
   return (
-    <section className="@container flex h-full flex-col justify-center">
+    <section className={"@container flex h-full flex-col justify-center" + (annual ? " spending-panel" : "")}>
       <h2 className="text-xs tracking-[.14em] text-text-secondary uppercase">Total pengeluaran{annual ? " setahun" : ""}</h2>
       {summary && digits ? (
         <>
@@ -45,14 +45,14 @@ export function Spending({ summary, previous, annual }: { summary?: Summary; pre
             <span aria-hidden="true" className="text-[22px] tracking-normal text-text-secondary">Rp</span>
             <span aria-hidden="true">{digits}</span>
           </p>
-          <p className="mt-1 flex min-h-10 items-start gap-1.5 text-[13px] leading-5 text-text-secondary wrap-anywhere">
+          <p className="mt-1 flex items-start gap-1.5 text-[13px] leading-5 text-text-secondary wrap-anywhere empty:hidden">
             {comparison(summary, previous) ?? (!BigInt(summary.totalExpenses) ? (annual ? "Belum ada pengeluaran tahun ini" : "Belum ada pengeluaran bulan ini") : null)}
           </p>
         </>
       ) : (
         <>
           <Skeleton className="mt-2 h-[58px] w-3/4" />
-          <div className="mt-1 h-10"><Skeleton className="h-4 w-4/5" /></div>
+          <Skeleton className="mt-1 h-5 w-4/5" />
         </>
       )}
     </section>
@@ -62,7 +62,7 @@ export function Spending({ summary, previous, annual }: { summary?: Summary; pre
 export function Categories({ summary, annual }: { summary?: Summary; annual?: boolean }) {
   const total = BigInt(summary?.totalExpenses ?? 0);
   return (
-    <section className={"flex min-w-0 flex-col border-border max-lg:border-y max-lg:py-5" + (annual ? "" : " lg:h-full lg:rounded-[28px] lg:border lg:bg-surface lg:p-6")}>
+    <section className={"flex min-w-0 flex-col" + (annual ? "" : " spending-panel lg:h-full")}>
       <h2 className="text-[15px] font-semibold">{annual ? "Tiga kategori terbesar" : "Pengeluaran per kategori"}</h2>
       {!summary ? (
         <div className="mt-3 overflow-hidden">{Array.from({ length: annual ? 3 : 4 }, (_, i) => (

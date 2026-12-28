@@ -130,7 +130,7 @@ export function Annual({ data, open }: {
         <div {...(data && revealCard)} className="min-h-[328px] lg:min-h-[clamp(384px,calc(22vh+234px),504px)]">
           <YearChart summary={data?.summary} />
         </div>
-        <div {...(data && revealCard)} className="grid min-w-0 content-start gap-3 lg:min-h-[322px] lg:gap-5 lg:rounded-[28px] lg:border lg:border-border lg:bg-surface lg:p-6 lg:[&>p]:border-t lg:[&>p]:border-border lg:[&>p]:pt-4">
+        <div {...(data && revealCard)} className="spending-panel grid content-start gap-4 lg:min-h-[322px] lg:gap-5 [&>p]:border-t [&>p]:border-border [&>p]:pt-4">
           <Categories summary={data?.summary} annual />
           <AdjustmentNote amount={data?.summary.totalAdjustments} />
         </div>
