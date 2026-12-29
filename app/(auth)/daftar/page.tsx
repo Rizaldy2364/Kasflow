@@ -5,10 +5,12 @@ import { Pending } from "@/components/motion";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { AccountInput } from "@/components/account-input";
 import { PasswordInput } from "@/components/password-input";
-import { AuthShell } from "@/components/auth-shell";
+import { reveal } from "@/components/use-reveals";
+import { AccountForm } from "@/components/auth-shell";
 import { GoogleAuthButton } from "@/components/google-auth-button";
-import { authClient } from "@/lib/auth-client";
+import { authClient, deliveryError, verificationUrl } from "@/lib/auth-client";
 
 export default function DaftarPage() {
   const router = useRouter();
@@ -41,11 +43,21 @@ export default function DaftarPage() {
       );
 
       if (res.error) {
-        setError("Pendaftaran gagal. Periksa koneksi atau pengiriman email.");
+        const code = res.error.code;
+        if (code === "EMAIL_REGISTERED" || code === "USER_ALREADY_EXISTS_USE_ANOTHER_EMAIL") {
+          setError("Email sudah terdaftar. Silakan masuk.");
+        } else if (code === "OTP_TEST_SENDER" || code === "OTP_SEND_FAILED") {
+          setError(`Akun sudah dibuat. ${deliveryError(code)} Masuk untuk meminta kode baru.`);
+        } else if (res.error.status === 429) {
+          setError("Terlalu banyak percobaan. Coba lagi sebentar.");
+        } else {
+          setError("Pendaftaran gagal. Periksa nama, email, dan kata sandi Anda.");
+        }
         return;
       }
 
-      router.push(`/verifikasi-otp?email=${encodeURIComponent(email.trim())}`);
+      setPassword("");
+      router.push(verificationUrl(email, "daftar"));
     } catch {
       setError("Pendaftaran gagal. Periksa koneksi atau pengiriman email.");
     } finally {
@@ -54,19 +66,19 @@ export default function DaftarPage() {
   }
 
   return (
-    <AuthShell
+    <AccountForm
       title="Buat akun"
       subtitle="Mulai catat pengeluaran harian dalam hitungan detik."
     >
-      <form onSubmit={handleSubmit} className="space-y-4">
-        <div>
+      <form onSubmit={handleSubmit} className="account-fields space-y-4">
+        <div ref={reveal} data-reveal="row">
           <label
             htmlFor="daftar-nama"
-            className="block text-[13px] font-medium text-text-secondary mb-1.5"
+            className="block text-[13px] font-medium text-text-secondary"
           >
             Nama
           </label>
-          <input
+          <AccountInput
             id="daftar-nama"
             type="text"
             required
@@ -74,33 +86,35 @@ export default function DaftarPage() {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Nama panggilan"
-            className="w-full min-h-[44px] rounded-xl border border-border bg-surface px-3.5 text-[14px] text-text-primary outline-none focus:border-text-primary"
           />
         </div>
 
-        <div>
+        <div ref={reveal} data-reveal="row">
           <label
             htmlFor="daftar-email"
-            className="block text-[13px] font-medium text-text-secondary mb-1.5"
+            className="block text-[13px] font-medium text-text-secondary"
           >
             Email
           </label>
-          <input
+          <AccountInput
             id="daftar-email"
             type="email"
             required
             autoComplete="email"
+            readOnly={loading}
             value={email}
-            onChange={(e) => setEmail(e.target.value)}
+            onChange={(e) => {
+              setEmail(e.target.value);
+              setError(null);
+            }}
             placeholder="nama@email.com"
-            className="w-full min-h-[44px] rounded-xl border border-border bg-surface px-3.5 text-[14px] text-text-primary outline-none focus:border-text-primary"
           />
         </div>
 
-        <div>
+        <div ref={reveal} data-reveal="row">
           <label
             htmlFor="daftar-password"
-            className="block text-[13px] font-medium text-text-secondary mb-1.5"
+            className="block text-[13px] font-medium text-text-secondary"
           >
             Kata sandi
           </label>
@@ -122,15 +136,16 @@ export default function DaftarPage() {
         )}
 
         <button
+          ref={reveal} data-reveal="row"
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
+          className="mt-2 min-h-12 w-full rounded-full bg-accent text-black text-[15px] font-semibold px-4 disabled:opacity-60"
         >
           {loading ? <Pending>Mendaftarkan</Pending> : "Daftar"}
         </button>
       </form>
 
-      <div className="my-5 flex items-center gap-3">
+      <div className="my-3 flex items-center gap-3">
         <span className="h-px flex-1 bg-border" />
         <span className="text-[12px] text-text-secondary">atau</span>
         <span className="h-px flex-1 bg-border" />
@@ -138,7 +153,7 @@ export default function DaftarPage() {
 
       <GoogleAuthButton label="Daftar dengan Google" />
 
-      <p className="mt-6 text-center text-[13px] text-text-secondary">
+      <p ref={reveal} data-reveal="row" className="mt-6 text-center text-sm text-text-secondary">
         Sudah punya akun?{" "}
         <Link
           href="/login"
@@ -147,6 +162,6 @@ export default function DaftarPage() {
           Masuk
         </Link>
       </p>
-    </AuthShell>
+    </AccountForm>
   );
 }

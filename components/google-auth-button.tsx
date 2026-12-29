@@ -1,6 +1,7 @@
 "use client";
 
 import { Pending } from "@/components/motion";
+import { reveal } from "./use-reveals";
 
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
@@ -28,12 +29,12 @@ export function GoogleAuthButton({ label = "Masuk dengan Google" }: { label?: st
   }
 
   return (
-    <div>
+    <div ref={reveal} data-reveal="row">
       <button
         type="button"
         onClick={handleGoogle}
         disabled={loading}
-        className="w-full min-h-[44px] rounded-full border border-border bg-surface text-text-primary text-[14px] font-medium px-4 disabled:opacity-60"
+        className="w-full min-h-[44px] rounded-full border border-control bg-surface text-text-primary text-[14px] font-medium px-4 disabled:opacity-60"
       >
         {loading ? <Pending>Menghubungkan</Pending> : label}
       </button>

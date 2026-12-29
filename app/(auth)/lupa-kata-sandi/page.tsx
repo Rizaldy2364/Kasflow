@@ -6,8 +6,10 @@ import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AuthSkeleton } from "@/components/loading";
 import { Suspense, useState } from "react";
+import { AccountInput } from "@/components/account-input";
 import { PasswordInput } from "@/components/password-input";
-import { AuthShell } from "@/components/auth-shell";
+import { reveal } from "@/components/use-reveals";
+import { AccountForm } from "@/components/auth-shell";
 import { authClient } from "@/lib/auth-client";
 
 const NEUTRAL_RESET_MESSAGE =
@@ -67,15 +69,15 @@ function LupaKataSandiForm() {
 
   if (token) {
     return (
-      <AuthShell
+      <AccountForm
         title="Kata sandi baru"
         subtitle="Masukkan kata sandi baru untuk akun Anda."
       >
-        <form onSubmit={handleResetPassword} className="space-y-4">
-          <div>
+        <form onSubmit={handleResetPassword} className="account-fields space-y-4">
+          <div ref={reveal} data-reveal="row">
             <label
               htmlFor="new-password"
-              className="block text-[13px] font-medium text-text-secondary mb-1.5"
+              className="block text-[13px] font-medium text-text-secondary"
             >
               Kata sandi baru
             </label>
@@ -96,32 +98,32 @@ function LupaKataSandiForm() {
             </p>
           )}
 
-          <button
+          <button ref={reveal} data-reveal="row"
             type="submit"
             disabled={loading}
-            className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
+            className="mt-2 min-h-12 w-full rounded-full bg-accent px-4 text-[15px] font-semibold text-black disabled:opacity-60"
           >
             {loading ? <Pending>Menyimpan</Pending> : "Simpan kata sandi"}
           </button>
         </form>
-      </AuthShell>
+      </AccountForm>
     );
   }
 
   return (
-    <AuthShell
+    <AccountForm
       title="Lupa kata sandi"
       subtitle="Masukkan email terdaftar untuk menerima link reset."
     >
-      <form onSubmit={handleRequestReset} className="space-y-4">
-        <div>
+      <form onSubmit={handleRequestReset} className="account-fields space-y-4">
+        <div ref={reveal} data-reveal="row">
           <label
             htmlFor="reset-email"
-            className="block text-[13px] font-medium text-text-secondary mb-1.5"
+            className="block text-[13px] font-medium text-text-secondary"
           >
             Email
           </label>
-          <input
+          <AccountInput
             id="reset-email"
             type="email"
             required
@@ -129,7 +131,6 @@ function LupaKataSandiForm() {
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             placeholder="nama@email.com"
-            className="w-full min-h-[44px] rounded-xl border border-border bg-surface px-3.5 text-[14px] text-text-primary outline-none focus:border-text-primary"
           />
         </div>
 
@@ -139,21 +140,21 @@ function LupaKataSandiForm() {
           </p>
         )}
         {message && (
-          <p className="text-[13px] text-text-primary">
+          <p role="status" className="text-sm text-text-primary">
             {message}
           </p>
         )}
 
-        <button
+        <button ref={reveal} data-reveal="row"
           type="submit"
           disabled={loading}
-          className="w-full min-h-[44px] rounded-full bg-accent text-[#111111] text-[14px] font-semibold px-4 disabled:opacity-60"
+          className="mt-2 min-h-12 w-full rounded-full bg-accent px-4 text-[15px] font-semibold text-black disabled:opacity-60"
         >
           {loading ? <Pending>Mengirim</Pending> : "Kirim link reset"}
         </button>
       </form>
 
-      <p className="mt-6 text-center text-[13px] text-text-secondary">
+      <p ref={reveal} data-reveal="row" className="mt-6 text-center text-sm text-text-secondary">
         <Link
           href="/login"
           className="-my-3 inline-flex min-h-11 min-w-11 items-center justify-center font-medium text-text-primary underline underline-offset-4"
@@ -161,7 +162,7 @@ function LupaKataSandiForm() {
           Kembali ke halaman masuk
         </Link>
       </p>
-    </AuthShell>
+    </AccountForm>
   );
 }
 
