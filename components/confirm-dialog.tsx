@@ -1,11 +1,12 @@
 "use client";
 
 import { keepDialogFocus, useModal } from "@/components/dialog-focus";
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { HoldDelete, type Deletion } from "./hold-delete";
 import { leave, Pending } from "./motion";
 
-export function ConfirmDialog({ title, children, action, confirm, cancel, pending, hold, disabled, danger }: {
+export function ConfirmDialog({ title, icon, children, action, confirm, cancel, pending, hold, disabled, danger }: {
+  icon?: ReactNode;
   hold?: Deletion;
   disabled?: boolean;
   danger?: boolean;
@@ -28,7 +29,7 @@ export function ConfirmDialog({ title, children, action, confirm, cancel, pendin
   return (
     <dialog onKeyDown={keepDialogFocus} ref={dialog} aria-label={title} onCancel={e => { e.preventDefault(); void dismiss(); }}
       className="m-auto w-[calc(100%-2rem)] max-w-sm rounded-[32px] bg-surface p-6 text-text-primary backdrop:bg-black/50">
-      <h2 className="text-lg font-semibold">{title}</h2>
+      <h2 className={icon ? "flex items-center gap-3 text-lg font-semibold" : "text-lg font-semibold"}>{icon}{title}</h2>
       <div inert={locked} data-delete-summary={hold ? "" : undefined} className="my-5 text-sm leading-relaxed">{children}</div>
       <div className="relative grid grid-cols-2 items-stretch gap-3 text-sm font-semibold">
         <button type="button" disabled={!!pending || locked} onClick={dismiss}

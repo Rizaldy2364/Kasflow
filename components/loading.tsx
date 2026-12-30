@@ -2,6 +2,7 @@
 
 import { usePathname } from "next/navigation";
 import { AccountFrame } from "./auth-shell";
+import { SavingsSkeleton } from "@/app/(app)/tabungan/savings";
 import { SettingsSkeleton } from "@/app/(app)/pengaturan/sections";
 import { FundsCard } from "@/app/(app)/beranda/funds-card";
 import { Monthly } from "@/app/(app)/laporan/report";
@@ -159,6 +160,10 @@ export function EntrySkeleton({ balance = false }: { balance?: boolean }) {
 
 export function RouteSkeleton() {
   const path = usePathname();
+  if (path === "/tabungan") return <div className="mx-auto max-w-5xl">
+    <Skeleton className="mb-5 h-[46px] w-48" />
+    <SavingsSkeleton />
+  </div>;
   if (path === "/catat" || path === "/sesuaikan") return <EntrySkeleton balance={path === "/sesuaikan"} />;
   if (path === "/beranda") return <DashboardSkeleton />;
   if (path === "/akun/pengaturan") return <SettingsSkeleton preferences />;

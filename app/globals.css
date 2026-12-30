@@ -36,6 +36,13 @@
   --income-soft: light-dark(#d8e8dc, #17301f);
   --warm: light-dark(#e6e0d4, #26231f);
   --saving: light-dark(#668e1d, #b4db4e);
+  --goal-free: light-dark(#bacf90, #9cb972);
+  --goal-motor: light-dark(#f8ce79, #e1ae56);
+  --goal-laptop: light-dark(#aac8ef, #87b5e4);
+  --goal-shop: light-dark(#f3b9c9, #e6a0b6);
+  --goal-ink: #231f19;
+  --goal-phone: light-dark(#cbb9ef, #bca1e6);
+  --goal-other: light-dark(#a0dcd1, #79cabb);
   --bulb: light-dark(#ffc24a, #5a5346);
   --danger: light-dark(#b52f36, #ff6b6b);
   --danger-fill: light-dark(#e5484d, #ff6b6b);
@@ -803,6 +810,61 @@ dialog, .entry-panel, .app-shell main { min-width: 0; }
 
 /* Beranda */
 .splash, .mobile-nav { display: none; }
+@keyframes balance-roll {
+  from { transform: translateY(var(--roll-offset)); }
+  to { transform: translateY(0); }
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-roll="up"] { --roll-offset: 100%; }
+  [data-roll="down"] { --roll-offset: -100%; }
+  .balance-reel { animation: balance-roll var(--enter) var(--ease-incoming); }
+  .balance-reel > span { top: calc(-1 * var(--roll-offset)); }
+  .savings-alert { animation: page-enter var(--enter) var(--ease-incoming); }
+  dialog[open]:has(.savings-warning) {
+    --panel-from: translateY(12px) scale(.97);
+    animation-duration: 320ms;
+  }
+  dialog[open] .savings-warning {
+    --panel-from: scale(.8);
+    animation: panel var(--enter) var(--ease-incoming) 75ms backwards;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balance-reel > span { display: none; }
+}
+
+.savings-ring {
+  position: relative;
+  width: min(100%, 320px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  container-type: inline-size;
+}
+.savings-ring > button {
+  position: absolute;
+  width: max(44px, 16%);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  border: 4px solid var(--surface);
+  border-radius: 50%;
+  color: var(--goal-ink);
+}
+.savings-ring > button:is(:focus-visible, [aria-pressed=true]) {
+  outline: 2px solid var(--text-primary);
+  outline-offset: 1px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter=""] .savings-ring svg > circle {
+    transform-origin: center;
+    animation: savings-arrive 540ms var(--ease-incoming) var(--delay, 0ms) backwards;
+  }
+  [data-enter=""] .savings-ring > button {
+    animation: welcome-logo 360ms var(--ease-incoming) calc(200ms + var(--delay, 0ms)) backwards;
+  }
+}
+@keyframes savings-arrive {
+  from { transform: rotate(-12deg) scale(.92); opacity: 0; }
+}
 .k-logo {
   display: grid;
   place-items: center;

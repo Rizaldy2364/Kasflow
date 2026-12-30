@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useId, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { expenseColors } from "@/components/spending";
 import { expenseLabels } from "@/lib/expense-types";
@@ -175,7 +176,7 @@ export function FundsCard({ funds, retry, onMode }: {
     <svg viewBox="0 0 140 140" className="mx-auto my-7 size-[176px] fill-none stroke-warm">
       <circle cx="70" cy="70" r="58" strokeWidth="15" />
     </svg>
-    <FundRows /><Skeleton className="h-11 w-28" />
+    <FundRows /><Skeleton className="h-11 w-full" />
   </div>;
   const empty = fundChart(funds).every(row => !row.incoming && !row.remaining);
   return <section {...revealCard} className={panel}>
@@ -186,8 +187,14 @@ export function FundsCard({ funds, retry, onMode }: {
     <div ref={ref}><Donut funds={funds} started={started} /></div>
     {empty ? <p className="pb-4 text-center text-sm text-text-secondary">Catat pemasukan untuk mengisi kategori</p>
       : <FundRows funds={funds} started={started} />}
-    <div className="flex justify-center border-t border-border pt-2">
+    <div className="flex flex-wrap items-center justify-between gap-x-2 border-t border-border pt-2">
       <TransferButton small refresh={retry} />
+      <Link href="/tabungan" className="inline-flex min-h-11 items-center gap-1 px-1 text-[13px] font-semibold">
+        Tabungan
+        <svg aria-hidden="true" width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+          <path d="m6 3 5 5-5 5" />
+        </svg>
+      </Link>
     </div>
   </section>;
 }

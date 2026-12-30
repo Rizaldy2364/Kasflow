@@ -10,6 +10,7 @@ import { transferPreview } from "@/lib/fund-periods";
 import type { Funds } from "@/lib/funds";
 import { formatRupiah } from "@/lib/format";
 import { transferSchema } from "@/lib/transaction-validation";
+import { useSavingsConfirmation } from "@/components/savings-confirmation";
 
 type Balance = { today: string; funds: Funds<Money>; key: string };
 
@@ -27,6 +28,7 @@ export function TransferForm({ item, close, saved, remove, busy, setBusy }: {
   const [attempt, setAttempt] = useState(0);
   const [error, setError] = useState("");
   const submitting = useRef(false);
+  const savings = useSavingsConfirmation();
   const key = (date ?? "today") + ":" + attempt;
   useEffect(() => {
     if (date === "") return;
@@ -63,13 +65,13 @@ export function TransferForm({ item, close, saved, remove, busy, setBusy }: {
     setBusy(true);
     setError("");
     try {
-      const result = await fetch("/api/funds/transfer" + (item ? "/" + item.id : ""), {
+      const result = await savings.submit("/api/funds/transfer" + (item ? "/" + item.id : ""), {
         method: item ? "PATCH" : "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(input.data),
       });
-      if (!result.ok) {
+      if (result && !result.ok) {
         if (result.status === 409) setAttempt(n => n + 1);
         setError((await result.json()).error || "Pindah dana gagal disimpan.");
-      } else {
+      } else if (result) {
         saved();
         return;
       }
@@ -80,7 +82,7 @@ export function TransferForm({ item, close, saved, remove, busy, setBusy }: {
     setBusy(false);
   }
 
-  return <EntryForm onBack={() => !busy && close()} header={<>
+  return <>{savings.dialog}<EntryForm onBack={() => !busy && close()} header={<>
     <h2 className="text-lg font-semibold">{item ? "Ubah pindah dana" : "Pindahkan dana"}</h2>
     {item && <DeleteEntryButton onClick={remove} disabled={busy} />}
   </>} onSubmit={submit} disabled={busy || !preview?.allowed} error={issue || error}
@@ -116,5 +118,5 @@ export function TransferForm({ item, close, saved, remove, busy, setBusy }: {
     <label className="entry-line">Catatan (opsional)
       <input disabled={busy} value={note} onChange={e => setNote(e.target.value)} placeholder="Tulis catatan" />
     </label>
-  </EntryForm>;
+  </EntryForm></>;
 }
