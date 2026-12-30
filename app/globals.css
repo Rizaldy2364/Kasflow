@@ -89,6 +89,261 @@ h1, .large-number {
   font-weight: 400;
 }
 
+.account-stage {
+  display: grid;
+  place-items: center;
+  min-height: 100dvh;
+}
+.account-stage > div {
+  min-height: 100svh;
+  border-radius: 0;
+  border: none;
+}
+.welcome, .splash {
+  background: var(--hero-bg);
+  color: var(--nav-ink);
+}
+.welcome {
+  justify-content: center;
+  gap: clamp(40px, 13svh, 120px);
+  padding-block: max(16svh, env(safe-area-inset-top)) max(7svh, env(safe-area-inset-bottom));
+}
+.welcome::before, .splash::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: url("/welcome.webp") center 30% / cover no-repeat;
+  background-color: light-dark(transparent, rgb(0 0 0 / 16%));
+  background-blend-mode: multiply;
+}
+@media (orientation: landscape) {
+  .welcome::before, .splash::before { background-image: url("/welcome-wide.webp"); }
+  .welcome { gap: clamp(28px, 9svh, 88px); padding-block: 24px; }
+}
+.welcome .k-logo, .splash .k-logo {
+  margin-inline: auto;
+  width: 64px;
+  height: 64px;
+  border-radius: 18px;
+  font-size: 42px;
+  color: var(--hero-bg);
+  background: var(--nav-ink);
+}
+.account-entry .k-logo {
+  border-radius: 50%;
+  outline: 1px solid var(--control);
+  outline-offset: 4px;
+}
+
+.account-entry .account-photo {
+  background: url("/welcome.webp") left top / cover no-repeat;
+}
+@media (width < 768px) {
+  .account-entry > div { position: relative; }
+  .account-entry .account-photo {
+    position: absolute;
+    inset: 0 0 auto auto;
+    width: 48%;
+    aspect-ratio: 1;
+    scale: -1 1;
+    mask-image: radial-gradient(circle at top left, black 30%, transparent 72%);
+  }
+}
+@media (min-width: 480px) {
+  .account-stage { padding: 24px; }
+  .account-stage > div {
+    min-height: min(800px, calc(100svh - 48px));
+    border: 1px solid var(--border);
+    border-radius: 32px;
+  }
+}
+@media (min-width: 768px) {
+  .account-stage > div { min-height: clamp(660px, 80svh, 780px); }
+  .account-stage .account-photo {
+    display: block;
+    height: 100%;
+    width: 119%;
+    mask-image: linear-gradient(to right, black 50%, transparent 98%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .account-entry .account-photo {
+    animation: account-arrive 850ms var(--ease-incoming) backwards;
+  }
+  .welcome::before, .splash::before { animation: welcome-settle 1100ms var(--ease-incoming); }
+  .welcome [data-enter=""] { animation: none; }
+  .welcome-title[data-enter=""] .k-logo {
+    transform-origin: center;
+    animation: welcome-logo 520ms var(--ease-incoming) backwards;
+  }
+  .welcome [data-enter=""] .welcome-letter {
+    animation: reveal 320ms ease-out var(--letter-delay) backwards;
+  }
+  .welcome-title[data-enter=""] h1 .welcome-letter {
+    display: inline-block;
+    animation: welcome-letter 420ms var(--ease-incoming) var(--letter-delay) backwards;
+  }
+  .welcome-actions[data-enter=""] > a {
+    animation: welcome-rise 480ms var(--ease-incoming) 1500ms backwards;
+  }
+  .welcome-actions[data-enter=""]:focus-within :is(a, .welcome-letter) {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+@keyframes welcome-logo {
+  from { opacity: 0; transform: scale(.65); }
+}
+@keyframes welcome-letter {
+  from { opacity: 0; transform: translateX(-6px); }
+}
+@keyframes welcome-rise {
+  from { opacity: 0; transform: translateY(16px); }
+}
+@keyframes welcome-settle {
+  from { transform: scale(1.04); }
+}
+@keyframes account-arrive {
+  from { opacity: 0; transform: scale(1.035); }
+}
+.account-input {
+  border-bottom: 1px solid var(--control);
+}
+.account-input input {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  padding-left: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  font-size: 16px;
+  outline: none;
+}
+.account-input:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 1px var(--accent);
+}
+.account-input input::placeholder { color: var(--text-secondary); }
+.typing-line { display: none; }
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .account-input:has(.typing-line) input:focus {
+    color: transparent;
+    caret-color: var(--text-primary);
+  }
+  .account-input input:focus + .typing-line {
+    display: block;
+    position: absolute;
+    inset: 0;
+    overflow: hidden;
+    pointer-events: none;
+    white-space: pre;
+    font-size: 16px;
+    line-height: 44px;
+  }
+  .account-input input.pr-12 + .typing-line { right: 48px; }
+  .typing-line > span {
+    display: inline-block;
+    animation: page-enter var(--enter) var(--ease-incoming) backwards;
+  }
+}
+.otp-strip {
+  --sweep: 85ms;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 6px;
+  height: 56px;
+  isolation: isolate;
+}
+.otp-cell, .otp-success {
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  font-size: 24px;
+  font-weight: 600;
+}
+.otp-cell { position: relative; }
+.otp-cell::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border: 1px solid var(--control);
+  border-radius: inherit;
+  background: var(--surface);
+}
+.otp-dot {
+  width: 100%;
+  display: grid;
+  place-items: center;
+}
+.otp-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--control);
+}
+.otp-strip:focus-within .otp-cell[data-current=true] {
+  outline: 2px solid var(--marker);
+  outline-offset: 1px;
+}
+.otp-strip[data-phase=rejected] .otp-cell::before { border-color: var(--danger); }
+.otp-success {
+  position: absolute;
+  inset: 0;
+  border: 1px solid var(--income);
+  color: var(--income);
+  background: var(--income-soft);
+}
+.otp-strip[data-phase=accepted] .otp-cell { opacity: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  [data-enter=""] .otp-strip::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    border: 1px solid var(--control);
+    border-radius: 10px;
+    animation: otp-open 300ms 320ms both;
+  }
+  [data-enter=""] .otp-cell::before {
+    animation: otp-split 300ms var(--ease-incoming) calc(320ms + var(--digit) * var(--sweep)) backwards;
+  }
+  [data-enter=""] .otp-dot {
+    animation: otp-gather 320ms var(--ease-incoming) backwards;
+  }
+  .otp-cell > span:not(.otp-dot) { animation: page-enter var(--enter) var(--ease-incoming); }
+  .otp-strip[data-phase=checking] .otp-cell > span {
+    animation: otp-wave 800ms calc(var(--digit) * var(--sweep)) infinite;
+  }
+  .otp-strip[data-phase=rejected] { animation: otp-reject 340ms ease-out; }
+  .otp-strip[data-phase=accepted] .otp-cell {
+    animation: otp-join 380ms var(--ease-slide) both;
+  }
+  .otp-success { animation: reveal 200ms 260ms backwards; }
+  .otp-success svg { animation: welcome-logo var(--enter) var(--ease-incoming) 520ms backwards; }
+}
+@keyframes otp-open { to { opacity: 0; } }
+@keyframes otp-gather {
+  from { transform: translateX(calc((2.5 - var(--digit)) * 76%)); }
+}
+@keyframes otp-split {
+  from { transform: scaleX(1.12); opacity: 0; }
+  45% { transform: scaleX(.94); }
+}
+@keyframes otp-wave { 30% { opacity: .35; transform: translateY(-3px); } }
+@keyframes otp-reject {
+  15%, 55% { transform: translateX(-5px); }
+  35%, 75% { transform: translateX(4px); }
+}
+@keyframes otp-join {
+  from { opacity: 1; }
+  to { transform: scaleX(1.16); opacity: 0; }
+}
+
 .app-shell :is(a, button):focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -5px;
@@ -561,13 +816,6 @@ dialog, .entry-panel, .app-shell main { min-width: 0; }
   font-size: 28px;
   line-height: 1;
 }
-.splash .k-logo {
-  width: 84px;
-  height: 84px;
-  border-radius: 26px;
-  font-size: 58px;
-  margin: 0 auto 18px;
-}
 .home-balance, .history-summary {
   --hero-bg: light-dark(#16130f, #342e28);
   --hero-border: light-dark(#37322b, #685e51);
@@ -962,24 +1210,16 @@ dialog, .entry-panel, .app-shell main { min-width: 0; }
 @media (prefers-reduced-motion: no-preference) {
   .splash {
     display: grid;
+    place-items: center;
     position: fixed;
     inset: 0;
     z-index: 100;
-    place-items: center;
     pointer-events: none;
-    background: var(--bg);
-    font-size: 34px;
     animation: splash-out 450ms 1500ms forwards;
   }
-  .splash .k-logo { animation: splash-logo 520ms var(--ease-incoming) backwards; }
+  .splash .k-logo { animation: welcome-logo 520ms var(--ease-incoming) backwards; }
   .splash-name { animation: page-enter 420ms var(--ease-incoming) 180ms backwards; }
-  .splash-tagline::after {
-    content: "";
-    position: absolute;
-    inset: 0 0 0 -24%;
-    background: linear-gradient(90deg, transparent, var(--bg) 19%);
-    animation: splash-reveal 680ms var(--ease-slide) 420ms both;
-  }
+  .splash-tagline { animation: page-enter 480ms var(--ease-incoming) 420ms backwards; }
   .pulse-logo { transition: transform var(--press); }
   .pulse-logo:active { transform: rotate(-8deg) scale(.94); }
   .pulse-logo::before {
@@ -1007,11 +1247,6 @@ dialog, .entry-panel, .app-shell main { min-width: 0; }
   .daily-curve[data-draw] .plot-area { animation: reveal 360ms 1400ms backwards; }
   .daily-curve[data-draw] .plot-marks { animation: page-enter 260ms 1760ms var(--ease-incoming) backwards; }
 }
-@keyframes splash-logo {
-  from { opacity: 0; transform: translateY(10px) scale(.84); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes splash-reveal { to { transform: translateX(100%); } }
 @keyframes splash-out { to { opacity: 0; } }
 @keyframes logo-ring { 70% { opacity: 0; } 80% { opacity: .32; } 100% { transform: scale(1.5); opacity: 0; } }
 @keyframes row-in { from { opacity: 0; transform: translateX(-12px); } }

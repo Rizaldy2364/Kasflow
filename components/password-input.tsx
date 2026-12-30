@@ -1,22 +1,35 @@
 "use client";
 
-import { useState, type ComponentProps } from "react";
+import { useRef, useState, type ComponentProps } from "react";
+import { AccountInput } from "./account-input";
 
 export function PasswordInput(props: Omit<ComponentProps<"input">, "type">) {
   const [visible, setVisible] = useState(false);
+  const input = useRef<HTMLInputElement>(null);
+
+  function togglePassword() {
+    setVisible(current => !current);
+    const field = input.current;
+    if (!field?.value || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    field.animate([
+      { opacity: 0.1, transform: "translateY(3px)" },
+      { opacity: 1, transform: "translateY(0)" },
+    ], { duration: 240, easing: "cubic-bezier(.2,.7,.2,1)" });
+  }
 
   return (
     <div className="relative">
-      <input
+      <AccountInput
         {...props}
+        ref={input}
         type={visible ? "text" : "password"}
-        className="min-h-11 w-full rounded-xl border border-border bg-surface pr-12 pl-3.5 text-sm text-text-primary outline-none focus:border-text-primary"
+        className="pr-12"
       />
       <button
         type="button"
         aria-label={visible ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
         aria-controls={props.id}
-        onClick={() => setVisible(!visible)}
+        onClick={togglePassword}
         className="absolute inset-y-0 right-0 grid w-11 place-items-center rounded-xl text-text-secondary hover:text-text-primary focus-visible:outline-2 focus-visible:-outline-offset-4"
       >
         <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none"

@@ -1,6 +1,7 @@
 "use client";
 
 import { usePathname } from "next/navigation";
+import { AccountFrame } from "./auth-shell";
 import { SettingsSkeleton } from "@/app/(app)/pengaturan/sections";
 import { FundsCard } from "@/app/(app)/beranda/funds-card";
 import { Monthly } from "@/app/(app)/laporan/report";
@@ -74,6 +75,45 @@ export function HistorySkeleton() {
 }
 
 export function AuthSkeleton() {
+  const path = usePathname();
+  if (path === "/lupa-kata-sandi") {
+    return (
+      <AccountFrame>
+        <div role="status" aria-label="Memuat formulir">
+          <Skeleton className="h-[50px] w-1/2" />
+          <Skeleton className="mt-1 mb-6 h-5" />
+          <Skeleton className="h-16" />
+          <Skeleton className="mt-6 h-12 rounded-full" />
+        </div>
+      </AccountFrame>
+    );
+  }
+  if (path === "/login" || path === "/daftar" || path === "/verifikasi-otp") {
+    return (
+      <AccountFrame>
+        <div role="status" aria-label="Memuat formulir" className="space-y-4">
+          <div className="mb-6">
+            <Skeleton className="h-[50px] w-1/2" />
+            <Skeleton className="mt-1 h-10" />
+          </div>
+          <Skeleton className="h-16" />
+          {path === "/daftar" && <Skeleton className="h-16" />}
+          {path === "/verifikasi-otp" ? (
+            <div className="grid h-[84px] grid-cols-6 items-end gap-1.5">
+              {Array.from({ length: 6 }, (_, i) => <Skeleton key={i} className="h-14" />)}
+            </div>
+          ) : <Skeleton className={path === "/login" ? "h-20" : "h-16"} />}
+          <Skeleton className="h-12 rounded-full" />
+          {path === "/verifikasi-otp" ? <Skeleton className="mx-auto h-24 w-1/2" /> : (
+            <div className="pt-6">
+              <Skeleton className="h-11 rounded-full" />
+              <Skeleton className="mx-auto mt-6 h-5 w-1/2" />
+            </div>
+          )}
+        </div>
+      </AccountFrame>
+    );
+  }
   return <main role="status" aria-label="Memuat formulir" className="mx-auto flex min-h-dvh w-full max-w-[390px] flex-col justify-center gap-5 px-5">
     <Skeleton className="my-4 h-16" />
     <Skeleton className="h-16" /><Skeleton className="h-16" />
