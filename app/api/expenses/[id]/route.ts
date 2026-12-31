@@ -2,7 +2,8 @@ import { guardDeletion } from "@/lib/deletion";
 import { and, eq } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { categories, expenses } from "@/db/schema";
-import { db } from "@/lib/db";
+import { db, withTransaction } from "@/lib/db";
+import { guardSavings } from "@/lib/savings-guard";
 import {
   entityIdSchema,
   updateExpenseSchema,
@@ -66,25 +67,19 @@ export async function PATCH(request: Request, { params }: ExpenseContext) {
       values.type = parsed.data.type ?? category.defaultType;
     }
 
-    const [expense] = await db
-      .update(expenses)
-      .set(values)
-      .where(
-        and(
-          eq(expenses.id, parsedId.data),
-          eq(expenses.userId, session.user.id),
-        ),
-      )
-      .returning();
-
-    if (!expense) {
-      return NextResponse.json(
-        { ok: false, error: "Pengeluaran tidak ditemukan" },
-        { status: 404 },
-      );
-    }
-
-    return NextResponse.json({ expense });
+    const userId = session.user.id;
+    const owner = and(eq(expenses.id, parsedId.data), eq(expenses.userId, userId));
+    return await withTransaction(async tx => {
+      const [old] = await tx.select().from(expenses).where(owner).for("update");
+      if (!old) return NextResponse.json({ ok: false, error: "Pengeluaran tidak ditemukan" }, { status: 404 });
+      const next = { ...old, ...values };
+      const warning = await guardSavings(tx, userId, request,
+        { from: next.type, date: next.spentOn, amount: next.amount },
+        { from: old.type, date: old.spentOn, amount: old.amount });
+      if (warning) return warning;
+      const [expense] = await tx.update(expenses).set(values).where(owner).returning();
+      return NextResponse.json({ expense });
+    });
   } catch {
     return NextResponse.json(
       { ok: false, error: "Gagal mengubah pengeluaran" },

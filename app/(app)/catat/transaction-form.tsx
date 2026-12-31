@@ -7,6 +7,7 @@ import { Pending, Skeleton, leave } from "@/components/motion";
 import { DeleteEntryButton, EntryForm, RupiahField, useRupiah } from "@/components/entry-form";
 import type { Transaction } from "@/components/transaction-row";
 import { useRouter } from "next/navigation";
+import { useSavingsConfirmation } from "@/components/savings-confirmation";
 import { useEffect, useRef, useState } from "react";
 import { getTodayInTimezone, incomeSources } from "@/lib/format";
 import { incomeSourceSchema, rupiahAmountSchema } from "@/lib/transaction-validation";
@@ -52,6 +53,7 @@ export function TransactionForm({ edit, initial = "expense" }: { edit?: EditOpti
   const field = useRupiah(adjustment ? String(item.delta).replace(/^-/, "") : item?.amount);
   const { amountInput, amountError, setAmountError } = field;
   const submitting = useRef(false);
+  const savings = useSavingsConfirmation();
   const [kind, setKind] = useState<Transaction["kind"]>(item?.kind ?? initial);
   const income = kind === "income";
   const [source, setSource] = useState<keyof typeof incomeSources | undefined>(item?.kind === "income" ? item.source : undefined);
@@ -130,11 +132,16 @@ export function TransactionForm({ edit, initial = "expense" }: { edit?: EditOpti
         categoryId: expense?.categoryId === categoryId ? undefined : categoryId, type, spentOn: date,
       };
       const path = adjustment ? "/api/balance/adjust" : income ? "/api/incomes" : "/api/expenses";
-      const response = await fetch(item ? path + "/" + item.id : path, {
+      const response = await savings.submit(item ? path + "/" + item.id : path, {
         method: item ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify(adjustment ? { delta: negative ? -value : value, adjustedOn: date } : { amount: value, ...details, note: note || null }),
       });
+      if (!response) {
+        submitting.current = false;
+        setStatus("ready");
+        return;
+      }
       if (!response.ok) throw new Error();
       if (edit) edit.onSaved();
       else {
@@ -159,6 +166,8 @@ export function TransactionForm({ edit, initial = "expense" }: { edit?: EditOpti
     </label>
   );
   return (
+    <>
+    {savings.dialog}
     <EntryForm onBack={edit?.onCancel} onSubmit={save} disabled={!ready} income={income}
       submitLabel={saving ? <Pending>Menyimpan</Pending> : status === "retry" ? "Coba lagi" : "Simpan"}
       error={status === "retry" ? (adjustment ? "Penyesuaian" : income ? "Pemasukan" : "Pengeluaran") + " gagal disimpan. Periksa koneksi lalu coba lagi." : undefined}
@@ -256,5 +265,6 @@ export function TransactionForm({ edit, initial = "expense" }: { edit?: EditOpti
       </label>
       {!custom && noteField}
     </EntryForm>
+    </>
   );
 }

@@ -213,6 +213,34 @@ export const settings = pgTable("settings", {
   timezone: text("timezone").notNull().default("Asia/Jakarta"),
 });
 
+export const savingsGoals = pgTable("savings_goals", {
+  id: serial("id").primaryKey(),
+  deletedAt: timestamp("deleted_at", { withTimezone: true }),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  name: text("name").notNull(),
+  icon: text("icon").notNull(),
+  target: bigint("target", { mode: "number" }).notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull().default(0),
+}, table => [
+  index("savings_goals_user_idx").on(table.userId),
+  check("savings_goals_valid", sql`${table.target} > 0 AND ${table.amount} BETWEEN 0 AND ${table.target}`),
+]);
+
+export const savingsActivity = pgTable("savings_activity", {
+  id: serial("id").primaryKey(),
+  userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),
+  goalId: integer("goal_id").notNull().references(() => savingsGoals.id, { onDelete: "cascade" }),
+  kind: text("kind", { enum: ["deposit", "release", "expense", "transfer"] }).notNull(),
+  amount: bigint("amount", { mode: "number" }).notNull(),
+  balance: bigint("balance", { mode: "number" }).notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+}, table => [
+  index("savings_activity_user_idx").on(table.userId, table.id),
+  index("savings_activity_goal_idx").on(table.goalId, table.id),
+  check("savings_activity_valid", sql`${table.amount} > 0 AND ${table.balance} >= 0
+    AND ${table.kind} IN ('deposit','release','expense','transfer')`),
+]);
+
 export const fundTransfers = pgTable("fund_transfers", {
   id: serial("id").primaryKey(),
   userId: text("user_id").notNull().references(() => user.id, { onDelete: "cascade" }),

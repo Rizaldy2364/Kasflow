@@ -37,7 +37,9 @@ export function EditDialog({ item, close, saved }: {
 
   return (
     <>
-      <dialog onKeyDown={keepDialogFocus} ref={editor} aria-label={item ? "Ubah transaksi" : "Pindahkan dana"} onCancel={e => { e.preventDefault(); if (!busy) void finish(close); }}
+      <dialog onKeyDown={e => { if (e.currentTarget.contains(e.target as Node)) keepDialogFocus(e); }}
+        ref={editor} aria-label={item ? "Ubah transaksi" : "Pindahkan dana"}
+        onCancel={e => { if (e.target !== e.currentTarget) return; e.preventDefault(); if (!busy) void finish(close); }}
         className="m-auto max-h-dvh w-full max-w-none bg-bg text-text-primary backdrop:bg-black/50 md:max-w-[480px] md:rounded-[32px] md:bg-transparent md:[&>div]:min-h-0 md:[&>div]:py-0">
         {!item || item.kind === "transfer" ? <TransferForm item={item} busy={busy} setBusy={setBusy}
           close={() => finish(close)} saved={() => finish(() => saved(item ? "Pindah dana diperbarui" : "Dana berhasil dipindahkan"))}

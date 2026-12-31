@@ -5,6 +5,7 @@ import { guardDeletion, limitOperation, noQuery } from "@/lib/deletion";
 import { fundLedger } from "@/lib/fund-ledger";
 import { transferPreview } from "@/lib/fund-periods";
 import { calculateFunds } from "@/lib/funds";
+import { guardSavings } from "@/lib/savings-guard";
 import { requireApiSession } from "@/lib/session";
 import { entityIdSchema, transferFields, transferSchema } from "@/lib/transaction-validation";
 
@@ -39,6 +40,8 @@ export async function changeTransfer(request: Request, rawId?: string) {
       const { input } = await fundLedger(tx, userId, { date: data.date, exclude: id, lock: true });
       const preview = transferPreview(calculateFunds(input), data.from, data.to, BigInt(data.amount));
       if (!preview.allowed) return error("Nominal melebihi sisa dana asal pada tanggal ini.", 409);
+      const warning = await guardSavings(tx, userId, request, data, old);
+      if (warning) return warning;
       const [transfer] = id
         ? await tx.update(table).set(data).where(owner).returning({ id: table.id })
         : await tx.insert(table).values({ ...data, userId }).returning({ id: table.id });

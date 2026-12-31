@@ -9,7 +9,7 @@ export function noQuery(request: Request) {
 }
 
 // A single conditional upsert serializes concurrent attempts across server instances.
-export async function limitOperation(userId: string, scope: "item" | "data" | "account" | "download" | "restore" | "transfer" | "transfer-list") {
+export async function limitOperation(userId: string, scope: "item" | "data" | "account" | "download" | "restore" | "transfer" | "transfer-list" | "goals") {
   const expired = sql`${limits.startedAt} <= now() - interval '1 minute'`;
   try {
     const rows = await db.insert(limits).values({ userId, scope }).onConflictDoUpdate({
@@ -18,7 +18,7 @@ export async function limitOperation(userId: string, scope: "item" | "data" | "a
         startedAt: sql`case when ${expired} then now() else ${limits.startedAt} end`,
         attempts: sql`case when ${expired} then 1 else ${limits.attempts} + 1 end`,
       },
-      setWhere: or(expired, lt(limits.attempts, scope === "item" || scope.startsWith("transfer") ? 20 : 5)),
+      setWhere: or(expired, lt(limits.attempts, scope === "item" || scope === "goals" || scope.startsWith("transfer") ? 20 : 5)),
     }).returning({ attempts: limits.attempts });
     if (!rows.length) return Response.json({ error: "Terlalu banyak percobaan. Tunggu satu menit." },
       { status: 429, headers: { "Retry-After": "60", "Cache-Control": "no-store" } });

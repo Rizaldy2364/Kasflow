@@ -55,6 +55,8 @@ Semua tabel data pengguna punya `user_id` dan selalu difilter dengan itu. Nomina
 | `incomes` | Pemasukan | `id`, `user_id`, `amount`, `source` (`allowance` / `salary` / `bonus` / `other`), `received_on`, `note`, `created_at`, `allocation` (JSONB) |
 | `balance_adjustments` | Hasil fitur Sesuaikan saldo | `id`, `user_id`, `adjusted_on`, `app_total`, `actual_total`, `delta`, `allocation` (JSONB) |
 | `fund_transfers` | Pindah dana antar tipe yang berbeda | `id`, `user_id`, `from_type`, `to_type`, `amount` positif, `transferred_on`, `note` opsional (migrasi 0005), `created_at` |
+| `savings_goals` | Target dari saldo Tabungan yang sudah ada | `id`, `user_id`, `name`, `icon`, `target`, `amount` (migrasi 0006), `deleted_at` (0008). Penghapusan mengembalikan seluruh alokasi dan mempertahankan riwayat. Menurunkan tujuan di bawah saldo mengembalikan kelebihannya. |
+| `savings_activity` | Perubahan alokasi yang dicatat bersama pembaruan saldo target | `id`, `user_id`, `goal_id`, `kind`, `amount`, `balance` setelah perubahan, `created_at` (migrasi 0007). Waktu pencatatan mengikuti zona waktu akun saat ditampilkan. |
 | `settings` | Pengaturan (satu baris per pengguna) | `user_id`, `opening_balance`, `opening_allocation` (JSONB), `carry_over` (aktif untuk akun baru), `pct_needs`, `pct_fun`, `pct_saving` (jumlah 100), `timezone` (contoh `Asia/Jakarta`), `last_backup_at` (timestamptz, boleh kosong) |
 | `profile_photos` | Satu foto opsional per pemilik, terpisah dari sesi dan tabel autentikasi | `user_id` (PK, FK ke user dengan ON DELETE CASCADE), `mime_type`, `data` (WebP dalam Base64), `version` (UUID), `updated_at` |
 | `deletion_limits` | Pembatas penghapusan lintas instans server | PK gabungan `user_id` dan `scope`, `started_at`, `attempts`. Migrasi `0002_deletion_limits.sql`. |
@@ -102,6 +104,7 @@ Semua rute di bawah `/api`, membutuhkan sesi login kecuali rute auth. Respons be
 | `PATCH /api/balance/adjust/:id` | Ubah `delta` (rupiah bulat bertanda selain nol) atau `adjustedOn` (YYYY-MM-DD) milik pengguna sesi. Saldo dihitung dari selisih terbaru. Saldo lama dan baru saat pencatatan hanya arsip. |
 | `DELETE /api/balance/adjust/:id` | Hapus penyesuaian milik pengguna sesi. |
 | `GET /api/summary/funds` | Mode aktif, tanggal lokal, dana gabungan dan rincian per bulan. Dengan `preview=1`, kembalikan sisa sesuai mode sampai `date` (bawaan hari ini). Parameter `exclude` mengecualikan ID pindahan yang diubah milik sesi. |
+| `GET /api/savings/history` | Lima perubahan saldo target terbaru milik akun. Parameter opsional `goal` memilih target dan `before` memuat entri sebelum ID terakhir. Pengisian, pengembalian, pengeluaran dan pindah dana dicatat sejak migrasi 0007. Riwayat ini tidak ikut dihitung sebagai transaksi baru. |
 | `GET /api/funds/transfer?from=&to=` | Daftar pindahan akun sesi, rentang tanggal opsional, terbaru dulu. Batas 20 per menit per akun. |
 | `POST /api/funds/transfer` · `PATCH /api/funds/transfer/:id` | Asal `from` dan tujuan `to` berbeda, `amount` rupiah bulat positif, `date` YYYY-MM-DD, `note` opsional. PATCH menerima sebagian kolom. Batas bersama 20 per menit per akun. Sisa tidak cukup menghasilkan 409. |
 | `DELETE /api/funds/transfer/:id` | Hapus pindahan milik sesi setelah tahan 1 detik. Berbagi batas hapus transaksi 20 per menit per akun. |

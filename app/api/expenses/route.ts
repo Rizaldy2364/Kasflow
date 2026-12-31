@@ -1,7 +1,8 @@
 import { and, desc, eq, gte, lte } from "drizzle-orm";
 import { NextResponse } from "next/server";
 import { categories, expenses } from "@/db/schema";
-import { db } from "@/lib/db";
+import { db, withTransaction } from "@/lib/db";
+import { guardSavings } from "@/lib/savings-guard";
 import {
   createExpenseSchema,
   dateRangeQuerySchema,
@@ -84,16 +85,19 @@ export async function POST(request: Request) {
       );
     }
 
-    const [expense] = await db
-      .insert(expenses)
-      .values({
-        ...parsed.data,
-        userId: session.user.id,
-        type: parsed.data.type ?? category.defaultType,
-      })
-      .returning();
-
-    return NextResponse.json({ expense }, { status: 201 });
+    const userId = session.user.id;
+    const type = parsed.data.type ?? category.defaultType;
+    const values = { ...parsed.data, userId, type };
+    if (type !== "savings") {
+      const [expense] = await db.insert(expenses).values(values).returning();
+      return NextResponse.json({ expense }, { status: 201 });
+    }
+    return await withTransaction(async tx => {
+      const warning = await guardSavings(tx, userId, request, { from: type, date: values.spentOn, amount: values.amount });
+      if (warning) return warning;
+      const [expense] = await tx.insert(expenses).values(values).returning();
+      return NextResponse.json({ expense }, { status: 201 });
+    });
   } catch {
     return NextResponse.json(
       { ok: false, error: "Gagal menyimpan pengeluaran" },
